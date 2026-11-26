@@ -87,7 +87,7 @@ export class Profil implements OnInit {
         this.profil.stupo = daten.stupoId === 1 ? 'StuPO 2024' : daten.stupoId === 2 ? 'StuPO 2014' : '';
         this.profil.studiumBeginn = this.mapSemesterNumberToText(daten.startsemester);
         this.profil.aweVariante = this.mapAweShortToText(daten.aweVariante);
-        this.profil.studiendatenLocked = Boolean(daten.stupoId && daten.startsemester && daten.aweVariante);
+        this.profil.studiendatenLocked = Boolean(daten.stupoId && daten.startsemester && daten.stupoId);
         this.isLoading = false;
       },
       error: () => {
