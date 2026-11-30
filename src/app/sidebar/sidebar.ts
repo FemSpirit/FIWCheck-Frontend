@@ -1,8 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, RouterLinkActive } from '@angular/router';
+import { RouterModule, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from '../shared/auth.service';
-import { Subscription } from 'rxjs';
 
 interface NavItem {
   label: string;
@@ -25,15 +24,10 @@ export class SidebarComponent {
 
   isCollapsed = signal(false);
   isLoggedInStatus = false;
-  private loginSubscription!: Subscription;
 
-  constructor(private authService: AuthService) {
-    this.loginSubscription = this.authService.loggedInChange.subscribe(
-      (status) => {
-        console.log('Sidebar empfängt Login-Status:', status);
-        this.isLoggedInStatus = status;
-      }
-    );
+
+  constructor(private authService: AuthService, private router: Router) {
+    
   }
 
   toggleSidebar(): void {
@@ -59,6 +53,15 @@ export class SidebarComponent {
     { label: 'Login', icon: 'login', route: '/login' },
     { label: 'Registrierung', icon: 'person_add', route: '/registrierungsformular' }
   ];
+// sidebar für profs
+  professorNavItems: NavItem[] = [
+    {
+      label: 'Dashboard',icon: 'home',route: '/statistikprof'
+    },
+    {
+      label: 'Modulübersicht',icon: 'article',route: '/moduluebersicht'
+    }
+  ];
 
   bottomNavItems: NavItem[] = [
     { label: 'Tipps', icon: 'info', route: '/tipps' },
@@ -66,13 +69,17 @@ export class SidebarComponent {
   ];
 
   isLoggedIn(): boolean {
-    return this.isLoggedInStatus;
+    return this.authService.isLoggedin();
 
   }
 
   onLogout(): void {
-    console.log('Logout geklickt');
     this.authService.logout();
-    localStorage.removeItem('token');
+    this.router.navigate(['/login']);
+  }
+  getNavItems(): NavItem[] {
+    return this.authService.getRole() === 'lecturer'
+      ? this.professorNavItems
+      : this.mainNavItems;
   }
 }

@@ -43,6 +43,12 @@
       </div>
 
       <!-- Anmelden Button -->
+        <!-- Damit werden fehlg. Anmld. auch angezeigt -->
+      @if (errorMessage) {
+        <div class="error-message" role="alert">
+          {{ errorMessage }}
+        </div>
+      }
       <button type="submit" class="btn-submit">Anmelden</button>
     </form>
 

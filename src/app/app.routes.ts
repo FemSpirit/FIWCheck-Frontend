@@ -30,15 +30,14 @@ export const routes: Routes = [
     {path: 'moduldetails/:id', component: Moduldetails},
 
     // geschuetzte Routen( nur fuer angemeldete User )
-    {path: 'profil', component: Profil, canActivate: [authGuard]},
-    {path: 'semesterplan', component: Semesterplan, canActivate: [authGuard]},
-    {path: 'noten', component: Noten, canActivate: [authGuard]},
-    {path: 'kalender', component: Kalender, canActivate: [authGuard]},
-    {path: 'tipps', component: Tipps, canActivate: [authGuard]},
-    {path: 'statistikstudi', component: Statistikstudi, canActivate: [authGuard]},
-    {path: 'statistikprof', component: Statistikprof, canActivate: [authGuard]},
-    {path: 'einstellungen', component: Einstellungen, canActivate: [authGuard]},
-    {path: 'einstellungen', component: Einstellungen},
+    {path: 'profil', component: Profil, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'semesterplan', component: Semesterplan, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'noten', component: Noten, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'kalender', component: Kalender, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'tipps', component: Tipps, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'statistikstudi', component: Statistikstudi, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'statistikprof', component: Statistikprof, canActivate: [authGuard],data: { roles: ['lecturer']}},
+    {path: 'einstellungen', component: Einstellungen, canActivate: [authGuard],data: { roles: ['student','lecturer']}},
     {path: 'moduldetails/:id', component: Moduldetails}
 ];
 
