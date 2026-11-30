@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../shared/auth.service';
-import { jwtDecode } from 'jwt-decode';
+
 
 @Component({
   selector: 'app-login',
@@ -47,42 +47,32 @@ export class Login implements OnInit {
     // Werte sicher per Destructuring aus dem Formular auslesen
     const { email, password } = this.loginForm.value;
 
-    // ✔️ HIER IST DIE KORREKTUR:
-    // Es werden nun sauber die Variablen `email` und `password` übergeben, 
-    // die zuvor per Destructuring direkt aus dem `loginForm.value` geholt wurden.
+    
     this.authService.loginUser(email, password).subscribe({
       // verarbeitet Server-Antwort
-      next: (response: any) => {
-        console.log('Server-Antwort beim Login:', response);
-        const token = response.body?.token;
-        //Zum decoden vom JWT
-        if (token) {
-          const decoded = jwtDecode<{
-            userId: number;
-            role: string;
-          } >(token)
-         localStorage.setItem('token', token);
-         if (Number.isSafeInteger(decoded.userId) && decoded.userId > 0) {
-          localStorage.setItem('user_id', String(decoded.userId));
-        } else {
-          localStorage.removeItem('user_id');
+      //AB HIER AKTUELLE KORREKTUR
+      next: (response) => {
+        const success = this.authService.sureLogin(
+          response.body,
+          email
+        );
+  
+        if (!success) {
+          this.errorMessage =
+            'Die Anmeldung konnte nicht verarbeitet werden.';
+          return;
         }
-       
-          // Login Status wird auf true gesetzt 
-          this.authService.login({
-            username: '',
-            email: email,
-            password: '',
-            role: ''
-            });
-          }
-        // leitet auf Startseite weiter
-        this.router.navigate(['/startseite']);
-        },
-        error: (error: any) => {
-          console.error('Login-Fehler:', error);
-          this.errorMessage = error.message || 'Login fehlgeschlagen.';
-        }
-      });
+  
+        // Rollenabhängige Weiterleitung
+        this.router.navigate([
+          this.authService.getRoute()
+        ]);
+      },
+  
+      error: () => {
+        this.authService.logout();
+        this.errorMessage = 'Anmeldung fehlgeschlagen.';
+      }
+    });
   }
 }
