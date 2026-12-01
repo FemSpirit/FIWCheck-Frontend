@@ -89,7 +89,7 @@
           <!-- Wrapper für Button + aufklappendes Dropdown -->
           <div class="note-dropdown-wrapper">
             <button type="button" class="btn-add-note" (click)="toggleNotenDropdown(mod.modul_nummer)">
-              {{ mod.note !== undefined ? 'Note ändern' : 'Note eintragen' }}
+              {{ (mod.note !== undefined || mod.statusText === 'nicht bestanden') ? 'Note ändern' : 'Note eintragen' }}
             </button>
 
             <!-- Dropdown-Liste -->
@@ -98,8 +98,12 @@
                 {{ n | number:'1.1-1' }}
               </button>
 
-              <button *ngIf="mod.note !== undefined" type="button" class="btn-add-note"
-                class="note-option note-option-clear " (click)="noteSetzen(mod, undefined)">
+              <button type="button" class="note-option note-option-clear " (click)="noteSetzen(mod, 5.0)">
+                Nicht bestanden
+              </button>
+
+              <button *ngIf="mod.note !== undefined || mod.statusText === 'nicht bestanden'" type="button"
+                class="note-option note-option-clear-red" (click)="noteSetzen(mod, undefined)">
                 Note löschen
               </button>
             </div>

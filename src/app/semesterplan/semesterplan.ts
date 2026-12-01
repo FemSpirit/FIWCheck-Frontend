@@ -520,8 +520,18 @@ export class Semesterplan implements OnInit {
   }
 
   getGeplante_ects(semesterNummer: number): number {
-    return this.getGeplanteModule(semesterNummer).reduce((summe, mod) => summe + mod.ects, 0);
+  const module = this.getGeplanteModule(semesterNummer);
+
+  // Im Tab "Algorithmischer Vorschlag" alle geplanten ECTS anzeigen
+  if (this.activeTab === 'vorschlag') {
+    return module.reduce((summe, mod) => summe + mod.ects, 0);
   }
+
+  // Im Tab "Persönliche Planung" nur ECTS von bestandenen Modulen zählen
+  return module
+    .filter((mod) => mod.statusText === 'bestanden')
+    .reduce((summe, mod) => summe + mod.ects, 0);
+}
 
   getFortschrittProzent(semesterNummer: number): number {
     const sem = this.aktuelleSemesterListe.find((s) => s.nummer === semesterNummer);
@@ -560,12 +570,15 @@ export class Semesterplan implements OnInit {
   // Übernimmt die angeklickte Note ins Modul und schließt das Dropdown
   // wenn Note eingetragen wurde steht im Modul-Objekt die Note und der Status wird auf "bestanden" oder "nicht bestanden" gesetzt
   noteSetzen(modul: Modul, note: number | undefined): void {
-    modul.note = note;
-
     if (note === undefined) {
+      modul.note = undefined;
       modul.statusText = 'belegt / geplant';
+    } else if (note > 4.0) {
+      modul.note = undefined;
+      modul.statusText = 'nicht bestanden';
     } else {
-      modul.statusText = note <= 4.0 ? 'bestanden' : 'nicht bestanden';
+      modul.note = note;
+      modul.statusText = 'bestanden';
     }
 
     this.offenesNotenModul = null;
