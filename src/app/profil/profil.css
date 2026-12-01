@@ -264,3 +264,22 @@
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
+.button-row {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;   /* beide gleich hoch */
+  
+}
+
+.button-row .btn-secondary,
+.button-row .save-btn {
+  flex: 1;
+  width: auto;
+  margin: 0;
+  padding: 12px 20px;     /* vorher 18px 24px */
+  font-size: 1rem;        /* vorher 1.1rem */
+  font-weight: 700;
+  border-radius: 14px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
