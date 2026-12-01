@@ -31,14 +31,10 @@
           placeholder="Dein Name"
           class="input-field"
         />
-       <!-- Button um Name unabhängig von den Studiendaten zu ändern -->
-        <button type="button"
-        class="btn-secondary"
-        (click)="onNameChange()">
-            Namen speichern
-           </button>
-      </div>
 
+       <!-- Button um Name unabhängig von den Studiendaten zu ändern <button type="button" class="btn-secondary" (click)="onNameChange()">Namen speichern</button> -->
+
+  </div>
       <!-- FELD 2: HTW-Mail (aus der User-Tabelle, dauerhaft gesperrt) -->
       <div class="form-group">
         <label for="email">HTW-Mail</label>
@@ -129,7 +125,10 @@
       <div *ngIf="saveSuccessMessage" class="success-banner">
         {{ saveSuccessMessage }}
       </div>
-      <button type="submit" class="save-btn">Speichern</button>
+      <div class="button-row">
+  <button type="button" class="btn-secondary" (click)="onCancelChanges()">Änderungen verwerfen</button>
+  <button type="submit" class="save-btn">Speichern</button>
+</div>
     </form>
   
 <!--  NEU: Passwort ändern: eigene Karte mit eigenem Formular -->
@@ -174,15 +173,8 @@
 </form>
 </div>
 
-<div class="delete-account-box">
-  <button type="button"
-          class="btn-delete"
-          (click)="onDeleteAccount()">
-    Benutzerkonto löschen
-  </button>
-</div>
-    
-</div>
+
+
 <!-- Bestätigungsmodal -->
 <div class="modal-backdrop" *ngIf="showConfirmModal">
   <div class="modal-card">
@@ -200,31 +192,31 @@
     </div>
   </div>
 
-  <!-- Bestätigungsmodal -->
-  <button type="button"
-        class="btn-secondary"
-        (click)="onDeleteAccount()">
-  Benutzerkonto löschen
-</button>
-</div>
+     </div> <!-- Ende pw-box -->
 
-</div>
-    
-<!-- Bestätigungsmodal -->
-<div class="modal-backdrop" *ngIf="showConfirmModal">
-  <div class="modal-card">
-    <h3>Studiendaten verbindlich speichern?</h3>
-    <p>
-      Bitte beachte: Deine Auswahl für <strong>StuPO ({{ profil.stupo }})</strong> und
-      <strong>Startsemester ({{ profil.studiumBeginn }})</strong> wird einmalig festgelegt und kann
-      danach nicht mehr bearbeitet werden.
-    </p>
-    <div class="modal-actions">
-      <!-- Schließt das Modal ohne zu speichern -->
-      <button type="button" class="btn-secondary" (click)="cancelModal()">Abbrechen</button>
-      <!-- Bestätigt die Auswahl, sperrt StuPO/Startsemester und speichert -->
-      <button type="button" class="btn-primary" (click)="confirmFirstSave()">Verbindlich speichern</button>
+    <div class="delete-account-box">
+      <button type="button" class="btn-delete" (click)="onDeleteAccount()">
+        Benutzerkonto löschen
+      </button>
+    </div>
+
+  </div> <!-- Ende angaben-card -->
+
+  <!-- Bestätigungsmodal (nur einmal!) -->
+  <div class="modal-backdrop" *ngIf="showConfirmModal">
+    <div class="modal-card">
+      <h3>Studiendaten verbindlich speichern?</h3>
+      <p>
+        Bitte beachte: Deine Auswahl für <strong>StuPO ({{ profil.stupo }})</strong> und
+        <strong>Startsemester ({{ profil.studiumBeginn }})</strong> wird einmalig festgelegt und kann
+        danach nicht mehr bearbeitet werden.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="cancelModal()">Abbrechen</button>
+        <button type="button" class="btn-primary" (click)="confirmFirstSave()">Verbindlich speichern</button>
+      </div>
     </div>
   </div>
 
-</div>
+
+
