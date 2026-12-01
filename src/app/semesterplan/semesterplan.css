@@ -384,7 +384,7 @@
 }
 
 .note-option {
-  padding: 6px 12px;
+  padding: 6px 15px;
   border: none;
   background: transparent;
   text-align: left;
@@ -396,6 +396,10 @@
 }
 
 .note-option-clear {
+  border-top: 1px solid #e5e7eb;
+}
+
+.note-option-clear-red {
   border-top: 1px solid #e5e7eb;
   color: #dc2626;
 }

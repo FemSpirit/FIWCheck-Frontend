@@ -7,12 +7,6 @@
     </div>
     <p class="subtitle">Plane dein Studium und behalte deinen Fortschritt im Blick</p>
 
-    <!-- Tab / Toggle Buttons 
-    <div class="tab-group">
-      <button class="tab-btn active">Anmelden</button>
-      <button class="tab-btn" routerLink="/register">Registrieren</button>
-    </div>-->
-
     <!-- Login Formular -->
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       
@@ -49,13 +43,19 @@
       </div>
 
       <!-- Anmelden Button -->
+        <!-- Damit werden fehlg. Anmld. auch angezeigt -->
+      @if (errorMessage) {
+        <div class="error-message" role="alert">
+          {{ errorMessage }}
+        </div>
+      }
       <button type="submit" class="btn-submit">Anmelden</button>
     </form>
 
     <!-- Footer / Registrieren Hinweistext -->
     <div class="footer-link">
         <span>Noch kein Konto? </span>
-        <a routerLink="/register">Hier registrieren</a>
+        <a routerLink="/registrierungsformular">Hier registrieren</a>
         <p class="subtext">Melde dich hier mit deiner HTW-E-Mail an.</p>
     </div>
   </div>

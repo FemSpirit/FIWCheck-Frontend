@@ -1,7 +1,8 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
-import { User } from './user';
+import { Observable, Subject} from 'rxjs';
+import { User, LoginResponse } from './user';
+import { jwtDecode } from 'jwt-decode';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -14,7 +15,8 @@ export class AuthService {
   loggedIn = false;
   loggedInChange: Subject<boolean> = new Subject<boolean>();
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient) 
+  {
     this.loggedInChange.subscribe((value) => {
       this.loggedIn = value;
     });
@@ -31,16 +33,96 @@ export class AuthService {
     return this.http.get<User>(this.baseUrl + '/users/' + username);
   }
 
-  registerUser(user: User): Observable<any> {
+  registerUser(user: User): Observable<any> 
+  {
     return this.http.post(this.baseUrl + '/user/register', user);
   }
 
   loginUser(email: string, password: string): Observable<any>{
-    return this.http.post(this.baseUrl + '/user/login', { email: email, password: password }, { observe: 'response' });
+    return this.http.post<LoginResponse>(this.baseUrl + '/login', { email: email, password: password }, { observe: 'response' });
   }
 
+// Dekodiert das JWT und prüft die enthaltenen Anmeldedaten
+  private decodeToken(token: string) {
+    try {
+      // Liest die Benutzer-ID, Rolle und Ablaufzeit aus dem JWT aus
+      const decoded = jwtDecode<{
+        userId: number;
+        role: string;
+        exp: number;
+      }>(token);
+  // Prüft, ob das Token abgelaufen oder die Benutzer-ID ungültig ist
+      if (
+        !Number.isFinite(decoded.exp) ||
+        decoded.exp * 1000 <= Date.now() ||
+        !Number.isSafeInteger(decoded.userId) ||
+        decoded.userId <= 0
+      )
+       {return null;}
+  
+      if (decoded.role !== 'student' &&
+          decoded.role !== 'lecturer') {return null;}
+  
+      return decoded;
+    } catch { return null;}
+  }
+// Verarbeitet die erfolgreiche Anmeldung anhand der Backend Antwort
+  sureLogin(
+    response: LoginResponse | null,
+    email: string
+  ): boolean {
+  
+    if (!response?.token || typeof window === 'undefined') {
+      this.logout();
+      return false;
+    }
+  
+    const decoded = this.decodeToken(response.token);
+    if (!decoded || decoded.role !== response.role) {
+      this.logout();
+      return false;
+    }
+  
+    localStorage.setItem('token', response.token);
+    localStorage.setItem('user_id', String(decoded.userId));
+  // Aktualisiert den angemeldeten Benutzer und den Login-Status
+    this.login({
+      username: '',
+      email: email,
+      password: '',
+      role: decoded.role
+    });
+  
+    return true;
+  }
+
+  // Gibt die Rolle des aktuell angemeldeten Benutzers zurück
+  getRole(): string | null {
+    // Verhindert den Zugriff auf localStorage außerhalb des Browsers
+    if (typeof window === 'undefined') {
+      return null;
+    }
+  
+    const token = localStorage.getItem('token');
+    return token
+      ? this.decodeToken(token)?.role ?? null
+      : null;
+  }
+
+  // passende Dashboard-Route anhand der Benutzerrolle
+  getRoute(): string {
+    if (this.getRole() === 'student') {
+      return '/statistikstudi';
+    }
+  
+    if (this.getRole() === 'lecturer') {
+      return '/statistikprof';
+    }
+    return '/login';
+  }
+// Prüft anhand des gespeicherten JWT, ob der Benutzer angemeldet ist
   isLoggedin(): boolean {
-    return this.loggedIn;
+    return this.getRole() !== null;
   }
 
   login(user: User): void {
@@ -52,10 +134,20 @@ export class AuthService {
   }
 
   logout(): void {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user_id');
+    }
     this.loggedIn = false;
     this.loggedInChange.next(this.loggedIn);
     this.user = {username: '', password: '', email: '', role: ''};
     this.userChange.next(this.user);
+
+    // Gespeicherte Anmeldedaten entfernen
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user_id');
+  }
   }
 
   isAdmin(): boolean {
@@ -86,8 +178,8 @@ export class AuthService {
   
   updateStudieninformationen(daten: {
     stupoId: number;
-    startsemester: number;
-    aweVariante: string;
+    startsemester: string;
+    aweVariante: number;
   }): Observable<any> {
     return this.http.put(`${this.baseUrl}/studentprofil/studieninformationen`, daten, {
       headers: this.getAuthHeaders()

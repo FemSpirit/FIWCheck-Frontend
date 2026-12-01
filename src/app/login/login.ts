@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../shared/auth.service';
 
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -21,7 +22,7 @@ export class Login implements OnInit {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({
@@ -46,22 +47,31 @@ export class Login implements OnInit {
     // Werte sicher per Destructuring aus dem Formular auslesen
     const { email, password } = this.loginForm.value;
 
-    // ✔️ HIER IST DIE KORREKTUR:
-    // Es werden nun sauber die Variablen `email` und `password` übergeben, 
-    // die zuvor per Destructuring direkt aus dem `loginForm.value` geholt wurden.
+    
     this.authService.loginUser(email, password).subscribe({
       // verarbeitet Server-Antwort
-      next: (response: any) => {
-        const token = response.body?.token;
-        if (token) {
-          localStorage.setItem('token', token);
+      //AB HIER AKTUELLE KORREKTUR
+      next: (response) => {
+        const success = this.authService.sureLogin(
+          response.body,
+          email
+        );
+  
+        if (!success) {
+          this.errorMessage =
+            'Die Anmeldung konnte nicht verarbeitet werden.';
+          return;
         }
-        // leitet auf Startseite weiter
-        this.router.navigate(['/startseite']);
+  
+        // Rollenabhängige Weiterleitung
+        this.router.navigate([
+          this.authService.getRoute()
+        ]);
       },
-      error: (error: any) => {
-        console.error('Login-Fehler:', error);
-        this.errorMessage = error.message || 'Login fehlgeschlagen.';
+  
+      error: () => {
+        this.authService.logout();
+        this.errorMessage = 'Anmeldung fehlgeschlagen.';
       }
     });
   }

@@ -1,6 +1,8 @@
+import { authGuard } from './auth-guard';
 import {Routes} from '@angular/router';
 import {SidebarComponent} from './sidebar/sidebar';
 import {Startseite } from './startseite/startseite';
+import {SidebarRechtsComponent} from './sidebar-rechts/sidebar-rechts';
 import {Profil} from './profil/profil';
 import {Semesterplan} from './semesterplan/semesterplan';
 import {Noten} from './noten/noten';
@@ -16,20 +18,26 @@ import {Einstellungen} from './einstellungen/einstellungen';
 import {Moduldetails} from './moduldetails/moduldetails';
 
 export const routes: Routes = [
+     // oeffentliche Routen
     {path: '', component: Startseite},
     {path: 'sidebar', component: SidebarComponent},
+    {path: 'sidebar-rechts', component: SidebarRechtsComponent},
     {path: 'startseite', component: Startseite},
-    {path: 'profil', component: Profil},
-    {path: 'semesterplan', component: Semesterplan},
-    {path: 'noten', component: Noten},
-    {path: 'moduluebersicht', component: Moduluebersicht},
-    {path: 'stupo', component: Stupo},
-    {path: 'kalender', component: Kalender},
-    {path: 'tipps', component: Tipps},
-    {path: 'statistikstudi', component: Statistikstudi},
-    {path: 'statistikprof', component: Statistikprof},
-    {path: 'login', component: Login},
     {path: 'registrierungsformular', component: Registrierung},
-    {path: 'einstellungen', component: Einstellungen},
+    {path: 'login', component: Login},
+    {path: 'stupo', component: Stupo},
+    {path: 'moduluebersicht', component: Moduluebersicht},
+    {path: 'moduldetails/:id', component: Moduldetails},
+
+    // geschuetzte Routen( nur fuer angemeldete User )
+    {path: 'profil', component: Profil, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'semesterplan', component: Semesterplan, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'noten', component: Noten, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'kalender', component: Kalender, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'tipps', component: Tipps, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'statistikstudi', component: Statistikstudi, canActivate: [authGuard],data: { roles: ['student']}},
+    {path: 'statistikprof', component: Statistikprof, canActivate: [authGuard],data: { roles: ['lecturer']}},
+    {path: 'einstellungen', component: Einstellungen, canActivate: [authGuard],data: { roles: ['student','lecturer']}},
     {path: 'moduldetails/:id', component: Moduldetails}
 ];
+
