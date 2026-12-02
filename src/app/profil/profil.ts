@@ -59,7 +59,7 @@ export class Profil implements OnInit {
   showConfirmModal = false;
   saveSuccessMessage = '';
   
-
+  private gespeicherterStand = structuredClone(this.profil);
   constructor(
     private authService: AuthService,
     private userService: UserService, //hat gefehlt
@@ -90,7 +90,8 @@ export class Profil implements OnInit {
         this.profil.stupo = daten.stupoId === 1 ? 'StuPO 2024' : daten.stupoId === 2 ? 'StuPO 2014' : '';
         this.profil.studiumBeginn = daten.startsemester ?? '';
         this.profil.aweVariante = this.mapAweShortToText(daten.aweVariante);
-        this.profil.studiendatenLocked = Boolean(daten.stupoId && daten.startsemester && daten.aweVariante);
+        this.profil.studiendatenLocked = Boolean(daten.stupoId && daten.startsemester && daten.stupoId);
+        this.merkeStand(); 
         this.isLoading = false;
       },
       error: () => {
@@ -157,6 +158,18 @@ export class Profil implements OnInit {
     this.showConfirmModal = false;
   }
 
+  private merkeStand(): void {
+    this.gespeicherterStand = structuredClone(this.profil);
+  }
+
+ onCancelChanges(): void {
+  this.profil = structuredClone(this.gespeicherterStand);
+  this.errorMessage = '';
+  this.saveSuccessMessage = 'Änderungen verworfen. Du bist wieder auf dem zuletzt gespeicherten Stand.';
+
+  setTimeout(() => (this.saveSuccessMessage = ''), 3500);
+}
+
   private speichernAusfuehren(): void {
     const daten = {
       stupoId: this.profil.stupo === 'StuPO 2024' ? 1 :
@@ -180,6 +193,7 @@ this.errorMessage = '';
 this.authService.updateStudieninformationen(daten).subscribe({
     next: () => {
         this.profil.studiendatenLocked = true;
+        this.merkeStand();
 
         this.saveSuccessMessage =
             'Deine Angaben wurden erfolgreich gespeichert!';
@@ -213,6 +227,7 @@ onNameChange(): void {
   ).subscribe({
     next: () => {
       this.saveSuccessMessage = 'Name erfolgreich geändert';
+      this.merkeStand();
     },
     error: () => {
       this.errorMessage = 'Fehler beim Ändern des Namens';

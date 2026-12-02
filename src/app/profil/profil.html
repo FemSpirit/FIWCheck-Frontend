@@ -31,14 +31,10 @@
           placeholder="Dein Name"
           class="input-field"
         />
-       <!-- Button um Name unabhängig von den Studiendaten zu ändern -->
-        <button type="button"
-        class="btn-secondary"
-        (click)="onNameChange()">
-            Namen speichern
-           </button>
-      </div>
 
+       <!-- Button um Name unabhängig von den Studiendaten zu ändern <button type="button" class="btn-secondary" (click)="onNameChange()">Namen speichern</button> -->
+
+  </div>
       <!-- FELD 2: HTW-Mail (aus der User-Tabelle, dauerhaft gesperrt) -->
       <div class="form-group">
         <label for="email">HTW-Mail</label>
@@ -78,25 +74,26 @@
         <small class="hint-text">Die StuPO kann nach der einmaligen Festlegung nicht geändert werden.</small>
       </div>
 
-      <!-- FELD 5: Studienmodell (Attribut "vollzeit" an Student: true = Vollzeit, false = Teilzeit) -->      <div class="form-group">
+      <!-- FELD 5: Studienmodell (Attribut "vollzeit" an Student: true = Vollzeit, false = Teilzeit) -->      
+       <div class="form-group">
         <label for="vollzeit">Studienmodell</label>
-        <select id="vollzeit" [(ngModel)]="profil.vollzeit" name="vollzeit" class="input-field">
+        <select id="vollzeit" [(ngModel)]="profil.vollzeit" name="vollzeit" class="input-field" [disabled]="profil.studiendatenLocked"
+          [class.locked]="profil.studiendatenLocked">
           <!-- [ngValue] wird statt [value] genutzt, damit echte Boolean-Werte (true/false) gespeichert werden -->
           <option *ngFor="let opt of vollzeitOptionen" [ngValue]="opt.value">{{ opt.label }}</option>
         </select>
+         <small class="hint-text">Das Studienmodell kann nach der einmaligen Festlegung nicht geändert werden.</small>
       </div>
 
       <!-- FELD 6: AWE-Variante (Attribut "awe_variante" an Student) -->
        <div class="form-group">
         <label for="awe_variante">AWE-Variante</label>
 
-        <select id="awe_variante" [(ngModel)]="profil.aweVariante" name="awe_variante" [disabled]="profil.studiendatenLocked"
-          [class.locked]="profil.studiendatenLocked" class="input-field">
+        <select id="awe_variante" [(ngModel)]="profil.aweVariante" name="awe_variante" class="input-field" >
 
           <option value="" disabled>Bitte AWE-Variante auswählen</option>
           <option *ngFor="let a of aweOptionen" [value]="a">{{ a }}</option>
         </select>
-        <small class="hint-text">Die AWE-Variante kann nach der einmaligen Festlegung nicht geändert werden.</small>
       </div>
 
       <!-- FELD 7: Startsemester (Attribut "studium_beginn" an Student, nach 1. Speichern gesperrt) -->      <div class="form-group">
@@ -128,7 +125,10 @@
       <div *ngIf="saveSuccessMessage" class="success-banner">
         {{ saveSuccessMessage }}
       </div>
-      <button type="submit" class="save-btn">Speichern</button>
+      <div class="button-row">
+  <button type="button" class="btn-secondary" (click)="onCancelChanges()">Änderungen verwerfen</button>
+  <button type="submit" class="save-btn">Speichern</button>
+</div>
     </form>
   
 <!--  NEU: Passwort ändern: eigene Karte mit eigenem Formular -->
@@ -173,15 +173,8 @@
 </form>
 </div>
 
-<div class="delete-account-box">
-  <button type="button"
-          class="btn-delete"
-          (click)="onDeleteAccount()">
-    Benutzerkonto löschen
-  </button>
-</div>
-    
-</div>
+
+
 <!-- Bestätigungsmodal -->
 <div class="modal-backdrop" *ngIf="showConfirmModal">
   <div class="modal-card">
@@ -199,31 +192,31 @@
     </div>
   </div>
 
-  <!-- Bestätigungsmodal -->
-  <button type="button"
-        class="btn-secondary"
-        (click)="onDeleteAccount()">
-  Benutzerkonto löschen
-</button>
-</div>
+     </div> <!-- Ende pw-box -->
 
-</div>
-    
-<!-- Bestätigungsmodal -->
-<div class="modal-backdrop" *ngIf="showConfirmModal">
-  <div class="modal-card">
-    <h3>Studiendaten verbindlich speichern?</h3>
-    <p>
-      Bitte beachte: Deine Auswahl für <strong>StuPO ({{ profil.stupo }})</strong> und
-      <strong>Startsemester ({{ profil.studiumBeginn }})</strong> wird einmalig festgelegt und kann
-      danach nicht mehr bearbeitet werden.
-    </p>
-    <div class="modal-actions">
-      <!-- Schließt das Modal ohne zu speichern -->
-      <button type="button" class="btn-secondary" (click)="cancelModal()">Abbrechen</button>
-      <!-- Bestätigt die Auswahl, sperrt StuPO/Startsemester und speichert -->
-      <button type="button" class="btn-primary" (click)="confirmFirstSave()">Verbindlich speichern</button>
+    <div class="delete-account-box">
+      <button type="button" class="btn-delete" (click)="onDeleteAccount()">
+        Benutzerkonto löschen
+      </button>
+    </div>
+
+  </div> <!-- Ende angaben-card -->
+
+  <!-- Bestätigungsmodal (nur einmal!) -->
+  <div class="modal-backdrop" *ngIf="showConfirmModal">
+    <div class="modal-card">
+      <h3>Studiendaten verbindlich speichern?</h3>
+      <p>
+        Bitte beachte: Deine Auswahl für <strong>StuPO ({{ profil.stupo }})</strong> und
+        <strong>Startsemester ({{ profil.studiumBeginn }})</strong> wird einmalig festgelegt und kann
+        danach nicht mehr bearbeitet werden.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="cancelModal()">Abbrechen</button>
+        <button type="button" class="btn-primary" (click)="confirmFirstSave()">Verbindlich speichern</button>
+      </div>
     </div>
   </div>
 
-</div>
+
+
