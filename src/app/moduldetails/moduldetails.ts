@@ -20,7 +20,8 @@ export class Moduldetails
   (private route: ActivatedRoute,
   private moduldetailsService: ModuldetailsService) {}
 
-  ngOnInit(): void {
+  ngOnInit(): void 
+  {
     this.route.params.subscribe((params) => {
       const modulId = Number(params['id']);
       this.modul = this.moduldetailsService.getModulById(modulId);

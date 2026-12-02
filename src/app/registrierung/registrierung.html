@@ -15,9 +15,10 @@
         <mat-error *ngIf="registerForm.get('username')?.hasError('required')">
           Benutzername ist erforderlich .
         </mat-error>
-        <mat-error *ngIf="registerForm.get('username')?.hasError('serverError')">
-          {{ registerForm.get('username')?.getError('serverError') }}
+        <mat-error *ngIf="registerForm.get('username')?.hasError('maxlength')">
+          Der Name darf maximal 20 Zeichen haben.
         </mat-error>
+       
       </mat-form-field>
 
       <!-- E-Mail -->

@@ -1,0 +1,26 @@
+/* Die Komponente selbst (ConfirmComponent) */
+:host {
+  display: block;       /* Komponente wird ein Block (volle Breite), damit Positionieren und Größe sicher funktionieren */
+  position: relative;   /* Bezugspunkt: Das X wird relativ zu dieser Komponente (dem Modal) platziert */
+  overflow: hidden;     /* Alles, was über den Rand hinausragt, wird abgeschnitten, so entsteht kein Scrollbalken */
+}
+
+/* Der X-Button*/
+.close-button {
+  position: absolute;   /* Button wird aus dem normalen Fluss genommen und frei platziert */
+  top: 0;               /* 0 Pixel Abstand zum oberen Rand der Komponente */
+  right: 0;             /* 0 Pixel Abstand zum rechten Rand, also oben rechts */
+  width: 32px;          /* Breite der Klickfläche */
+  height: 32px;         /* Höhe der Klickfläche */
+  padding: 0;           /* Kein Innenabstand, damit das Symbol in der kleinen Fläche mittig bleibt */
+  line-height: 32px;    /* Zeilenhöhe = Buttonhöhe, so sitzt das Symbol senkrecht mittig */
+  z-index: 1;           /* Liegt über den anderen Elementen, damit es nicht verdeckt wird und klickbar bleibt */
+}
+
+/*  Das Symbol im Button */
+.close-button mat-icon {
+  font-size: 18px;      /* Größe des X-Symbols (kleiner als der Standard von 24px) */
+  width: 18px;          /* Breite des Symbols */
+  height: 18px;         /* Höhe des Symbols */
+  line-height: 18px;    /* Zeilenhöhe = Symbolhöhe, damit das X nicht nach unten verrutscht */
+}
