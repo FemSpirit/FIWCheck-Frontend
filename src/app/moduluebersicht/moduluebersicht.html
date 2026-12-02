@@ -181,78 +181,78 @@
 <!-------Zeile für Semester 6------->
      <div class="semester-zeile">
      6.
-     @for (module of semester6; track module.modul_id) 
+     @for (module of semester6; track module.modulId) 
      {
-    <div class="modul-kachel {{module.fachgruppe.toLowerCase() }}" 
-    [routerLink]="['/moduldetails', module.modul_id]"
-    [style.width]="getModuleWidth(module.raster_groesse_vz) "
-    [class.hervorgehoben]="hervorgehobeneFachgruppe === module.fachgruppe"
-    >{{ module.bezeichnung }}
+    <div class="modul-kachel {{fachgruppeKlasse(module.fachgruppeBezeichnung) }}" 
+    [routerLink]="['/moduldetails', module.modulId]"
+    [style.width]="getModuleWidth(module.rasterGroesse) "
+    [class.hervorgehoben]="istHervorgehoben(module.fachgruppeBezeichnung)"
+    >{{ module.modulBezeichnung.replace('/', '/ ') }}
     </div>
      }
     </div>
 <!-------Zeile für Semester 5------->
      <div class="semester-zeile">
      5.
-     @for (module of semester5; track module.modul_id) 
+     @for (module of semester5; track module.modulId) 
      {
-    <div class="modul-kachel {{module.fachgruppe.toLowerCase()}}" 
-    [routerLink]="['/moduldetails', module.modul_id]"
-    [style.width]="getModuleWidth(module.raster_groesse_vz)"
-    [class.hervorgehoben]="hervorgehobeneFachgruppe === module.fachgruppe"  
-    >{{ module.bezeichnung }}
+    <div class="modul-kachel {{fachgruppeKlasse(module.fachgruppeBezeichnung)}}" 
+    [routerLink]="['/moduldetails', module.modulId]"
+    [style.width]="getModuleWidth(module.rasterGroesse) "
+    [class.hervorgehoben]="istHervorgehoben(module.fachgruppeBezeichnung)"  
+    >{{ module.modulBezeichnung.replace('/', '/ ') }}
     </div>
      }
      </div>
 <!-------Zeile für Semester 4------->
      <div class="semester-zeile">
      4.
-     @for (module of semester4; track module.modul_id) 
+     @for (module of semester4; track module.modulId) 
      {
-    <div class="modul-kachel {{module.fachgruppe.toLowerCase()}}" 
-    [routerLink]="['/moduldetails', module.modul_id]"
-    [style.width]="getModuleWidth(module.raster_groesse_vz)"
-    [class.hervorgehoben]="hervorgehobeneFachgruppe === module.fachgruppe" 
-    >{{ module.bezeichnung }}
+    <div class="modul-kachel {{fachgruppeKlasse(module.fachgruppeBezeichnung)}}" 
+    [routerLink]="['/moduldetails', module.modulId]"
+    [style.width]="getModuleWidth(module.rasterGroesse) "
+    [class.hervorgehoben]="istHervorgehoben(module.fachgruppeBezeichnung)" 
+    >{{ module.modulBezeichnung.replace('/', '/ ') }}
     </div>
      }
      </div>
 <!------Zeile für Semester 3------->
      <div class="semester-zeile">
      3.
-     @for (module of semester3; track module.modul_id) 
+     @for (module of semester3; track module.modulId) 
      {
-    <div class="modul-kachel {{module.fachgruppe.toLowerCase()}}" 
-    [routerLink]="['/moduldetails', module.modul_id]"
-    [style.width]="getModuleWidth(module.raster_groesse_vz)"
-    [class.hervorgehoben]="hervorgehobeneFachgruppe === module.fachgruppe" 
-    >{{ module.bezeichnung }}
+    <div class="modul-kachel {{fachgruppeKlasse(module.fachgruppeBezeichnung)}}" 
+    [routerLink]="['/moduldetails', module.modulId]"
+    [style.width]="getModuleWidth(module.rasterGroesse) "
+    [class.hervorgehoben]="istHervorgehoben(module.fachgruppeBezeichnung)" 
+    >{{ module.modulBezeichnung.replace('/', '/ ') }}
     </div>
      }
      </div>
 <!------Zeile für Semester 2------->
      <div class="semester-zeile">
      2.
-     @for (module of semester2; track module.modul_id) 
+     @for (module of semester2; track module.modulId) 
      {
-   <div class="modul-kachel {{module.fachgruppe.toLowerCase()}}" 
-   [routerLink]="['/moduldetails', module.modul_id]"
-   [style.width]="getModuleWidth(module.raster_groesse_vz)"
-   [class.hervorgehoben]="hervorgehobeneFachgruppe === module.fachgruppe" 
-   >{{ module.bezeichnung }}
+   <div class="modul-kachel {{fachgruppeKlasse(module.fachgruppeBezeichnung)}}" 
+   [routerLink]="['/moduldetails', module.modulId]"
+   [style.width]="getModuleWidth(module.rasterGroesse) "
+   [class.hervorgehoben]="istHervorgehoben(module.fachgruppeBezeichnung)" 
+   >{{ module.modulBezeichnung.replace('/', '/ ') }}
     </div>
      }
      </div>
 <!-------Zeile für Semester 1------->
      <div class="semester-zeile">
      1.
-     @for (module of semester1; track module.modul_id) 
+     @for (module of semester1; track module.modulId) 
      {
-   <div class="modul-kachel {{module.fachgruppe.toLowerCase()}}" 
-   [routerLink]="['/moduldetails', module.modul_id]"
-   [style.width]="getModuleWidth(module.raster_groesse_vz)"
-   [class.hervorgehoben]="hervorgehobeneFachgruppe === module.fachgruppe" 
-   >{{ module.bezeichnung }}
+   <div class="modul-kachel {{fachgruppeKlasse(module.fachgruppeBezeichnung)}}" 
+   [routerLink]="['/moduldetails', module.modulId]"
+   [style.width]="getModuleWidth(module.rasterGroesse) "
+   [class.hervorgehoben]="istHervorgehoben(module.fachgruppeBezeichnung)" 
+   >{{ module.modulBezeichnung.replace('/', '/ ') }}
     </div>
      }
      </div>

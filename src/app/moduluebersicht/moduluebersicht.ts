@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';import { ModulService, ModulUebersicht } from '../modul.service';
 import { RouterLink } from '@angular/router';
 
 
@@ -23,8 +23,40 @@ type ReiterTyp = 'moduleGeneral' | 'moduleEigene' | 'stupo';
 })
 
 
-export class Moduluebersicht 
+export class Moduluebersicht implements OnInit 
 {
+    private modulService = inject(ModulService);
+    modulListe: ModulUebersicht[] = [];
+    private cdr = inject(ChangeDetectorRef);
+
+   ngOnInit(): void {
+    this.modulService.getAllModules().subscribe({
+
+      // Wenn die Module erfolgreich vom Backend ankommen:
+      next: (daten) => {
+
+        // 1. Module nach Modulnummer sortieren (B11, B12, B13, ...)
+        const sortierteModule = daten.sort((erstes, zweites) => {
+          return erstes.modulnummer.localeCompare(zweites.modulnummer);
+        });
+
+        // 2. Sortierte Module in der Liste der Komponente speichern
+        this.modulListe = sortierteModule;
+
+        // 3. Module auf die sechs Semester-Listen verteilen
+        this.gruppiereModuleNachSemester();
+        
+        // 4. Angular sagen, dass die Seite neu gezeichnet werden soll
+        this.cdr.markForCheck();
+      },
+
+      // Wenn beim Laden etwas schiefgeht:
+      error: (err) => {
+        console.log('Fehler beim Laden der Module:', err);
+      }
+    });
+  }
+
 //--------hier beginnen die configs meines ersten Reiters auf der Seite--------->
   aktiverReiter: ReiterTyp = 'moduleGeneral';
 
@@ -45,313 +77,26 @@ export class Moduluebersicht
   {
   this.hervorgehobeneFachgruppe = null;
   }
-//-------------- Meine schönen Mockdaten als Liste---------->
-  modules: Module[] = [
-    {
-      modul_id: 1,
-      modulnummer: "B11",
-      bezeichnung: "Programmieren 1",
-      semester: 1,
-      ects: 6,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 2,
-      modulnummer: "B12",
-      bezeichnung: "Rechnerarchitektur/ Betriebssysteme",
-      semester: 1,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 3,
-      modulnummer: "B13",
-      bezeichnung: "Grundlegende Konzepte der Informatik",
-      semester: 1,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 4,
-      modulnummer: "B14",
-      bezeichnung: "BWL 1: Grundlagen der BWL",
-      semester: 1,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Wirtschaft"
-    },
-    {
-      modul_id: 5,
-      modulnummer: "B15",
-      bezeichnung: "Mathematik 1",
-      semester: 1,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 6,
-      modulnummer: "B16",
-      bezeichnung: "1. Fremdsprache 1",
-      semester: 1,
-      ects: 4,
-      status: "offen",
-      fachgruppe: "Fachuebergreifend"
-    },
-    //---------2. Fachsemester----------------
-    {
-      modul_id: 7,
-      modulnummer: "B21",
-      bezeichnung: "Programmieren 2",
-      semester: 2,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 8,
-      modulnummer: "B22",
-      bezeichnung: "Mathematik 2",
-      semester: 2,
-      ects: 6,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 9,
-      modulnummer: "B23",
-      bezeichnung: "Software-Engineering 1",
-      semester: 2,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 10,
-      modulnummer: "B24",
-      bezeichnung: "Webtechnologien",
-      semester: 2,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 11,
-      modulnummer: "B25",
-      bezeichnung: "BWL 2: Rechnungswesen",
-      semester: 2,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Wirtschaft"
-    },
-    {
-      modul_id: 12,
-      modulnummer: "B26",
-      bezeichnung: "1. Fremdsprache 2",
-      semester: 2,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Fachuebergreifend"
-    },
-    //---------3. Fachsemester----------------
-    {
-      modul_id: 13,
-      modulnummer: "B31",
-      bezeichnung: "Data Science",
-      semester: 3,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 14,
-      modulnummer: "B32",
-      bezeichnung: "Software-Engineering 2",
-      semester: 3,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 15,
-      modulnummer: "B33",
-      bezeichnung: "Datenbanksysteme",
-      semester: 3,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 16,
-      modulnummer: "B34",
-      bezeichnung: "Softwareentwicklungsprojekt",
-      semester: 3,
-      ects: 10,
-      status: "offen",
-      fachgruppe: "Informatik",
-      raster_groesse_vz: 2
-    },
-    {
-      modul_id: 17,
-      modulnummer: "B35",
-      bezeichnung: "Projektmanagement",
-      semester: 3,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    //---------4. Fachsemester----------------
-    {
-      modul_id: 18,
-      modulnummer: "B41",
-      bezeichnung: "Wahlpflichtmodul (Wirtschafts-)Informatik 1",
-      semester: 4,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Wirtschaft"
-    },
-    {
-      modul_id: 19,
-      modulnummer: "B42",
-      bezeichnung: "Wissenschaftliches Schreiben",
-      semester: 4,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Fachuebergreifend"
-    },
-    {
-      modul_id: 20,
-      modulnummer: "B43",
-      bezeichnung: "Fachpraktikum",
-      semester: 4,
-      ects: 20,
-      status: "offen",
-      fachgruppe: "Praxis",
-      raster_groesse_vz: 4
-    },
-    //---------5. Fachsemester----------------
-    {
-      modul_id: 21,
-      modulnummer: "B51",
-      bezeichnung: "Human Computer Interaction",
-      semester: 5,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 22,
-      modulnummer: "B52",
-      bezeichnung: "Verteilte Systeme",
-      semester: 5,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 23,
-      modulnummer: "B53",
-      bezeichnung: "Datenschutz und Datensicherheit",
-      semester: 5,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 24,
-      modulnummer: "B54",
-      bezeichnung: "Wahlpflichtmodul (Wirtschafts-)Informatik 2",
-      semester: 5,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Wirtschaft"
-    },
-    {
-      modul_id: 25,
-      modulnummer: "B55",
-      bezeichnung: "Informatik und Gesellschaft",
-      semester: 5,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Fachuebergreifend"
-    },
-    {
-      modul_id: 26,
-      modulnummer: "B56",
-      bezeichnung: "Projekte in der Wirtschaft",
-      semester: 5,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Praxis"
-    },
-    //---------6. Fachsemester----------------
-    {
-      modul_id: 27,
-      modulnummer: "B61",
-      bezeichnung: "Modellierung von Informationssystemen",
-      semester: 6,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Informatik"
-    },
-    {
-      modul_id: 28,
-      modulnummer: "B62",
-      bezeichnung: "BWL 3: Berufspraxis IT-Wirtschaft",
-      semester: 6,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Wirtschaft"
-    },
-    {
-      modul_id: 29,
-      modulnummer: "B63",
-      bezeichnung: "AWE-Modul 1",
-      semester: 6,
-      ects: 2,
-      status: "offen",
-      fachgruppe: "Fachuebergreifend",
-      raster_groesse_vz: 0.5
-    },
-    {
-      modul_id: 30,
-      modulnummer: "B64",
-      bezeichnung: "AWE-Modul 2",
-      semester: 6,
-      ects: 2,
-      status: "offen",
-      fachgruppe: "Fachuebergreifend",
-      raster_groesse_vz: 0.5
-    },
-    {
-      modul_id: 31,
-      modulnummer: "B65",
-      bezeichnung: "Bachelorseminar und Abschlusskolloquium",
-      semester: 6,
-      ects: 3,
-      status: "offen",
-      fachgruppe: "Praxis"
-    },
-    {
-      modul_id: 32,
-      modulnummer: "B66",
-      bezeichnung: "Bachelorarbeit",
-      semester: 6,
-      ects: 5,
-      status: "offen",
-      fachgruppe: "Praxis",
-      raster_groesse_vz: 2
-    },
-  ];
-  semester1 = this.modules.filter(m => m.semester === 1);
-  semester2 = this.modules.filter(m => m.semester === 2);
-  semester3 = this.modules.filter(m => m.semester === 3);
-  semester4 = this.modules.filter(m => m.semester === 4);
-  semester5 = this.modules.filter(m => m.semester === 5);
-  semester6 = this.modules.filter(m => m.semester === 6);
+//-------------- Meine schönen Semesterzeilen---------->
+  
+  semester1: ModulUebersicht[] = [];
+  semester2: ModulUebersicht[] = [];
+  semester3: ModulUebersicht[] = [];
+  semester4: ModulUebersicht[] = [];
+  semester5: ModulUebersicht[] = [];
+  semester6: ModulUebersicht[] = [];
+
+  
+  private gruppiereModuleNachSemester(): void {
+    this.semester1 = this.modulListe.filter(m => m.empfohlenesSemester === 1);
+    this.semester2 = this.modulListe.filter(m => m.empfohlenesSemester === 2);
+    this.semester3 = this.modulListe.filter(m => m.empfohlenesSemester === 3);
+    this.semester4 = this.modulListe.filter(m => m.empfohlenesSemester === 4);
+    this.semester5 = this.modulListe.filter(m => m.empfohlenesSemester === 5);
+    this.semester6 = this.modulListe.filter(m => m.empfohlenesSemester === 6);
+  }
+  
+ 
 
 //-------toll so kann ich die Größe der Kacheln anpassen!--------
   getModuleWidth(rasterGroesseVz?: number): string 
@@ -366,7 +111,7 @@ export class Moduluebersicht
   }
 }
 //--------------------------------------------------Mochdaten------------------------------->
-//--------------Zweiter Reier "Meine Module"----------------->
+//--------------Zweiter Reiter "Meine Module"----------------->
 
 meineModule: Module[] = [ 
 
@@ -554,5 +299,19 @@ meineModule: Module[] = [
   leereHervorgehobeneStatus(): void 
   {
   this.hervorgehobeneStatus = null;
+  }
+    // Macht aus dem Namen der Datenbank (z. B. "Fachübergreifend")
+  // den Namen für die CSS-Klasse (z. B. "fachuebergreifend")
+  fachgruppeKlasse(fachgruppe: string | null): string {
+    if (fachgruppe === null) {
+      return '';
+    }
+    return fachgruppe.toLowerCase().replace('ü', 'ue');
+  }
+    istHervorgehoben(fachgruppe: string | null): boolean {
+    if (this.hervorgehobeneFachgruppe === null) {
+      return false;
+    }
+    return this.fachgruppeKlasse(fachgruppe) === this.hervorgehobeneFachgruppe.toLowerCase();
   }
 }

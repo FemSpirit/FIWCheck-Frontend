@@ -1,7 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ModulDetail } from './moduldetails.model';
-import { ModuldetailsService } from './moduldetails.service';
+import { ModulService, ModulDetails } from '../modul.service';
 import { RouterLink } from '@angular/router';
 
 @Component
@@ -13,21 +12,35 @@ import { RouterLink } from '@angular/router';
 })
 export class Moduldetails 
 {
-  modul: ModulDetail | undefined;
+  modul: ModulDetails | undefined;
   fehlerMeldung: string | null = null;
 
   constructor
   (private route: ActivatedRoute,
-  private moduldetailsService: ModuldetailsService) {}
+  private modulService: ModulService,
+  private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.route.params.subscribe((params) => {
       const modulId = Number(params['id']);
-      this.modul = this.moduldetailsService.getModulById(modulId);
+      this.fehlerMeldung = null;
 
-      if (!this.modul) {
-        this.fehlerMeldung = 'Modul wurde nicht gefunden.';
-      }
+      this.modulService.getModulById(modulId).subscribe({
+        next: (daten) => {
+          this.modul = daten;
+          this.cdr.markForCheck();
+          
+        },
+        error: (err) => {
+          this.modul = undefined;
+          if (err.status === 404) {
+            this.fehlerMeldung = 'Modul wurde nicht gefunden.';
+          } else {
+            this.fehlerMeldung = 'Das Modul konnte nicht geladen werden.';
+          }
+          this.cdr.markForCheck();
+        }
+      });
     });
   }
 }
