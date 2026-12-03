@@ -1,1 +1,65 @@
-<p>statistikstudi works!</p>
+<div class="statistik-container">
+
+    <!-- Seitenüberschrift -->
+    <header class="page-header">
+      <p class="breadcrumb">FIWCHECK / DEIN STUDIUM</p>
+  
+      <h1 class="page-title">Studienfortschritt</h1>
+  
+      <p class="page-subtitle">
+        Hier behältst du den Überblick über deine Studienleistungen.
+      </p>
+    </header>
+  
+    <!-- Module des persönlichen Semesterplans -->
+    <section class="module-section">
+  
+      <header class="section-header">
+        <h2>Meine Module</h2>
+  
+        <p>Alle Module aus deinem persönlichen Semesterplan.</p>
+      </header>
+  
+      <!-- Semesterübersicht -->
+      <div *ngFor="let semester of semesterListe"
+           class="semester-card">
+  
+        <h3 class="semester-title">
+          {{ semester.nummer }}. Semester
+        </h3>
+  
+        <!-- Module des jeweiligen Semesters -->
+        <div *ngFor="let modul of semester.module"
+             class="module-row">
+  
+          <div class="module-info">
+  
+            <span class="module-name">
+              {{ modul.bezeichnung }}
+            </span>
+  
+          </div>
+  
+          <span class="module-ects">
+            {{ modul.ects }} ECTS
+          </span>
+  
+        </div>
+  
+        <!-- Semester ohne Module -->
+        <p *ngIf="semester.module.length === 0"
+           class="empty-state">
+          Für dieses Semester wurden noch keine Module eingeplant.
+        </p>
+  
+      </div>
+  
+      <!-- Noch kein persönlicher Semesterplan vorhanden -->
+      <p *ngIf="semesterListe.length === 0"
+         class="empty-state">
+        Es sind noch keine Semester oder Module vorhanden.
+      </p>
+  
+    </section>
+  
+  </div>
