@@ -150,15 +150,15 @@ export class AuthService {
   }
   }
 
-  isAdmin(): boolean {
-    if(this.user?.role === 'admin') {
+  isStudent(): boolean {
+    if(this.user?.role === 'student') {
       return true;
     }
     return false;
   }
 
-  isUser(): boolean {
-    if(this.user?.role === 'user') {
+  isLecturer(): boolean {
+    if(this.user?.role === 'lecturer') {
       return true;
     }
     return false;

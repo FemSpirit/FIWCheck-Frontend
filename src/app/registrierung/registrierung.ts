@@ -42,7 +42,7 @@ export class Registrierung
 
   registerForm = new FormGroup
   ({
-    username: new FormControl('', Validators.required),
+    username: new FormControl('', [Validators.required, Validators.maxLength(20)]),
     password: new FormControl('', [Validators.required, Validators.minLength(8)]),
     password2: new FormControl('', [Validators.required, Validators.minLength(8)]),
     email: new FormControl('', [
@@ -53,7 +53,7 @@ export class Registrierung
     role: new FormControl('', Validators.required)
   });
 
-  roles = [ "admin", "user"];
+  roles = [ "lecturer", "student" ]; /*Die Rollen, die der Nutzer auswählen kann.*/
   hide = true; /*Behälter zum Speichern*/
   hide2 = true;
   user!: User;
