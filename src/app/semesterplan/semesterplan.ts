@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { SemesterplanService } from '../services/semesterplan.service';
 
 export interface Modul {
   modul_nummer: string; //z.B. b11, b12
@@ -31,6 +32,7 @@ export interface SemesterInfo {
 
 //steuert ob die persönliche Planung oder der StuPO-Vorschlag angezeigt wird
 export class Semesterplan implements OnInit {
+  private semesterplanService = inject(SemesterplanService);
   activeTab: 'vorschlag' | 'personal' =
     'personal'; /* schaltet um zwischen Fenster "Deine persönliche Planung" und "Algorithmischer Vorschlag für die Semesterplanung " */
   selectedSemester: number | null = null;
@@ -382,13 +384,29 @@ export class Semesterplan implements OnInit {
     },
   ];
 
-  // Alle noch nicht eingeplanten Module in der persönlichen Planung
-  verfuegbareModule: Modul[] = []; //extra anglegt (ohne readonly am Anfang) damit Methoden auf die Module zugreifen können und diese ggf. verändern können
+  get verfuegbareModule(): Modul[] {
 
-  // Persönliche Planung (startet leer mit "+ neues Semester hinzufügen")
-  personalSemesterListe: SemesterInfo[] = [];
-  personalGeplanteModuleMap: { [semester: number]: Modul[] } = {};
+    const eingeplanteModulnummern = new Set(
+      Object.values(this.personalGeplanteModuleMap)
+        .flat()
+        .map(modul => modul.modul_nummer)
+    );
+  
+    return this.alleModuleBasis.filter(
+      modul => !eingeplanteModulnummern.has(modul.modul_nummer)
+    );
+  }
 
+  // Gibt die persönlichen Semester aus dem gemeinsamen Service zurück
+  get personalSemesterListe(): SemesterInfo[] {
+    return this.semesterplanService.personalSemesterListe;
+  }
+  
+   // Gibt die persönlich eingeplanten Module pro Semester zurück.
+   
+  get personalGeplanteModuleMap(): { [semester: number]: Modul[] } {
+    return this.semesterplanService.personalGeplanteModuleMap;
+  }
 
   // StuPO-Vorschlag (6 feste Semester im Vollzeitstudium)
   vorschlagSemesterListe: SemesterInfo[] = [
@@ -404,8 +422,11 @@ export class Semesterplan implements OnInit {
 
   // 1. In ngOnInit():
   ngOnInit(): void {
-    // NUR für Tab "personal": kopiert alle Module in den Pool
-    this.verfuegbareModule = this.alleModuleBasis.map((m) => ({ ...m }));
+    // Zuletzt vorhandenes persönliches Semester auswählen
+this.selectedSemester =
+this.personalSemesterListe.length > 0
+  ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
+  : null;
 
     // NUR für Tab "vorschlag": ordnet b1x -> 1. Sem, b2x -> 2. Sem, ... zu
     for (let sem = 1; sem <= 6; sem++) {
@@ -495,13 +516,7 @@ export class Semesterplan implements OnInit {
     }
 
     const entferntesSemester = this.personalSemesterListe.pop()!;
-    const geplanteModule = this.personalGeplanteModuleMap[entferntesSemester.nummer] || [];
-
-    if (geplanteModule.length > 0) {
-      this.verfuegbareModule.push(...geplanteModule.map((m) => ({ ...m, statusText: undefined })));
-      this.sortiereVerfuegbareModule();
-    }
-
+    
     delete this.personalGeplanteModuleMap[entferntesSemester.nummer];
 
     if (this.personalSemesterListe.length > 0) {
@@ -544,10 +559,6 @@ export class Semesterplan implements OnInit {
     if (this.activeTab !== 'personal' || this.selectedSemester === null) {
       return;
     }
-
-    this.verfuegbareModule = this.verfuegbareModule.filter(
-      (m) => m.modul_nummer !== modul.modul_nummer,
-    );
 
     if (!this.personalGeplanteModuleMap[this.selectedSemester]) {
       this.personalGeplanteModuleMap[this.selectedSemester] = [];
@@ -593,19 +604,6 @@ export class Semesterplan implements OnInit {
     this.personalGeplanteModuleMap[this.selectedSemester] = aktuelleListe.filter(
       (m) => m.modul_nummer !== modul.modul_nummer,
     );
-
-    this.verfuegbareModule.push({
-      ...modul,
-      statusText: undefined,
-    });
-    this.sortiereVerfuegbareModule();
   }
 
-  private sortiereVerfuegbareModule(): void {
-    const reihenfolgeMap = new Map(this.alleModuleBasis.map((m, index) => [m.modul_nummer, index]));
-    this.verfuegbareModule.sort(
-      (a, b) =>
-        (reihenfolgeMap.get(a.modul_nummer) ?? 999) - (reihenfolgeMap.get(b.modul_nummer) ?? 999),
-    );
-  }
 }
