@@ -15,6 +15,83 @@
 <p class="stupo-hinweis" role="status">
   {{ stupoHinweis() }}
 </p>
+<!-- Gesamter Studienfortschritt -->
+<section class="fortschritt-section"
+         aria-labelledby="fortschritt-title">
+
+  <h2 id="fortschritt-title">
+    Dein gesamter Studienfortschritt
+  </h2>
+
+  <ng-container *ngIf="studienfortschritt as fortschritt;
+                       else keinFortschritt">
+
+    <!-- Prozentualer Studienfortschritt -->
+    <div class="fortschritt-diagramm">
+
+      <div class="progress-ring"
+           [style.--progress]="fortschritt.prozent + '%'"
+           role="progressbar"
+           aria-label="Gesamter Studienfortschritt"
+           aria-valuemin="0"
+           aria-valuemax="100"
+           [attr.aria-valuenow]="fortschritt.prozent"
+           [attr.aria-valuetext]="
+             fortschritt.erreichteEcts + ' von ' +
+             fortschritt.gesamtEcts + ' ECTS erreicht'
+           ">
+
+        <div class="progress-inner" aria-hidden="true">
+
+          <span class="progress-number">
+            {{ fortschritt.prozent | number:'1.0-1' }} %
+          </span>
+
+          <span class="progress-description">
+            {{ fortschritt.erreichteEcts }} von
+            {{ fortschritt.gesamtEcts }} ECTS
+          </span>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ECTS Übersicht -->
+    <div class="ects-grid">
+
+      <div class="ects-card ects-erreicht">
+        <span class="ects-number">
+          {{ fortschritt.erreichteEcts }}
+        </span>
+        <h3>Erreichte ECTS</h3>
+      </div>
+
+      <div class="ects-card ects-fehlend">
+        <span class="ects-number">
+          {{ fortschritt.fehlendeEcts }}
+        </span>
+        <h3>Fehlende ECTS</h3>
+      </div>
+
+      <div class="ects-card ects-gesamt">
+        <span class="ects-number">
+          {{ fortschritt.gesamtEcts }}
+        </span>
+        <h3>Gesamt-ECTS</h3>
+      </div>
+
+    </div>
+  </ng-container>
+
+  <!-- Keine passende StuPO verfügbar -->
+  <ng-template #keinFortschritt>
+    <p class="empty-state" role="status">
+      Dein Studienfortschritt kann momentan nicht
+      berechnet werden.
+    </p>
+  </ng-template>
+
+</section>
     <!-- Zusammenfassung des Modulfortschritts -->
 <section class="summary-grid" aria-label="Modulfortschritt">
 
