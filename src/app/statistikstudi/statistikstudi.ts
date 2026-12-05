@@ -11,6 +11,13 @@ export interface StatistikSemester {
   nummer: number;
   module: Modul[];
 }
+// Enthält Werte des gesamten Studienfortschritts für task 272
+export interface Studienfortschritt {
+  gesamtEcts: number; 
+  erreichteEcts: number;
+  fehlendeEcts: number;
+  prozent: number;
+}
 
 
 @Component({
@@ -71,10 +78,9 @@ ngOnInit(): void {
 }
 
 //Prüft ob Module für die indv. StuPO hinterlegt sind
+//Wird jetzt vereinfacht damit filter sich nicht wiederholt task 272
 get hatStupoModulliste(): boolean {
-  return this.semesterplanService.alleModuleBasis.some(
-    modul => modul.stupo === this.stupoJahr()
-  );
+  return this.stupoModule.length > 0;
 }
   get semesterListe(): StatistikSemester[] {
 
@@ -126,9 +132,8 @@ get alleGeplantenModule(): Modul[] {
     );
   }
   // Noch nicht eingeplante StuPO-Module ergänzen
-  for (const modul of this.semesterplanService.alleModuleBasis) {
-
-    if (modul.stupo !== this.stupoJahr()) {continue;}
+  // Hier ebenso
+  for (const modul of this.stupoModule) {
 
     const schluessel = this.modulSchluessel(modul);
     if (!moduleMap.has(schluessel)) {
@@ -141,6 +146,59 @@ get alleGeplantenModule(): Modul[] {
   // Bereits bestandene Module ausschließen
   return Array.from(moduleMap.values()).filter(
     modul => modul.statusText !== 'bestanden');
+}
+
+// Gibt alle hinterlegten Module der StuPo ohne Mehrfachzählung zurück, deswegen Map
+get stupoModule(): Modul[] {
+  const moduleMap = new Map<string, Modul>();
+
+  for (const modul of this.semesterplanService.alleModuleBasis) {
+
+    if (modul.stupo !== this.stupoJahr()) {
+      continue;
+    }
+    moduleMap.set(this.modulSchluessel(modul), modul);
+  }
+  return Array.from(moduleMap.values());
+}
+
+// Berechnet die erreichten/fehlenden ECTS und Studienfortschritt mit StuPO
+ 
+get studienfortschritt(): Studienfortschritt | null {
+  const stupoModule = this.stupoModule;
+
+  // Keine Berechnung ohne verfügbare StuPO Modulliste
+  if (stupoModule.length === 0) {
+    return null;
+  }
+
+  // ECTS der StuPO berechnen
+  const gesamtEcts = stupoModule.reduce(
+    (summe, modul) => summe + modul.ects,0);
+
+  if (gesamtEcts <= 0) {return null;}
+
+  // Eindeutige Schlüssel der bestandenen Module 
+  const bestandeneModulschluessel = new Set(
+    this.bestandeneModule.map(modul => this.modulSchluessel(modul))
+  );
+
+  // ECTS der bestandenen StuPO Module berechnen
+  const erreichteEcts = stupoModule
+    .filter(modul =>
+      bestandeneModulschluessel.has(this.modulSchluessel(modul)))
+    .reduce((summe, modul) => summe + modul.ects,0);
+
+  // ECTS was noch fehlt berechnen
+  const fehlendeEcts = Math.max( 0,
+    gesamtEcts - erreichteEcts
+  );
+
+  // Studienfortschritt in Prozent berechnen
+  const prozent = (erreichteEcts / gesamtEcts) * 100;
+
+  return {
+    gesamtEcts,erreichteEcts,fehlendeEcts,prozent};
 }
 
  // Gibt die Module dem ausgewählten Filter zurück
