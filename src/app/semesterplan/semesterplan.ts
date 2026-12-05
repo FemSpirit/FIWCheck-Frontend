@@ -37,447 +37,125 @@ export class Semesterplan implements OnInit {
     'personal'; /* schaltet um zwischen Fenster "Deine persönliche Planung" und "Algorithmischer Vorschlag für die Semesterplanung " */
   selectedSemester: number | null = null;
 
-  // Vollständige Modulliste
-  // Diese Liste enthält alle Module, die in der StuPO definiert sind, und dient als Basis für die persönliche Planung, solange die DB nicht befüllt ist
-  readonly alleModuleBasis: Modul[] = [ //solange DB noch nicht läuft //readonly verhindert, dass die Daten während der Laufzeit versehentlich verändert werden
-    {
-      modul_nummer: 'b11',
-      stupo: 2024,
-      bezeichnung: 'Programmieren 1',
-      ects: 6,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 1,
-      empfohlenessemester_tz: 1,
-    },
-    {
-      modul_nummer: 'b12',
-      stupo: 2024,
-      bezeichnung: 'Rechnerarchitektur/Betriebssysteme',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 1,
-      empfohlenessemester_tz: 1,
-    },
-    {
-      modul_nummer: 'b13',
-      stupo: 2024,
-      bezeichnung: 'Grundlegende Konzepte der Informatik',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 1,
-      empfohlenessemester_tz: 1,
-    },
-    {
-      modul_nummer: 'b14',
-      stupo: 2024,
-      bezeichnung: 'BWL 1: Grundlagen der BWL',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 1,
-      empfohlenessemester_tz: 1,
-    },
-    {
-      modul_nummer: 'b15',
-      stupo: 2024,
-      bezeichnung: 'Mathematik 1',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 1,
-      empfohlenessemester_tz: 1,
-    },
-    {
-      modul_nummer: 'b16',
-      stupo: 2024,
-      bezeichnung: 'Fremdsprache 1',
-      ects: 4,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 1,
-      empfohlenessemester_tz: 3,
-    },
+ /**
+ * Gibt die vollständige Modulliste aus dem
+ * gemeinsamen SemesterplanService zurück.
+ */
+get alleModuleBasis(): Modul[] {
+  return this.semesterplanService.alleModuleBasis;
+}
 
-    {
-      modul_nummer: 'b21',
-      stupo: 2024,
-      bezeichnung: 'Programmieren 2',
-      ects: 5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 2,
-      empfohlenessemester_tz: 2,
-    },
-    {
-      modul_nummer: 'b22',
-      stupo: 2024,
-      bezeichnung: 'Mathematik 2',
-      ects: 6,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 2,
-      empfohlenessemester_tz: 4,
-    },
-    {
-      modul_nummer: 'b23',
-      stupo: 2024,
-      bezeichnung: 'Software-Engineering 1',
-      ects: 5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 2,
-      empfohlenessemester_tz: 2,
-    },
-    {
-      modul_nummer: 'b24',
-      stupo: 2024,
-      bezeichnung: 'Webtechnologien',
-      ects: 5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 2,
-      empfohlenessemester_tz: 2,
-    },
-    {
-      modul_nummer: 'b25',
-      stupo: 2024,
-      bezeichnung: 'BWL 2: Rechnungswesen',
-      ects: 5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 2,
-      empfohlenessemester_tz: 2,
-    },
-    {
-      modul_nummer: 'b26',
-      stupo: 2024,
-      bezeichnung: 'Fremdsprache 2',
-      ects: 4,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 2,
-      empfohlenessemester_tz: 4,
-    },
+// Gibt alle noch nicht eingeplanten Module zurück
+get verfuegbareModule(): Modul[] {
 
-    {
-      modul_nummer: 'b31',
-      stupo: 2024,
-      bezeichnung: 'Data Science',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 5,
-    },
-    {
-      modul_nummer: 'b32',
-      stupo: 2024,
-      bezeichnung: 'Software-Engineering 2',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 3,
-    },
-    {
-      modul_nummer: 'b33',
-      stupo: 2024,
-      bezeichnung: 'Datenbanksysteme',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 3,
-    },
+  const eingeplanteModulnummern = new Set(
+    Object.values(this.personalGeplanteModuleMap)
+      .flat()
+      .map(modul => modul.modul_nummer)
+  );
 
-    {
-      modul_nummer: 'b34',
-      stupo: 2024,
-      bezeichnung: 'Softwareentwicklungsprojekt',
-      ects: 10,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 5,
-    },
+  return this.alleModuleBasis.filter(
+    modul => !eingeplanteModulnummern.has(modul.modul_nummer)
+  );
+}
 
-    /* {
-      modul_nummer: 'b34.1',
-      stupo: 2024,
-      bezeichnung: 'Softwareentwicklungsprojekt',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 5,
-    },
+// Gibt die persönlichen Semester aus dem gemeinsamen Service zurück
+get personalSemesterListe(): SemesterInfo[] {
+  return this.semesterplanService.personalSemesterListe;
+}
 
-    {
-      modul_nummer: 'b34.2',
-      stupo: 2024,
-      bezeichnung: 'Arbeitswelt IT',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 5,
-    }, */
+// Gibt die persönlich eingeplanten Module pro Semester zurück
+get personalGeplanteModuleMap(): { [semester: number]: Modul[] } {
+  return this.semesterplanService.personalGeplanteModuleMap;
+}
 
-    {
-      modul_nummer: 'b35',
-      stupo: 2024,
-      bezeichnung: 'Projektmanagement',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 5,
-    },
-    /* {
-      modul_nummer: 'b35.1',
-      stupo: 2024,
-      bezeichnung: 'Agiles Projektmanagement',
-      ects: 2.5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 5,
-    },
-    {
-      modul_nummer: 'b35.2',
-      stupo: 2024,
-      bezeichnung: 'Konfliktmanagement und Mediation',
-      ects: 2.5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 3,
-      empfohlenessemester_tz: 5,
-    }, */
+// StuPO-Vorschlag (6 feste Semester im Vollzeitstudium)
+vorschlagSemesterListe: SemesterInfo[] = [
+  { nummer: 1, status: 'Wintersemester', richtwert_ects: 30 },
+  { nummer: 2, status: 'Sommersemester', richtwert_ects: 30 },
+  { nummer: 3, status: 'Wintersemester', richtwert_ects: 30 },
+  { nummer: 4, status: 'Sommersemester', richtwert_ects: 30 },
+  { nummer: 5, status: 'Wintersemester', richtwert_ects: 31 },
+  { nummer: 6, status: 'Sommersemester', richtwert_ects: 29 },
+];
 
-    {
-      modul_nummer: 'b41',
-      stupo: 2024,
-      bezeichnung: 'Wahlpflichtmodul (Wirtschafts-) Informatik 1',
-      ects: 5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 4,
-      empfohlenessemester_tz: 4,
-    },
-    {
-      modul_nummer: 'b42',
-      stupo: 2024,
-      bezeichnung: 'Wissenschafliches Schreiben',
-      ects: 5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 4,
-      empfohlenessemester_tz: 8,
-    },
-    {
-      modul_nummer: 'b43',
-      stupo: 2024,
-      bezeichnung: 'Fachpraktikum',
-      ects: 20,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 4,
-      empfohlenessemester_tz: 6,
-    },
+// Ordnet jeder Semester-Nummer die eingeplanten Module zu
+vorschlagGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
-    {
-      modul_nummer: 'b51',
-      stupo: 2024,
-      bezeichnung: 'Human Computer Interaction',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 5,
-      empfohlenessemester_tz: 7,
-    },
-    {
-      modul_nummer: 'b52',
-      stupo: 2024,
-      bezeichnung: 'Verteilte Systeme',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 5,
-      empfohlenessemester_tz: 9,
-    },
-    {
-      modul_nummer: 'b53',
-      stupo: 2024,
-      bezeichnung: 'Datenschutz und Datensicherheit',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 5,
-      empfohlenessemester_tz: 7,
-    },
-    {
-      modul_nummer: 'b54',
-      stupo: 2024,
-      bezeichnung: 'Wahlpflichtmodul (Wirtschafts-) Informatik 2',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 5,
-      empfohlenessemester_tz: 7,
-    },
-    {
-      modul_nummer: 'b55',
-      stupo: 2024,
-      bezeichnung: 'Informatik und Gesellschaft',
-      ects: 5,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 5,
-      empfohlenessemester_tz: 7,
-    },
-    {
-      modul_nummer: 'b56',
-      stupo: 2024,
-      bezeichnung: 'Projekte in der Wirtschaft',
-      ects: 6,
-      angebotssemester: 'wise',
-      empfohlenes_semester: 5,
-      empfohlenessemester_tz: 9,
-    },
+ngOnInit(): void {
 
-    {
-      modul_nummer: 'b61',
-      stupo: 2024,
-      bezeichnung: 'Modellierung von Informationssystemen',
-      ects: 5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 6,
-      empfohlenessemester_tz: 8,
-    },
-    {
-      modul_nummer: 'b62',
-      stupo: 2024,
-      bezeichnung: 'BWL 3: Berufspraxis IT-Wirtschaft',
-      ects: 5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 6,
-      empfohlenessemester_tz: 8,
-    },
-    {
-      modul_nummer: 'b63',
-      stupo: 2024,
-      bezeichnung: 'AWE-Modul 1',
-      ects: 2,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 6,
-      empfohlenessemester_tz: 4,
-    },
-    {
-      modul_nummer: 'b64',
-      stupo: 2024,
-      bezeichnung: 'AWE-Modul 2',
-      ects: 2,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 6,
-      empfohlenessemester_tz: 8,
-    },
-    {
-      modul_nummer: 'b65',
-      stupo: 2024,
-      bezeichnung: 'Bachelorseminar und Abschlusskolloquium',
-      ects: 1.5, //ursprünglich 3 LP aber Bachelorseminiar und Abschlusskolloquium werden zusammengelegt, daher nur 1,5 LP
-      angebotssemester: 'sose',
-      empfohlenes_semester: 6,
-      empfohlenessemester_tz: 10,
-    },
-    {
-      modul_nummer: 'b65.1',
-      stupo: 2024,
-      bezeichnung: 'Bachelorseminar',
-      ects: 1.5,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 6,
-      empfohlenessemester_tz: 10,
-    },
-    {
-      modul_nummer: 'b66',
-      stupo: 2024,
-      bezeichnung: 'Bachelorarbeit',
-      ects: 12,
-      angebotssemester: 'sose',
-      empfohlenes_semester: 6,
-      empfohlenessemester_tz: 10,
-    },
-  ];
+  // Zuletzt vorhandenes persönliches Semester auswählen
+  this.selectedSemester =
+    this.personalSemesterListe.length > 0
+      ? this.personalSemesterListe[
+          this.personalSemesterListe.length - 1
+        ].nummer
+      : null;
 
-  get verfuegbareModule(): Modul[] {
+  // Module dem algorithmischen StuPO-Vorschlag zuordnen
+  for (let sem = 1; sem <= 6; sem++) {
 
-    const eingeplanteModulnummern = new Set(
-      Object.values(this.personalGeplanteModuleMap)
-        .flat()
-        .map(modul => modul.modul_nummer)
-    );
-  
-    return this.alleModuleBasis.filter(
-      modul => !eingeplanteModulnummern.has(modul.modul_nummer)
-    );
+    this.vorschlagGeplanteModuleMap[sem] = this.alleModuleBasis
+      .filter((m) => m.modul_nummer.startsWith(`b${sem}`))
+      .map((m) => ({ ...m, statusText: 'laut StuPO' }));
+
+  }
+}
+
+get aktuelleSemesterListe(): SemesterInfo[] {
+  return this.activeTab === 'vorschlag'
+    ? this.vorschlagSemesterListe
+    : this.personalSemesterListe;
+}
+
+get aktuelleModuleMap(): { [semester: number]: Modul[] } {
+  return this.activeTab === 'vorschlag'
+    ? this.vorschlagGeplanteModuleMap
+    : this.personalGeplanteModuleMap;
+}
+
+get gefilterteVerfuegbareModule(): Modul[] {
+
+  if (this.activeTab === 'vorschlag' || this.selectedSemester === null) {
+    return [];
   }
 
-  // Gibt die persönlichen Semester aus dem gemeinsamen Service zurück
-  get personalSemesterListe(): SemesterInfo[] {
-    return this.semesterplanService.personalSemesterListe;
-  }
-  
-   // Gibt die persönlich eingeplanten Module pro Semester zurück.
-   
-  get personalGeplanteModuleMap(): { [semester: number]: Modul[] } {
-    return this.semesterplanService.personalGeplanteModuleMap;
-  }
+  const zielSemester = this.selectedSemester;
 
-  // StuPO-Vorschlag (6 feste Semester im Vollzeitstudium)
-  vorschlagSemesterListe: SemesterInfo[] = [
-    { nummer: 1, status: 'Wintersemester', richtwert_ects: 30 },
-    { nummer: 2, status: 'Sommersemester', richtwert_ects: 30 },
-    { nummer: 3, status: 'Wintersemester', richtwert_ects: 30 },
-    { nummer: 4, status: 'Sommersemester', richtwert_ects: 30 },
-    { nummer: 5, status: 'Wintersemester', richtwert_ects: 31 },
-    { nummer: 6, status: 'Sommersemester', richtwert_ects: 29 },
-  ];
-  // Dictionary/Map: Ordnet jeder Semester-Nummer ein Array der dort eingeplanten Module zu
-  vorschlagGeplanteModuleMap: { [semester: number]: Modul[] } = {};
+  // Ungerade = WiSe, Gerade = SoSe
+  const zielTurnus: 'wise' | 'sose' =
+    zielSemester % 2 === 1 ? 'wise' : 'sose';
 
-  // 1. In ngOnInit():
-  ngOnInit(): void {
-    // Zuletzt vorhandenes persönliches Semester auswählen
-this.selectedSemester =
-this.personalSemesterListe.length > 0
-  ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
-  : null;
+  return this.verfuegbareModule.filter(
+    (modul) =>
+      modul.empfohlenes_semester === zielSemester ||
+      modul.angebotssemester === zielTurnus,
+  );
+}
 
-    // NUR für Tab "vorschlag": ordnet b1x -> 1. Sem, b2x -> 2. Sem, ... zu
-    for (let sem = 1; sem <= 6; sem++) {
-      this.vorschlagGeplanteModuleMap[sem] = this.alleModuleBasis
-        .filter((m) => m.modul_nummer.startsWith(`b${sem}`))
-        .map((m) => ({ ...m, statusText: 'laut StuPO' }));
-    }
-  }
 
-  get aktuelleSemesterListe(): SemesterInfo[] {
-    return this.activeTab === 'vorschlag'
-      ? this.vorschlagSemesterListe
-      : this.personalSemesterListe;
-  }
-
-  get aktuelleModuleMap(): { [semester: number]: Modul[] } {
-    return this.activeTab === 'vorschlag'
-      ? this.vorschlagGeplanteModuleMap
-      : this.personalGeplanteModuleMap;
-  }
-
-  get gefilterteVerfuegbareModule(): Modul[] {
-    if (this.activeTab === 'vorschlag' || this.selectedSemester === null) {
-      return [];
-    }
-
-    const zielSemester = this.selectedSemester;
-    // Ungerade = 'wise', Gerade = 'sose'
-    const zielTurnus: 'wise' | 'sose' = zielSemester % 2 === 1 ? 'wise' : 'sose';
-
-    return this.verfuegbareModule.filter(
-      (modul) =>
-        modul.empfohlenes_semester === zielSemester || modul.angebotssemester === zielTurnus,
-    );
-  }
-
-  setTab(tab: 'vorschlag' | 'personal'): void {
-    this.activeTab = tab;
-    if (tab === 'vorschlag') {
-      this.selectedSemester = 1;
-    } else {
-      this.selectedSemester =
-        this.personalSemesterListe.length > 0
-          ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
-          : null;
-    }
-  }
 
   selectSemester(nummer: number): void {
     this.selectedSemester = nummer;
   }
+  /**
+ * Wechselt zwischen persönlicher Planung
+ * und algorithmischem StuPO-Vorschlag.
+ */
+setTab(tab: 'vorschlag' | 'personal'): void {
+  this.activeTab = tab;
+
+  if (tab === 'vorschlag') {
+    this.selectedSemester = 1;
+  } else {
+    this.selectedSemester =
+      this.personalSemesterListe.length > 0
+        ? this.personalSemesterListe[
+            this.personalSemesterListe.length - 1
+          ].nummer
+        : null;
+  }
+}
 
   /**
    * author @krakersiq

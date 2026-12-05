@@ -10,6 +10,114 @@
         Hier behältst du den Überblick über deine Studienleistungen.
       </p>
     </header>
+
+    <!-- Hinweis zur verwendeten StuPO -->
+<p class="stupo-hinweis" role="status">
+  {{ stupoHinweis() }}
+</p>
+<!-- Gesamter Studienfortschritt -->
+<section class="fortschritt-section"
+         aria-labelledby="fortschritt-title">
+
+  <h2 id="fortschritt-title">
+    Dein gesamter Studienfortschritt
+  </h2>
+
+  <ng-container *ngIf="studienfortschritt as fortschritt;
+                       else keinFortschritt">
+
+    <!-- Prozentualer Studienfortschritt -->
+    <div class="fortschritt-diagramm">
+
+      <div class="progress-ring"
+           [style.--progress]="fortschritt.prozent + '%'"
+           role="progressbar"
+           aria-label="Gesamter Studienfortschritt"
+           aria-valuemin="0"
+           aria-valuemax="100"
+           [attr.aria-valuenow]="fortschritt.prozent"
+           [attr.aria-valuetext]="
+             fortschritt.erreichteEcts + ' von ' +
+             fortschritt.gesamtEcts + ' ECTS erreicht'
+           ">
+
+        <div class="progress-inner" aria-hidden="true">
+
+          <span class="progress-number">
+            {{ fortschritt.prozent | number:'1.0-1' }} %
+          </span>
+
+          <span class="progress-description">
+            {{ fortschritt.erreichteEcts }} von
+            {{ fortschritt.gesamtEcts }} ECTS
+          </span>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ECTS Übersicht -->
+    <div class="ects-grid">
+
+      <div class="ects-card ects-erreicht">
+        <span class="ects-number">
+          {{ fortschritt.erreichteEcts }}
+        </span>
+        <h3>Erreichte ECTS</h3>
+      </div>
+
+      <div class="ects-card ects-fehlend">
+        <span class="ects-number">
+          {{ fortschritt.fehlendeEcts }}
+        </span>
+        <h3>Fehlende ECTS</h3>
+      </div>
+
+      <div class="ects-card ects-gesamt">
+        <span class="ects-number">
+          {{ fortschritt.gesamtEcts }}
+        </span>
+        <h3>Gesamt-ECTS</h3>
+      </div>
+
+    </div>
+  </ng-container>
+
+  <!-- Keine passende StuPO verfügbar -->
+  <ng-template #keinFortschritt>
+    <p class="empty-state" role="status">
+      Dein Studienfortschritt kann momentan nicht
+      berechnet werden.
+    </p>
+  </ng-template>
+
+</section>
+    <!-- Zusammenfassung des Modulfortschritts -->
+<section class="summary-grid" aria-label="Modulfortschritt">
+
+  <!-- Bestandene Module -->
+  <div class="summary-card bestanden-card">
+    <span class="summary-number">
+      {{ bestandeneModule.length }}
+    </span>
+
+    <h2>Bestandene Module</h2>
+    <p>Erfolgreich abgeschlossen</p>
+  </div>
+
+  <!-- Offene Module -->
+  <div class="summary-card offen-card">
+    <span class="summary-number">
+      {{ offeneModule.length }}
+    </span>
+
+    <h2> {{ hatStupoModulliste
+      ? 'Offene Module'
+      : 'Offene eingeplante Module' }}</h2>
+    <p> Noch nicht abgeschlossen</p>
+  </div>
+
+</section>
   
     <!-- Module des persönlichen Semesterplans -->
     <section class="module-section">
@@ -17,49 +125,73 @@
       <header class="section-header">
         <h2>Meine Module</h2>
   
-        <p>Alle Module aus deinem persönlichen Semesterplan.</p>
+        <p>Übersicht über deine bestandenen und offenen Module.</p>
       </header>
+      <!-- Filter für bestandene und offene Module -->
+<div class="filter-bar">
+
+  <button
+    type="button"
+    class="filter-btn"
+    [class.active]="activeFilter === 'bestanden'"
+    [attr.aria-pressed]="activeFilter === 'bestanden'"
+    (click)="setFilter('bestanden')"> Bestanden 
+
+  </button>
+  <button
+  type="button"
+  class="filter-btn"
+  [class.active]="activeFilter === 'offen'"
+  [attr.aria-pressed]="activeFilter === 'offen'"
+  (click)="setFilter('offen')"> Offen
+
+</button>
+
+</div>
   
-      <!-- Semesterübersicht -->
-      <div *ngFor="let semester of semesterListe"
-           class="semester-card">
-  
-        <h3 class="semester-title">
-          {{ semester.nummer }}. Semester
-        </h3>
-  
-        <!-- Module des jeweiligen Semesters -->
-        <div *ngFor="let modul of semester.module"
-             class="module-row">
-  
-          <div class="module-info">
-  
-            <span class="module-name">
-              {{ modul.bezeichnung }}
-            </span>
-  
-          </div>
-  
-          <span class="module-ects">
-            {{ modul.ects }} ECTS
-          </span>
-  
-        </div>
-  
-        <!-- Semester ohne Module -->
-        <p *ngIf="semester.module.length === 0"
-           class="empty-state">
-          Für dieses Semester wurden noch keine Module eingeplant.
-        </p>
-  
-      </div>
-  
-      <!-- Noch kein persönlicher Semesterplan vorhanden -->
-      <p *ngIf="semesterListe.length === 0"
-         class="empty-state">
-        Es sind noch keine Semester oder Module vorhanden.
-      </p>
-  
-    </section>
-  
+      <!-- Anzeige der gefilterten Module -->
+<div class="module-list">
+
+  <div *ngFor="let modul of angezeigteModule"
+       class="module-row">
+
+    <div class="module-info">
+
+      <span class="module-name">
+        {{ modul.bezeichnung }}
+      </span>
+
+      <span class="module-number">
+        Modulnummer: {{ modul.modul_nummer | uppercase }}
+      </span>
+
+      <span
+        class="module-status"
+        [class.status-bestanden]="modul.statusText === 'bestanden'">
+
+        {{ (modul.statusText || 'geplant') | titlecase }}
+
+      </span>
+
+    </div>
+
+    <span class="module-ects">
+      {{ modul.ects }} ECTS
+    </span>
+
+  </div>
+</div>
+
+<!-- Hinweis bei leerer Modulliste -->
+<p *ngIf="angezeigteModule.length === 0"
+class="empty-state"
+role="status">
+
+{{ activeFilter === 'bestanden'
+ ? 'Du hast noch keine Module bestanden.'
+ : 'In der verfügbaren Modulliste sind keine offenen Module vorhanden.' }}
+
+</p>
+
+</section>
   </div>

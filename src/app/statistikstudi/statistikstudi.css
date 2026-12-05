@@ -61,23 +61,6 @@
     margin: 0;
   }
   
-  /* Semester */
-  .semester-card {
-    border: 1px solid #e3ecd6;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-bottom: 18px;
-  }
-  
-  .semester-title {
-    background-color: #dcedb9;
-    color: #172114;
-    font-size: 15px;
-    font-weight: 700;
-    padding: 14px 18px;
-    margin: 0;
-  }
-  
   /* Einzelne Module */
   .module-row {
     display: flex;
@@ -145,3 +128,257 @@
       padding: 12px;
     }
   }
+    /* Übersichtskarten */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  padding: 28px 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.bestanden-card {
+  background-color: #dcedb9;
+  border: 1px solid #c5dba3;
+}
+
+.offen-card {
+  background-color: #f8e0df;
+  border: 1px solid #edc9c7;
+}
+
+.summary-number {
+  display: block;
+  font-size: 25px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.summary-card h2 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.summary-card p {
+  font-size: 13px;
+  margin: 0;
+  color: #4a5444;
+}
+
+/* Filterbuttons */
+
+.filter-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.filter-btn {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #d4dec6;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #2b3826;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-btn:hover {
+  background-color: #f3f9e8;
+}
+
+.filter-btn.active {
+  background-color: #dcedb9;
+  border-color: #7a9e3b;
+}
+
+.filter-btn:focus-visible {
+  outline: 2px solid #4f7a00;
+  outline-offset: 3px;
+}
+
+/* Modulstatus */
+
+.module-status {
+  font-size: 12px;
+  color: #555555;
+}
+
+.module-status.status-bestanden {
+  color: #386118;
+  font-weight: 600;
+}
+
+/* Responsive Darstellung */
+
+@media (max-width: 400px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .summary-number {
+    font-size: 32px;
+  }
+
+  .filter-btn {
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+}
+  /* Hinweis zur verwendeten StuPO */
+
+.stupo-hinweis {
+  font-size: 13px;
+  color: #5c7052;
+  background-color: #e6eedb;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
+/* Gesamter Studienfortschritt */
+
+.fortschritt-section {
+  background-color: #ffffff;
+  border: 1px solid #e3ecd6;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.fortschritt-section h2 {
+  font-size: 20px;
+  color: #172114;
+  margin: 0 0 24px;
+}
+
+/* Kreisdiagramm */
+
+.fortschritt-diagramm {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.progress-ring {
+  --progress: 0%;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+
+  background: conic-gradient(
+    #b76e85 0% var(--progress),
+    #f4e0e5 var(--progress) 100%
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-inner {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background-color: #ffffff;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.progress-number {
+  font-size: 30px;
+  font-weight: 700;
+  color: #172114;
+}
+
+.progress-description {
+  font-size: 13px;
+  color: #5c7052;
+}
+
+/* ECTS Übersicht */
+.ects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ects-card {
+  padding: 20px 12px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.ects-number {
+  display: block;
+  font-size: 25px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.ects-card h3 {
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0;
+  color: #2b3826;
+}
+
+.ects-erreicht {
+  background-color: #dcedb9;
+}
+
+.ects-fehlend {
+  background-color: #f9f3f2;
+}
+
+.ects-gesamt {
+  background-color: #f0f3eb;
+}
+
+/* Responsive Darstellung */
+@media (max-width: 600px) {
+  .fortschritt-section {
+    padding: 16px;
+  }
+
+  .ects-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .progress-ring {
+    width: 180px;
+    height: 180px;
+  }
+
+  .progress-inner {
+    width: 150px;
+    height: 150px;
+  }
+
+  .progress-number {
+    font-size: 24px;
+  }
+
+  .ects-number {
+    font-size: 25spx;
+  }
+}
+
+  
