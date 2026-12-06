@@ -56,7 +56,7 @@ export class SidebarComponent {
 // sidebar für profs
   professorNavItems: NavItem[] = [
     {
-      label: 'Dashboard',icon: 'home',route: '/statistikprof'
+      label: 'Statistik',icon: 'trending_up',route: '/statistikprof'
     },
     {
       label: 'Modulübersicht',icon: 'article',route: '/moduluebersicht'
