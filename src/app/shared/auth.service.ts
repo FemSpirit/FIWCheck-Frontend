@@ -42,6 +42,8 @@ export class AuthService {
     return this.http.post<LoginResponse>(this.baseUrl + '/login', { email: email, password: password }, { observe: 'response' });
   }
 
+  
+
 // Dekodiert das JWT und prüft die enthaltenen Anmeldedaten
   private decodeToken(token: string) {
     try {
