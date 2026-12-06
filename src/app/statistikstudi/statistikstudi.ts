@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export interface StatistikSemester {
   nummer: number;
   module: Modul[];
+  richtwert: number;
 }
 // Enthält Werte des gesamten Studienfortschritts für task 272
 export interface Studienfortschritt {
@@ -17,6 +18,18 @@ export interface Studienfortschritt {
   erreichteEcts: number;
   fehlendeEcts: number;
   prozent: number;
+}
+
+// Enthält den Studienfortschritt eines einzelnen Semesters
+export interface Semesterfortschritt {
+  nummer: number;
+  eingeplanteEcts: number;
+  erreichteEcts: number;
+  bestandeneModule: number;
+  fehlendeEcts: number;
+  zielEcts: number;
+  offeneModule: number;
+  prozent: number | null;
 }
 
 
@@ -87,6 +100,7 @@ get hatStupoModulliste(): boolean {
     return this.semesterplanService.personalSemesterListe.map(
       semester => ({
         nummer: semester.nummer,
+        richtwert:semester.richtwert_ects,
         module:
           this.semesterplanService.personalGeplanteModuleMap[
             semester.nummer
@@ -98,21 +112,51 @@ get hatStupoModulliste(): boolean {
   // Erstellt einen eindeutigen Modulschlüssel anhand der StuPO und Modulnummer
 private modulSchluessel(modul: Modul): string { return `${modul.stupo}:${modul.modul_nummer.trim().toLowerCase()}`;}
 
-  //Sammelt alle eingeplanten Module aus den persönliche Semestern und verhindert mehrfaches Modulzählung
-get alleGeplantenModule(): Modul[] {
-  const moduleMap = new Map<string, Modul>();
+//KORREKTUR
+// Ordnet jedes Modul eindeutig einem Semester zu
+private get eindeutigeModulZuordnungen(): Map<
+  string,
+  { semesterNummer: number; modul: Modul }
+> {
 
-  for (const semester of this.semesterListe) {
+  const moduleMap = new Map<
+    string,
+    { semesterNummer: number; modul: Modul }
+  >();
+
+  const semesterListe = [...this.semesterListe]
+    .sort((a, b) => a.nummer - b.nummer);
+
+  for (const semester of semesterListe) {
+
     for (const modul of semester.module) {
 
-      const schluessel= this.modulSchluessel(modul);
+      const schluessel = this.modulSchluessel(modul);
+      const vorhanden = moduleMap.get(schluessel);
+
       if (
-        !moduleMap.has(schluessel) ||
-        modul.statusText === 'bestanden'
-      ) { moduleMap.set(schluessel, modul);}
+        !vorhanden ||
+        (
+          vorhanden.modul.statusText !== 'bestanden' &&
+          modul.statusText === 'bestanden'
+        )
+      ) {
+        moduleMap.set(schluessel, {
+          semesterNummer: semester.nummer,
+          modul: modul
+        });
+      }
     }
   }
-  return Array.from(moduleMap.values());
+
+  return moduleMap;
+}
+
+// Gibt alle eingeplanten Module ohne Mehrfachzählung zurück
+get alleGeplantenModule(): Modul[] {
+  return Array.from(
+    this.eindeutigeModulZuordnungen.values()
+  ).map(eintrag => eintrag.modul);
 }
 
  // Gibt alle bestandenen Module zurück
@@ -206,6 +250,63 @@ get angezeigteModule(): Modul[] {
   return this.activeFilter === 'bestanden'
     ? this.bestandeneModule
     : this.offeneModule;
+}
+// Berechnet den Studienfortschritt je Semester
+get semesterFortschritte(): Semesterfortschritt[] {
+
+  const modulZuordnungen = Array.from(
+    this.eindeutigeModulZuordnungen.values());
+
+  return this.semesterListe.map(semester => {
+
+    // Eindeutig zugeordnete Module des Semesters
+    const module = modulZuordnungen
+      .filter(eintrag =>
+        eintrag.semesterNummer === semester.nummer
+      )
+      .map(eintrag => eintrag.modul);
+
+    // Bestandene Module des Semesters
+    const bestandeneModule = module.filter(
+      modul => modul.statusText === 'bestanden'
+    );
+    // Vorgesehene ECTS des Semesters
+    const zielEcts = semester.richtwert;
+
+    // Eingeplante ECTS berechnen
+    const eingeplanteEcts = module.reduce(
+      (summe, modul) => summe + modul.ects, 0
+    );
+
+    // Erreichte ECTS berechnen
+    const erreichteEcts = bestandeneModule.reduce(
+      (summe, modul) => summe + modul.ects, 0
+    );
+     // Fehlende ECTS bis zum Semesterziel
+     const fehlendeEcts = Math.max(
+      0, zielEcts - erreichteEcts
+    );
+
+    // Anzahl der offenen Module berechnen
+    const offeneModule =
+      module.length - bestandeneModule.length;
+
+    // Prozentualen Fortschritt berechnen
+    const prozent = zielEcts > 0
+      ? (erreichteEcts / zielEcts) * 100
+      : null;
+
+    return {
+      nummer: semester.nummer,
+      eingeplanteEcts,
+      fehlendeEcts,
+      zielEcts,
+      erreichteEcts,
+      bestandeneModule: bestandeneModule.length,
+      offeneModule,
+      prozent
+    };
+  });
 }
 
  // Wechselt zwischen bestandenen und offene Modulen
