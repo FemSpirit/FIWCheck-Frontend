@@ -315,7 +315,7 @@
 /* ECTS Übersicht */
 .ects-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -338,11 +338,6 @@
   margin: 0;
   color: #2b3826;
 }
-
-.ects-erreicht {
-  background-color: #dcedb9;
-}
-
 .ects-fehlend {
   background-color: #f9f3f2;
 }
@@ -380,5 +375,128 @@
     font-size: 25spx;
   }
 }
+  /* Studienfortschritt nach Semestern */
+
+.semester-fortschritt-section {
+  background-color: #ffffff;
+  border: 1px solid #e3ecd6;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.semester-fortschritt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.semester-fortschritt-card {
+  background-color: #ffffff;
+  border: 1px solid #e3ecd6;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+/* Semesterüberschrift und Prozentzahl */
+
+.semester-fortschritt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.semester-fortschritt-header h3 {
+  font-size: 15px;
+  font-weight: 400;
+  color: #172114;
+  margin: 0;
+}
+
+.semester-prozent {
+  font-size: 18px;
+  font-weight: 400;
+  color: #2b3826;
+}
+
+/* Fortschrittsbalken */
+
+.semester-progress {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 10px;
+  border: none;
+  border-radius: 10px;
+  background-color: #eef2e7;
+  overflow: hidden;
+}
+
+.semester-progress::-webkit-progress-bar {
+  background-color: #eef2e7;
+  border-radius: 10px;
+}
+
+.semester-progress::-webkit-progress-value {
+  background-color: #8ba95c;
+  border-radius: 10px;
+}
+
+.semester-progress::-moz-progress-bar {
+  background-color: #8ba95c;
+  border-radius: 10px;
+}
+
+/* ECTS und Modulstatus */
+
+.semester-ects {
+  font-size: 13px;
+  font-weight: 400;
+  color: #5c7052;
+  margin: 10px 0 14px;
+}
+
+.semester-modulstatus {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.semester-bestanden {
+  color: #386118;
+}
+
+.semester-offen {
+  color: #925052;
+}
+
+.semester-leer {
+  font-size: 13px;
+  color: #5c7052;
+  margin-bottom: 0;
+}
+
+/* Responsive Darstellung */
+
+@media (max-width: 600px) {
+
+  .semester-fortschritt-section {
+    padding: 16px;
+  }
+
+  .semester-fortschritt-card {
+    padding: 14px;
+  }
+
+  .semester-prozent {
+    font-size: 16px;
+  }
+}
+
 
   
