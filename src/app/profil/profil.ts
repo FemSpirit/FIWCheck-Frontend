@@ -141,7 +141,13 @@ export class Profil implements OnInit {
 
   }
 
-  onSaveClick(): void {                //HIER ist stupo
+  onSaveClick(): void {   
+    
+    // Name speichern, wenn er sich geändert hat
+  if (this.profil.name.trim() !== this.gespeicherterStand.name) {
+    this.onNameChange();
+  }
+    //HIER ist stupo
     if (!this.profil.studiendatenLocked && (this.profil.stupo || this.profil.studiumBeginn)) {
       this.showConfirmModal = true;
     } else {
@@ -206,33 +212,31 @@ this.authService.updateStudieninformationen(daten).subscribe({
     }
   });
   }
+  
   // PATCH-Anfrage: Namen des Benutzers ändern
-onNameChange(): void {
-  this.errorMessage = '';
-  this.saveSuccessMessage = '';
-
+private onNameChange(): void {
   if (this.userId === null) {
     this.errorMessage = 'User-ID fehlt';
     return;
   }
 
-  if (!this.profil.name.trim()) {
+  const neuerName = this.profil.name.trim();
+  if (!neuerName) {
     this.errorMessage = 'Bitte einen Namen eingeben';
     return;
   }
 
-  this.userService.updateName(
-    this.userId,
-    this.profil.name.trim()
-  ).subscribe({
-    next: () => {
-      this.saveSuccessMessage = 'Name erfolgreich geändert';
-      this.merkeStand();
-    },
-    error: () => {
-      this.errorMessage = 'Fehler beim Ändern des Namens';
-    }
-  });
+  this.userService.updateName(this.userId, neuerName).subscribe({
+  next: () => {
+    this.profil.name = neuerName;
+    this.gespeicherterStand.name = neuerName;
+    this.saveSuccessMessage = 'Name erfolgreich geändert';
+    setTimeout(() => (this.saveSuccessMessage = ''), 3500);
+  },
+  error: () => {
+    this.errorMessage = 'Fehler beim Ändern des Namens';
+  }
+});
 }
 
 // DELETE Benutzerkonto löschen
