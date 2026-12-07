@@ -6,8 +6,6 @@ import { environment } from '../../environments/environment';
 import type { Modul, SemesterInfo } from '../semesterplan/semesterplan';
 import { AuthService } from '../shared/auth.service';
 
-// --- TypeScript-Interfaces / Datenmodelle für den Semesterplan ---
-
 export interface BelegungResponse {
   belegungId: number;
   modulId: number;
@@ -28,17 +26,8 @@ export interface SemesterplanResponse {
 
 export interface SemesterplanRequest {
   semester: number;
-  modulIds?: number[];
 }
 
-export interface SemesterplanUpdateRequest {
-  semesterplanId?: number;
-  semester: number;
-  modulIds: number[];
-}
-
-// Verwaltet die persönlichen Semester und eingeplanten Module
-// als gemeinsame Datenquelle für Semesterplan und Statistik
 @Injectable({
   providedIn: 'root'
 })
@@ -428,13 +417,12 @@ export class SemesterplanService {
 
  
   personalSemesterListe: SemesterInfo[] = [];
+  personalGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
-  personalGeplanteModuleMap: {
-    [semester: number]: Modul[]
-  } = {};
+  private savedSemesterListe: SemesterInfo[] = [];
+  private savedGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
   constructor(authService: AuthService) {
-    // Persönliche Daten bei einem Anmeldewechsel zurücksetzen
     authService.loggedInChange
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
@@ -449,23 +437,23 @@ export class SemesterplanService {
     });
   }
 
-  // GET /api/semesterplan - Alle Semesterpläne und Belegungen des Studenten abrufen
+  // GET /api/semesterplan - Alle Semesterpläne des Studenten abrufen
   getSemesterplan(): Observable<SemesterplanResponse[]> {
     return this.http.get<SemesterplanResponse[]>(this.baseUrl, {
       headers: this.getAuthHeaders()
     });
   }
 
-  // POST /api/semesterplan - Neuen Semesterplan / Semesterzuordnung anlegen
-  createSemesterplan(daten: SemesterplanRequest): Observable<SemesterplanResponse> {
-    return this.http.post<SemesterplanResponse>(this.baseUrl, daten, {
+  // GET /api/semesterplan/:semesterplanId - Einzelnen Semesterplan abrufen
+  getSemesterplanById(semesterplanId: number): Observable<SemesterplanResponse> {
+    return this.http.get<SemesterplanResponse>(`${this.baseUrl}/${semesterplanId}`, {
       headers: this.getAuthHeaders()
     });
   }
 
-  // PUT /api/semesterplan - Semesterplan bzw. Modul-Zuordnung aktualisieren
-  updateSemesterplan(daten: SemesterplanUpdateRequest): Observable<SemesterplanResponse> {
-    return this.http.put<SemesterplanResponse>(this.baseUrl, daten, {
+  // POST /api/semesterplan - Neuen Semesterplan anlegen
+  createSemesterplan(daten: SemesterplanRequest): Observable<SemesterplanResponse> {
+    return this.http.post<SemesterplanResponse>(this.baseUrl, daten, {
       headers: this.getAuthHeaders()
     });
   }
@@ -477,10 +465,31 @@ export class SemesterplanService {
     });
   }
 
-  // Setzt die persönliche Semesterplanung zurück
+  // Speichert den aktuellen Stand als zuletzt gespeicherten Zustand (Snapshot)
+  snapshotSpeichern(): void {
+    this.savedSemesterListe = JSON.parse(JSON.stringify(this.personalSemesterListe));
+    this.savedGeplanteModuleMap = JSON.parse(JSON.stringify(this.personalGeplanteModuleMap));
+  }
+
+  // Stellt den zuletzt gespeicherten Zustand wieder her
+  aufGespeichertenZustandZuruecksetzen(): void {
+    this.personalSemesterListe = JSON.parse(JSON.stringify(this.savedSemesterListe));
+    this.personalGeplanteModuleMap = JSON.parse(JSON.stringify(this.savedGeplanteModuleMap));
+  }
+
+  // Prüft, ob es ungespeicherte Änderungen im Vergleich zum letzten Snapshot gibt
+  hatUngespeicherteAenderungen(): boolean {
+    return (
+      JSON.stringify(this.personalSemesterListe) !== JSON.stringify(this.savedSemesterListe) ||
+      JSON.stringify(this.personalGeplanteModuleMap) !== JSON.stringify(this.savedGeplanteModuleMap)
+    );
+  }
+
   private resetSemesterplan(): void {
     this.personalSemesterListe = [];
     this.personalGeplanteModuleMap = {};
+    this.savedSemesterListe = [];
+    this.savedGeplanteModuleMap = {};
   }
   
 }
