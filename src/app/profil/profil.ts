@@ -86,6 +86,7 @@ export class Profil implements OnInit {
       next: (daten) => {
 
         this.profil.name = daten.name ?? '';
+        this.authService.setProfilName(this.profil.name); // Profilname im AuthService setzen
         this.profil.email = daten.email ?? '';
         this.profil.stupo = daten.stupoId === 1 ? 'StuPO 2024' : daten.stupoId === 2 ? 'StuPO 2014' : '';
         this.profil.studiumBeginn = daten.startsemester ?? '';
@@ -141,19 +142,26 @@ export class Profil implements OnInit {
 
   }
 
-  onSaveClick(): void {   
-    
-    // Name speichern, wenn er sich geändert hat
-  if (this.profil.name.trim() !== this.gespeicherterStand.name) {
+  onSaveClick(): void {
+  const nameGeaendert = this.profil.name.trim() !== this.gespeicherterStand.name;
+  const studiumGeaendert =
+    this.profil.stupo !== this.gespeicherterStand.stupo ||
+    this.profil.studiumBeginn !== this.gespeicherterStand.studiumBeginn ||
+    this.profil.aweVariante !== this.gespeicherterStand.aweVariante;
+
+  if (nameGeaendert) {
     this.onNameChange();
   }
-    //HIER ist stupo
-    if (!this.profil.studiendatenLocked && (this.profil.stupo || this.profil.studiumBeginn)) {
-      this.showConfirmModal = true;
-    } else {
-      this.speichernAusfuehren();
-    }
+  if (!studiumGeaendert) {
+    return;
   }
+
+  if (!this.profil.studiendatenLocked && (this.profil.stupo || this.profil.studiumBeginn)) {
+    this.showConfirmModal = true;
+  } else {
+    this.speichernAusfuehren();
+  }
+}
 
   confirmFirstSave(): void {
     this.showConfirmModal = false;
@@ -229,6 +237,7 @@ private onNameChange(): void {
   this.userService.updateName(this.userId, neuerName).subscribe({
   next: () => {
     this.profil.name = neuerName;
+    this.authService.setProfilName(neuerName); // Profilname im AuthService aktualisieren
     this.gespeicherterStand.name = neuerName;
     this.saveSuccessMessage = 'Name erfolgreich geändert';
     setTimeout(() => (this.saveSuccessMessage = ''), 3500);
