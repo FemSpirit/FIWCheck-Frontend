@@ -6,24 +6,46 @@
     </button>
   </div>
 
-  
   @if (!isCollapsed()) {
     <img [src]="avatarUrl" alt="Profilbild" class="avatar" />
-    <h2>{{ name() }}</h2>
-    <p class="intro">Hier siehst du, wo du in deinem Studium stehst.</p>
 
-    <div class="card">
-      <span>LP bestanden von {{ lpGesamt }}</span>
-      <b>{{ lpBestanden() }}</b>
-      <div class="bar"><div [style.width.%]="fortschritt()"></div></div>
-    </div>
-    <div class="card">
-      <span>Gewichteter Notenschnitt</span>
-      <b>{{ notenschnittText() }}</b>
-    </div>
-    <div class="card">
-      <span>Belegte Module dieses Semester</span>
-      <b>{{ moduleDiesesSemester() }}</b>
-    </div>
+    @if (istLehrende()) {
+      <!-- Profil für Lehrende (Platzhalter, echte Daten folgen später aus dem Backend) -->
+      <h2>Prof. Beispiel</h2>
+      <p class="intro">Hier siehst du, als wer du angemeldet bist.</p>
+
+      <div class="card">
+        <span>Rolle</span>
+        <b>Lehrende</b>
+      </div>
+      <div class="card">
+        <span>Fachbereich</span>
+        <b>Informatik</b>
+      </div>
+      <div class="card">
+        <span>Gruppen ab 10 Personen. Keine Einzelprofile sichtbar.</span>
+      </div>
+  } 
+
+    @else 
+    {
+      <!-- Profil für Studierende -->
+      <h2>{{ name() }}</h2>
+      <p class="intro">Hier siehst du, wo du in deinem Studium stehst.</p>
+
+      <div class="card">
+        <span>LP bestanden von {{ lpGesamt }}</span>
+        <b>{{ lpBestanden() }}</b>
+        <div class="bar"><div [style.width.%]="fortschritt()"></div></div>
+      </div>
+      <div class="card">
+        <span>Gewichteter Notenschnitt</span>
+        <b>{{ notenschnittText() }}</b>
+      </div>
+      <div class="card">
+        <span>Belegte Module dieses Semester</span>
+        <b>{{ moduleDiesesSemester() }}</b>
+      </div>
+    }
   }
 </aside>

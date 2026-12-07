@@ -8,6 +8,8 @@ export interface StudentProfil {
   name: string;
   email: string;
   stupo: string;
+  stupoGueltigAb?: number | null;
+  stupoId?: number | null;
   vollzeit: boolean;
   aweVariante: string;
   studiumBeginn: string;
@@ -44,7 +46,7 @@ export class UserService {
 
   // Ruft @GetMapping("/{id}") im Backend auf -> GET http://localhost:8080/user/{id}
   getProfil(): Observable<StudentProfil> {
-    return this.http.get<StudentProfil>(this.profileURL);
+    return this.http.get<StudentProfil>(this.profileURL,  { headers: this.getAuthHeaders() } );
   }
 
  // PATCH /user/{id} -> Name ändern

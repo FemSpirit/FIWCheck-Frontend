@@ -1,7 +1,11 @@
 <div class="moduldetails-seite">
 
 <div class="moduldetails-inhalt">
-    <a class="zurueck-button" routerLink="/moduluebersicht"> ← Zurück zur Modulübersicht</a>
+    @if (kommtVonSemesterplan) {
+      <a class="zurueck-button" routerLink="/semesterplan"> ← Zurück zum Semesterplan</a>
+    } @else {
+      <a class="zurueck-button" routerLink="/moduluebersicht"> ← Zurück zur Modulübersicht</a>
+    }
 
 @if (modul) 
 {
