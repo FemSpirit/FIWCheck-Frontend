@@ -200,6 +200,7 @@ ladeProfilName(): void {
     stupoId: number;
     startsemester: string;
     aweVariante: number;
+    vollzeit: boolean;
   }): Observable<any> {
     return this.http.put(`${this.baseUrl}/studentprofil/studieninformationen`, daten, {
       headers: this.getAuthHeaders()
