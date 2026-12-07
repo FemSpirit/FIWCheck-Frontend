@@ -1,0 +1,126 @@
+/*-----------------------Seite----------------------- */
+:host
+{
+  display: block;
+  min-height: 100vh;
+  background-color: #f9fae6;
+  font-family: 'Nunito', sans-serif;
+  color: #1f2910;
+}
+
+/* Ein allgemeiner Container */
+.statistik-container
+{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  box-sizing: border-box;
+}
+
+/*-----------------------Seitenkopf----------------------- */
+.page-header
+{
+  margin-bottom: 34px;
+}
+
+.breadcrumb
+{
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #4f8104;
+  margin: 0 0 6px;
+}
+
+.page-title
+{
+  font-size: 28px;
+  font-weight: 800;
+  color: #1f2b14;
+  margin: 0 0 6px;
+}
+
+.page-subtitle
+{
+  font-size: 15px;
+  line-height: 1.65;
+  color: #1f2910;
+  margin: 0;
+}
+
+
+/*-----------------------Auswahl-Container----------------------- */
+.builder-card
+{
+  background-color: #ffffff;
+  border: 2px solid #c7e298;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 6px rgba(31, 41, 16, 0.06);
+}
+
+.builder-title
+{
+  font-size: 20px;
+  font-weight: 800;
+  color: #1f2b14;
+  margin: 0 0 6px;
+}
+
+.builder-hint
+{
+  font-size: 14px;
+  color: #1f2910;
+  margin: 0;
+}
+
+/*-----------------------Reiter Zeile----------------------- */
+.reiter-zeile
+{
+  display: flex;
+  gap: 15px;
+  margin: 24px 0 20px;
+}
+
+.reiter-zeile button
+{
+  flex: 1;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 5px;
+  border-radius: 12px;
+  border: 2px solid #9bc344;
+  cursor: pointer;
+  background-color: #ffffff;
+  color: #1f2b14;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.reiter-zeile button.aktiv
+{
+  background-color: #9bc344;
+}
+
+.reiter-zeile button:hover
+{
+  filter: brightness(0.94);
+}
+
+/*-----------------------Inhalt je Reiter----------------------- */
+.reiter-inhalt
+{
+  background-color: #ffffff;
+  border: 2px solid #c7e298;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 6px rgba(31, 41, 16, 0.06);
+}
+
+.reiter-inhalt p
+{
+  margin: 0;
+  font-size: 14px;
+  color: #1f2910;
+}

@@ -1,1 +1,45 @@
-<p>statistikprof works!</p>
+<div class="statistik-container">
+
+  <header class="page-header">
+    <p class="breadcrumb">FIWCHECK / LEHRE</p>
+    <h1 class="page-title">Statistik</h1>
+    <p class="page-subtitle">
+      Stelle dir die Statistik für eine Kohorte selbst zusammen.
+      Alle Daten sind anonymisiert und aggregiert.
+    </p>
+  </header>
+
+  <!-- Container für die Auswahl -->
+  <section class="builder-card">
+    <h2 class="builder-title">Baue deine Statistik zusammen</h2>
+    <p class="builder-hint">
+      Hier wählst du Kohorte, Fachsemester und Module aus.
+    </p>
+  </section>
+
+  <!-- Reiter zum Umschalten -->
+  <div class="reiter-zeile">
+    <button type="button"
+            [class.aktiv]="aktiverReiter() === 'kennzahlen'"
+            (click)="waehleReiter('kennzahlen')">
+      Kennzahlen
+    </button>
+    <button type="button"
+            [class.aktiv]="aktiverReiter() === 'diagramme'"
+            (click)="waehleReiter('diagramme')">
+      Diagramme
+    </button>
+  </div>
+
+  <!-- Inhalt je nach gewähltem Reiter -->
+  @if (aktiverReiter() === 'kennzahlen') {
+    <section class="reiter-inhalt">
+      <p>Hier folgen die Kennzahlen.</p>
+    </section>
+  } @else {
+    <section class="reiter-inhalt">
+      <p>Hier folgen die Diagramme.</p>
+    </section>
+  }
+
+</div>

@@ -1,4 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { AuthService } from '../shared/auth.service';
 
 @Component({
   selector: 'app-sidebar-rechts',
@@ -12,6 +13,14 @@ import { Component, computed, signal } from '@angular/core';
 })
 export class SidebarRechtsComponent {
   isCollapsed = signal(false);
+
+    // Zugriff auf die Rolle der angemeldeten Person
+  private authService = inject(AuthService);
+
+  // Ist die angemeldete Person eine Lehrende?
+  istLehrende(): boolean {
+    return this.authService.getRole() === 'lecturer';
+  }
 
   // TODO: Werte später aus dem Backend/Service laden (aktuell Platzhalter wie im Mockup)
   name = signal('Marie');

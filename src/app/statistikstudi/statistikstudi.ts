@@ -110,7 +110,7 @@ get hatStupoModulliste(): boolean {
   }
   
   // Erstellt einen eindeutigen Modulschlüssel anhand der StuPO und Modulnummer
-private modulSchluessel(modul: Modul): string { return `${modul.stupo}:${modul.modul_nummer.trim().toLowerCase()}`;}
+private modulSchluessel(modul: Modul): string { return `${modul.stupo}:${modul.modulnummer.trim().toLowerCase()}`;}
 
 //KORREKTUR
 // Ordnet jedes Modul eindeutig einem Semester zu

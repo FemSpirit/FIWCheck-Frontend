@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { Kohorte } from '../shared/kohorte';   // NEU
+import { Kohorte } from '../shared/kohorte';   
 
 // Die zwei Reiter der Seite
 type Reiter = 'kennzahlen' | 'diagramme';
