@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService, StudentProfil } from '../services/user.service';
@@ -64,6 +64,7 @@ export class Profil implements OnInit {
     private authService: AuthService,
     private userService: UserService, //hat gefehlt
     private router: Router,
+    private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
@@ -91,14 +92,17 @@ export class Profil implements OnInit {
         this.profil.stupo = daten.stupoId === 1 ? 'StuPO 2024' : daten.stupoId === 2 ? 'StuPO 2014' : '';
         this.profil.studiumBeginn = daten.startsemester ?? '';
         this.profil.aweVariante = this.mapAweShortToText(daten.aweVariante);
+        this.profil.vollzeit = daten.vollzeit ?? false;
         this.profil.studiendatenLocked = Boolean(daten.stupoId && daten.startsemester && daten.stupoId);
         this.merkeStand(); 
         this.isLoading = false;
+        this.cdr.detectChanges(); // Aktualisiert die Ansicht nach dem Laden der Profildaten
       },
       error: () => {
         // Fallback: Falls das Backend lokal nicht läuft oder User noch nicht existiert
         this.errorMessage = 'Profildaten konnten nicht geladen werden';
         this.isLoading = false;
+        this.cdr.detectChanges(); // Aktualisiert die Ansicht nach dem Fehler
       }
     });
   }
@@ -147,7 +151,8 @@ export class Profil implements OnInit {
   const studiumGeaendert =
     this.profil.stupo !== this.gespeicherterStand.stupo ||
     this.profil.studiumBeginn !== this.gespeicherterStand.studiumBeginn ||
-    this.profil.aweVariante !== this.gespeicherterStand.aweVariante;
+    this.profil.aweVariante !== this.gespeicherterStand.aweVariante ||
+    this.profil.vollzeit !== this.gespeicherterStand.vollzeit;
 
   if (nameGeaendert) {
     this.onNameChange();
@@ -193,10 +198,12 @@ export class Profil implements OnInit {
 
       aweVariante: this.profil.aweVariante.startsWith('Variante 1') ? 1 :
                    this.profil.aweVariante.startsWith('Variante 2') ? 2 :
-                   this.profil.aweVariante.startsWith('Variante 3') ? 3 : 0
-  };
-  // Pflichtfelder überprüfen
-  if (!daten.stupoId || !daten.startsemester || !daten.aweVariante) {
+                   this.profil.aweVariante.startsWith('Variante 3') ? 3 : 0,
+
+      vollzeit: this.profil.vollzeit 
+    };
+    // Pflichtfelder überprüfen
+    if (!daten.stupoId || !daten.startsemester || !daten.aweVariante) {
     this.errorMessage = 'Bitte alle Studiendaten auswählen.';
     return;
 }
