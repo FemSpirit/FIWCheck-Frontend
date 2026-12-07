@@ -79,7 +79,21 @@
     <div class="module-list">
       <div class="module-row" *ngFor="let mod of getGeplanteModule(selectedSemester)">
         <div class="module-info">
-          <span class="module-name">{{ mod.bezeichnung }}</span>
+
+          <span class="module-name">
+  {{ mod.modulBezeichnung }}
+  @if (mod.modulId) {
+    <button type="button" class="btn-modul-info" title="Moduldetails anzeigen"
+  (click)="ModulDetailoeffnen(mod.modulId, $event)">
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info preview-icon">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M12 16v-4"/>
+    <path d="M12 8h.01"/>
+  </svg>
+</button>
+  }
+</span>
+
           <span class="module-meta">{{ mod.ects }} ECTS · {{ mod.statusText || 'belegt / geplant' }}
             <ng-container *ngIf="mod.note !== undefined"> · Note: {{ mod.note | number:'1.1-1' }} </ng-container>
           </span>
@@ -88,17 +102,17 @@
         <div class="module-actions" *ngIf="activeTab === 'personal'">
           <!-- Wrapper für Button + aufklappendes Dropdown -->
           <div class="note-dropdown-wrapper">
-            <button type="button" class="btn-add-note" (click)="toggleNotenDropdown(mod.modul_nummer)">
+            <button type="button" class="btn-add-note" (click)="toggleNotenDropdown(mod.modulnummer)">
               {{ (mod.note !== undefined || mod.statusText === 'nicht bestanden') ? 'Note ändern' : 'Note eintragen' }}
             </button>
 
             <!-- Dropdown-Liste -->
-            <div class="note-dropdown-menu" *ngIf="offenesNotenModul === mod.modul_nummer">
+            <div class="note-dropdown-menu" *ngIf="offenesNotenModul === mod.modulnummer">
               <button type="button" class="note-option" *ngFor="let n of notenOptionen" (click)="noteSetzen(mod, n)">
                 {{ n | number:'1.1-1' }}
               </button>
 
-              <button type="button" class="note-option note-option-clear " (click)="noteSetzen(mod, 5.0)">
+              <button type="button" class="note-option note-option-clear" (click)="noteSetzen(mod, 5.0)">
                 Nicht bestanden
               </button>
 
@@ -129,8 +143,25 @@
     <div class="module-list" *ngIf="gefilterteVerfuegbareModule.length > 0; else keineVerfuegbarenModule">
       <div class="module-row" *ngFor="let mod of gefilterteVerfuegbareModule">
         <div class="module-info">
-          <span class="module-name">{{ mod.bezeichnung }}</span>
-          <span class="module-meta">{{ mod.ects }} ECTS · laut StuPO im {{ mod.empfohlenes_semester }}. Semester des
+          
+          <span class="module-name">
+  {{ mod.modulBezeichnung }}
+  @if (mod.modulId) {
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round" class="lucide lucide-info info-icon"
+      role="button" tabindex="0"
+      (click)="ModulDetailoeffnen(mod.modulId, $event)"
+      (keydown.enter)="ModulDetailoeffnen(mod.modulId, $event)">
+      <title>Moduldetails anzeigen</title>
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 16v-4"/>
+      <path d="M12 8h.01"/>
+    </svg>
+  }
+</span>
+
+          <span class="module-meta">{{ mod.ects }} ECTS · laut StuPO im {{ mod.empfohlenesSemester }}. Semester des
             Vollzeitstudiums</span>
         </div>
         <button type="button" class="btn-add" (click)="modulHinzufuegen(mod)">
@@ -143,3 +174,5 @@
       <p class="empty-state">Alle verfügbaren Module wurden bereits eingeplant.</p>
     </ng-template>
   </section>
+
+</div>

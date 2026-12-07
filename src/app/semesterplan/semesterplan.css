@@ -315,6 +315,34 @@
   color: #6a7d60;
 }
 
+.module-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #172114;
+}
+
+.module-meta {
+  font-size: 12px;
+  color: #6a7d60;
+}
+
+.btn-modul-info svg,
+.preview-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.btn-modul-info:hover {
+  color: #7ab800;
+  transform: scale(1);
+}
+
+
+
 .empty-state {
   font-size: 13px;
   color: #6a7d60;
