@@ -40,7 +40,8 @@ export class ModulService {
   getAllModules(): Observable<ModulUebersicht[]> {
     return this.http.get<ModulUebersicht[]>(this.baseUrl + '/api/module');
   }
-    getModulById(modulId: number): Observable<ModulDetails> {
+
+  getModulById(modulId: number): Observable<ModulDetails> {
     return this.http.get<ModulDetails>(this.baseUrl + '/api/module/' + modulId);
   }
   

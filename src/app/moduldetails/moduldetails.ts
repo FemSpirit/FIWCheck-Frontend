@@ -14,6 +14,7 @@ export class Moduldetails
 {
   modul: ModulDetails | undefined;
   fehlerMeldung: string | null = null;
+  kommtVonSemesterplan = false;
 
   constructor
   (private route: ActivatedRoute,
@@ -22,6 +23,11 @@ export class Moduldetails
 
   ngOnInit(): void 
   {
+    this.route.queryParams.subscribe((queryParams) => {
+      this.kommtVonSemesterplan = queryParams['from'] === 'semesterplan';
+      this.cdr.markForCheck();
+    });
+
     this.route.params.subscribe((params) => {
       const modulId = Number(params['id']);
       this.fehlerMeldung = null;

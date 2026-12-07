@@ -7,6 +7,7 @@ import {Profil} from './profil/profil';
 import {Semesterplan} from './semesterplan/semesterplan';
 import {Noten} from './noten/noten';
 import {Moduluebersicht} from './moduluebersicht/moduluebersicht';
+import {Moduldetails} from './moduldetails/moduldetails';
 import {Stupo} from './stupo/stupo';
 import {Kalender} from './kalender/kalender';
 import {Tipps} from './tipps/tipps';
@@ -15,7 +16,6 @@ import {Statistikprof} from './statistikprof/statistikprof';
 import {Login} from './login/login';
 import {Registrierung} from './registrierung/registrierung';
 import {Einstellungen} from './einstellungen/einstellungen';
-import {Moduldetails} from './moduldetails/moduldetails';
 
 export const routes: Routes = [
      // oeffentliche Routen
