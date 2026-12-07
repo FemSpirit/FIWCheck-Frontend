@@ -8,8 +8,8 @@
     <router-outlet></router-outlet>
 
   </main>
-    <!-- Rechte Sidebar nur für angemeldete Studentinnen -->
-  @if (authService.getRole() === 'student') {
+    <!-- Rechte Sidebar nur für angemeldete Studentinnen & Dozenten -->
+  @if (authService.getRole() === 'student' || authService.getRole() === 'lecturer') {
  <app-sidebar-rechts></app-sidebar-rechts>
   }
 </div>

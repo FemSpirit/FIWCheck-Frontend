@@ -22,6 +22,7 @@
   white-space: nowrap;
   transition: width 0.3s ease, padding 0.3s ease;
   /* border-radius: 12px 12px 12px 12px; */ /* Abgerundete Ecken auf der rechten Seite */
+  /* border-radius: 12px 12px 12px 12px; */ /* Abgerundete Ecken auf der rechten Seite */
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
