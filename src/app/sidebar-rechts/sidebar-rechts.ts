@@ -1,4 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, inject, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AuthService } from '../shared/auth.service';
 
 @Component({
   selector: 'app-sidebar-rechts',
@@ -10,16 +12,23 @@ import { Component, computed, signal } from '@angular/core';
     '[class.collapsed]': 'isCollapsed()'
   }
 })
-export class SidebarRechtsComponent {
+export class SidebarRechtsComponent implements OnInit {
+  private authService = inject(AuthService);
+
   isCollapsed = signal(false);
 
-  // TODO: Werte später aus dem Backend/Service laden (aktuell Platzhalter wie im Mockup)
-  name = signal('Marie');
+  private profilName = toSignal(this.authService.profilName$, { initialValue: '' });
+  name = computed(() => this.profilName() );
+
   avatarUrl = 'assets/images/katzefiwilogo.png';
   lpBestanden = signal(55);
   lpGesamt = 180;
   notenschnitt = signal<number | null>(2.03);
   moduleDiesesSemester = signal(6);
+
+  ngOnInit(): void {
+    this.authService.ladeProfilName();
+  }
 
   // Fortschritt in Prozent für den Balken
   fortschritt = computed(() =>
