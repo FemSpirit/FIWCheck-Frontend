@@ -10,6 +10,37 @@
         Hier behältst du den Überblick über deine Studienleistungen.
       </p>
     </header>
+
+    <!-- Hinweis zur verwendeten StuPO -->
+<p class="stupo-hinweis" role="status">
+  {{ stupoHinweis() }}
+</p>
+    <!-- Zusammenfassung des Modulfortschritts -->
+<section class="summary-grid" aria-label="Modulfortschritt">
+
+  <!-- Bestandene Module -->
+  <div class="summary-card bestanden-card">
+    <span class="summary-number">
+      {{ bestandeneModule.length }}
+    </span>
+
+    <h2>Bestandene Module</h2>
+    <p>Erfolgreich abgeschlossen</p>
+  </div>
+
+  <!-- Offene Module -->
+  <div class="summary-card offen-card">
+    <span class="summary-number">
+      {{ offeneModule.length }}
+    </span>
+
+    <h2> {{ hatStupoModulliste
+      ? 'Offene Module'
+      : 'Offene eingeplante Module' }}</h2>
+    <p> Noch nicht abgeschlossen</p>
+  </div>
+
+</section>
   
     <!-- Module des persönlichen Semesterplans -->
     <section class="module-section">
@@ -17,49 +48,73 @@
       <header class="section-header">
         <h2>Meine Module</h2>
   
-        <p>Alle Module aus deinem persönlichen Semesterplan.</p>
+        <p>Übersicht über deine bestandenen und offenen Module.</p>
       </header>
+      <!-- Filter für bestandene und offene Module -->
+<div class="filter-bar">
+
+  <button
+    type="button"
+    class="filter-btn"
+    [class.active]="activeFilter === 'bestanden'"
+    [attr.aria-pressed]="activeFilter === 'bestanden'"
+    (click)="setFilter('bestanden')"> Bestanden 
+
+  </button>
+  <button
+  type="button"
+  class="filter-btn"
+  [class.active]="activeFilter === 'offen'"
+  [attr.aria-pressed]="activeFilter === 'offen'"
+  (click)="setFilter('offen')"> Offen
+
+</button>
+
+</div>
   
-      <!-- Semesterübersicht -->
-      <div *ngFor="let semester of semesterListe"
-           class="semester-card">
-  
-        <h3 class="semester-title">
-          {{ semester.nummer }}. Semester
-        </h3>
-  
-        <!-- Module des jeweiligen Semesters -->
-        <div *ngFor="let modul of semester.module"
-             class="module-row">
-  
-          <div class="module-info">
-  
-            <span class="module-name">
-              {{ modul.bezeichnung }}
-            </span>
-  
-          </div>
-  
-          <span class="module-ects">
-            {{ modul.ects }} ECTS
-          </span>
-  
-        </div>
-  
-        <!-- Semester ohne Module -->
-        <p *ngIf="semester.module.length === 0"
-           class="empty-state">
-          Für dieses Semester wurden noch keine Module eingeplant.
-        </p>
-  
-      </div>
-  
-      <!-- Noch kein persönlicher Semesterplan vorhanden -->
-      <p *ngIf="semesterListe.length === 0"
-         class="empty-state">
-        Es sind noch keine Semester oder Module vorhanden.
-      </p>
-  
-    </section>
-  
+      <!-- Anzeige der gefilterten Module -->
+<div class="module-list">
+
+  <div *ngFor="let modul of angezeigteModule"
+       class="module-row">
+
+    <div class="module-info">
+
+      <span class="module-name">
+        {{ modul.bezeichnung }}
+      </span>
+
+      <span class="module-number">
+        Modulnummer: {{ modul.modul_nummer | uppercase }}
+      </span>
+
+      <span
+        class="module-status"
+        [class.status-bestanden]="modul.statusText === 'bestanden'">
+
+        {{ (modul.statusText || 'geplant') | titlecase }}
+
+      </span>
+
+    </div>
+
+    <span class="module-ects">
+      {{ modul.ects }} ECTS
+    </span>
+
+  </div>
+</div>
+
+<!-- Hinweis bei leerer Modulliste -->
+<p *ngIf="angezeigteModule.length === 0"
+class="empty-state"
+role="status">
+
+{{ activeFilter === 'bestanden'
+ ? 'Du hast noch keine Module bestanden.'
+ : 'In der verfügbaren Modulliste sind keine offenen Module vorhanden.' }}
+
+</p>
+
+</section>
   </div>
