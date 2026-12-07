@@ -5,7 +5,7 @@
   min-height: 100vh;
   background-color: #f9fae6;
   font-family: 'Nunito', sans-serif;
-  color: #1f2910;
+  color: #1f2d12;
 }
 
 /* Ein allgemeiner Container */
@@ -13,94 +13,157 @@
 {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 24px 32px;
+  padding: 28px 40px 48px;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 /*-----------------------Seitenkopf----------------------- */
-.page-header
-{
-  margin-bottom: 34px;
-}
-
 .breadcrumb
 {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: #4f8104;
-  margin: 0 0 6px;
+  color: #3b4a27;
+  margin: 0;
 }
 
 .page-title
 {
-  font-size: 28px;
+  font-size: 36px;
   font-weight: 800;
-  color: #1f2b14;
-  margin: 0 0 6px;
+  color: #1f2d12;
+  margin: 16px 0 20px;
 }
 
 .page-subtitle
 {
   font-size: 15px;
-  line-height: 1.65;
-  color: #1f2910;
+  line-height: 1.7;
+  color: #3b4a27;
+  max-width: 720px;
   margin: 0;
 }
-
 
 /*-----------------------Auswahl-Container----------------------- */
 .builder-card
 {
   background-color: #ffffff;
-  border: 2px solid #c7e298;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 2px 6px rgba(31, 41, 16, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 }
 
 .builder-title
 {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
-  color: #1f2b14;
-  margin: 0 0 6px;
+  color: #1f2d12;
+  margin: 0;
 }
 
-.builder-hint
+/*-----------------------Kohortenauswahl----------------------- */
+.auswahl-gruppe
+{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auswahl-titel
 {
   font-size: 14px;
-  color: #1f2910;
+  font-weight: 800;
+  color: #1f2d12;
   margin: 0;
+}
+
+.auswahl-text
+{
+  font-size: 12px;
+  color: #4f5f3a;
+  margin: 0;
+}
+
+.kohorten-zeile
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kohorte-kachel
+{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  min-width: 150px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  border: 2px solid #b9c58f;
+  background-color: #ffffff;
+  color: #1f2d12;
+  font-family: 'Nunito', sans-serif;
+  cursor: pointer;
+}
+
+.kohorte-kachel.aktiv
+{
+  background-color: #a8c84a;
+  border-color: #4f6b14;
+}
+
+.kohorte-kachel:hover
+{
+  filter: brightness(0.94);
+}
+
+.kohorte-name
+{
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.kohorte-anzahl
+{
+  font-size: 12px;
+  color: #3b4a27;
 }
 
 /*-----------------------Reiter Zeile----------------------- */
 .reiter-zeile
 {
   display: flex;
-  gap: 15px;
-  margin: 24px 0 20px;
+  gap: 8px;
 }
 
 .reiter-zeile button
 {
-  flex: 1;
-  box-sizing: border-box;
-  height: 44px;
-  padding: 5px;
-  border-radius: 12px;
-  border: 2px solid #9bc344;
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 2px solid #1f2d12;
   background-color: #ffffff;
-  color: #1f2b14;
+  color: #1f2d12;
   font-family: 'Nunito', sans-serif;
   font-size: 14px;
   font-weight: 800;
+  cursor: pointer;
 }
 
 .reiter-zeile button.aktiv
 {
-  background-color: #9bc344;
+  background-color: #1f2d12;
+  color: #f9fad9;
 }
 
 .reiter-zeile button:hover
@@ -112,15 +175,13 @@
 .reiter-inhalt
 {
   background-color: #ffffff;
-  border: 2px solid #c7e298;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 2px 6px rgba(31, 41, 16, 0.06);
 }
 
 .reiter-inhalt p
 {
   margin: 0;
   font-size: 14px;
-  color: #1f2910;
+  color: #1f2d12;
 }

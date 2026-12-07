@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { Kohorte } from '../shared/kohorte';   
+import { Kohorte } from '../shared/kohorte';
 
 // Die zwei Reiter der Seite
 type Reiter = 'kennzahlen' | 'diagramme';
@@ -23,8 +23,16 @@ export class Statistikprof {
     { id: 4, bezeichnung: 'SoSe 2025', anzahlStudierende: null }
   ];
 
+  // Merkt sich die Nummer der gewählten Kohorte (am Anfang: die erste)
+  gewaehlteKohorteId = signal<number>(this.kohorten[0].id);
+
   // Wechselt zum gewählten Reiter
   waehleReiter(reiter: Reiter): void {
     this.aktiverReiter.set(reiter);
+  }
+
+  // Wechselt zur gewählten Kohorte
+  waehleKohorte(id: number): void {
+    this.gewaehlteKohorteId.set(id);
   }
 }

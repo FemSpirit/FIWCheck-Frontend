@@ -1,20 +1,43 @@
+<!-- Statistikseite für Lehrende -->
 <div class="statistik-container">
 
   <header class="page-header">
-    <p class="breadcrumb">FIWCHECK / LEHRE</p>
+    <p class="breadcrumb">FIWCHECK / DOZENTEN</p>
     <h1 class="page-title">Statistik</h1>
     <p class="page-subtitle">
-      Stelle dir die Statistik für eine Kohorte selbst zusammen.
-      Alle Daten sind anonymisiert und aggregiert.
+      Hier siehst du den anonymisierten Fortschritt deines Studiengangs.
+      Wähle Kohorte, Fachsemester und Module aus, um deine eigene Statistik zu erstellen.
     </p>
   </header>
 
   <!-- Container für die Auswahl -->
   <section class="builder-card">
     <h2 class="builder-title">Baue deine Statistik zusammen</h2>
-    <p class="builder-hint">
-      Hier wählst du Kohorte, Fachsemester und Module aus.
-    </p>
+
+    <div class="auswahl-gruppe">
+      <p class="auswahl-titel">1 · Kohorte wählen</p>
+      <p class="auswahl-text">
+        Eine Kohorte auswählen. Beim Wechsel werden alle Zahlen neu geladen.
+      </p>
+
+      <div class="kohorten-zeile">
+        @for (k of kohorten; track k.id) {
+          <button type="button"
+                  class="kohorte-kachel"
+                  [class.aktiv]="gewaehlteKohorteId() === k.id"
+                  (click)="waehleKohorte(k.id)">
+            <span class="kohorte-name">{{ k.bezeichnung }}</span>
+            <span class="kohorte-anzahl">
+              @if (k.anzahlStudierende === null) {
+                unter 10 Studierende
+              } @else {
+                {{ k.anzahlStudierende }} Studierende
+              }
+            </span>
+          </button>
+        }
+      </div>
+    </div>
   </section>
 
   <!-- Reiter zum Umschalten -->
