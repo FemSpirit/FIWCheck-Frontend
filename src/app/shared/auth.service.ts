@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, Subject} from 'rxjs';
+import { Observable, Subject, BehaviorSubject} from 'rxjs';
 import { User, LoginResponse } from './user';
 import { jwtDecode } from 'jwt-decode';
 import { environment } from '../../environments/environment';
@@ -42,6 +42,25 @@ export class AuthService {
     return this.http.post<LoginResponse>(this.baseUrl + '/login', { email: email, password: password }, { observe: 'response' });
   }
 
+  
+// in der Klasse:
+private profilNameSubject = new BehaviorSubject<string>('');
+profilName$ = this.profilNameSubject.asObservable();
+
+setProfilName(name: string): void {
+  this.profilNameSubject.next(name);
+}
+
+// Lädt den Namen, falls noch keiner da ist (z. B. nach F5 auf einer anderen Seite)
+ladeProfilName(): void {
+  if (typeof window === 'undefined') return;          // SSR: kein localStorage
+  if (this.profilNameSubject.value) return;
+  if (!localStorage.getItem('token')) return;         // nicht eingeloggt
+  this.getStudentprofil().subscribe({
+    next: (daten) => this.profilNameSubject.next(daten.name ?? ''),
+    error: () => {}
+  });
+}
 // Dekodiert das JWT und prüft die enthaltenen Anmeldedaten
   private decodeToken(token: string) {
     try {
@@ -142,6 +161,7 @@ export class AuthService {
     this.loggedInChange.next(this.loggedIn);
     this.user = {username: '', password: '', email: '', role: ''};
     this.userChange.next(this.user);
+    this.profilNameSubject.next('');
 
     // Gespeicherte Anmeldedaten entfernen
   if (typeof window !== 'undefined') {
@@ -180,6 +200,7 @@ export class AuthService {
     stupoId: number;
     startsemester: string;
     aweVariante: number;
+    vollzeit: boolean;
   }): Observable<any> {
     return this.http.put(`${this.baseUrl}/studentprofil/studieninformationen`, daten, {
       headers: this.getAuthHeaders()

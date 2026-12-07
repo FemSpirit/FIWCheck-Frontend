@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, signal, inject, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../shared/auth.service';
 
 @Component({
@@ -11,8 +12,13 @@ import { AuthService } from '../shared/auth.service';
     '[class.collapsed]': 'isCollapsed()'
   }
 })
-export class SidebarRechtsComponent {
+export class SidebarRechtsComponent implements OnInit {
+  private authService = inject(AuthService);
+
   isCollapsed = signal(false);
+
+  private profilName = toSignal(this.authService.profilName$, { initialValue: '' });
+  name = computed(() => this.profilName() );
 
     // Zugriff auf die Rolle der angemeldeten Person
   private authService = inject(AuthService);
@@ -29,6 +35,10 @@ export class SidebarRechtsComponent {
   lpGesamt = 180;
   notenschnitt = signal<number | null>(2.03);
   moduleDiesesSemester = signal(6);
+
+  ngOnInit(): void {
+    this.authService.ladeProfilName();
+  }
 
   // Fortschritt in Prozent für den Balken
   fortschritt = computed(() =>

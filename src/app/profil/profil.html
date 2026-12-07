@@ -77,12 +77,10 @@
       <!-- FELD 5: Studienmodell (Attribut "vollzeit" an Student: true = Vollzeit, false = Teilzeit) -->      
        <div class="form-group">
         <label for="vollzeit">Studienmodell</label>
-        <select id="vollzeit" [(ngModel)]="profil.vollzeit" name="vollzeit" class="input-field" [disabled]="profil.studiendatenLocked"
-          [class.locked]="profil.studiendatenLocked">
+        <select id="vollzeit" [(ngModel)]="profil.vollzeit" name="vollzeit" class="input-field">
           <!-- [ngValue] wird statt [value] genutzt, damit echte Boolean-Werte (true/false) gespeichert werden -->
           <option *ngFor="let opt of vollzeitOptionen" [ngValue]="opt.value">{{ opt.label }}</option>
         </select>
-         <small class="hint-text">Das Studienmodell kann nach der einmaligen Festlegung nicht geändert werden.</small>
       </div>
 
       <!-- FELD 6: AWE-Variante (Attribut "awe_variante" an Student) -->
