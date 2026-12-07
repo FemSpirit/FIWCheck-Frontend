@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService, StudentProfil } from '../services/user.service';
@@ -64,6 +64,7 @@ export class Profil implements OnInit {
     private authService: AuthService,
     private userService: UserService, //hat gefehlt
     private router: Router,
+    private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
@@ -86,18 +87,22 @@ export class Profil implements OnInit {
       next: (daten) => {
 
         this.profil.name = daten.name ?? '';
+        this.authService.setProfilName(this.profil.name); // Profilname im AuthService setzen
         this.profil.email = daten.email ?? '';
         this.profil.stupo = daten.stupoId === 1 ? 'StuPO 2024' : daten.stupoId === 2 ? 'StuPO 2014' : '';
         this.profil.studiumBeginn = daten.startsemester ?? '';
         this.profil.aweVariante = this.mapAweShortToText(daten.aweVariante);
+        this.profil.vollzeit = daten.vollzeit ?? false;
         this.profil.studiendatenLocked = Boolean(daten.stupoId && daten.startsemester && daten.stupoId);
         this.merkeStand(); 
         this.isLoading = false;
+        this.cdr.detectChanges(); // Aktualisiert die Ansicht nach dem Laden der Profildaten
       },
       error: () => {
         // Fallback: Falls das Backend lokal nicht läuft oder User noch nicht existiert
         this.errorMessage = 'Profildaten konnten nicht geladen werden';
         this.isLoading = false;
+        this.cdr.detectChanges(); // Aktualisiert die Ansicht nach dem Fehler
       }
     });
   }
@@ -141,13 +146,27 @@ export class Profil implements OnInit {
 
   }
 
-  onSaveClick(): void {                //HIER ist stupo
-    if (!this.profil.studiendatenLocked && (this.profil.stupo || this.profil.studiumBeginn)) {
-      this.showConfirmModal = true;
-    } else {
-      this.speichernAusfuehren();
-    }
+  onSaveClick(): void {
+  const nameGeaendert = this.profil.name.trim() !== this.gespeicherterStand.name;
+  const studiumGeaendert =
+    this.profil.stupo !== this.gespeicherterStand.stupo ||
+    this.profil.studiumBeginn !== this.gespeicherterStand.studiumBeginn ||
+    this.profil.aweVariante !== this.gespeicherterStand.aweVariante ||
+    this.profil.vollzeit !== this.gespeicherterStand.vollzeit;
+
+  if (nameGeaendert) {
+    this.onNameChange();
   }
+  if (!studiumGeaendert) {
+    return;
+  }
+
+  if (!this.profil.studiendatenLocked && (this.profil.stupo || this.profil.studiumBeginn)) {
+    this.showConfirmModal = true;
+  } else {
+    this.speichernAusfuehren();
+  }
+}
 
   confirmFirstSave(): void {
     this.showConfirmModal = false;
@@ -179,10 +198,12 @@ export class Profil implements OnInit {
 
       aweVariante: this.profil.aweVariante.startsWith('Variante 1') ? 1 :
                    this.profil.aweVariante.startsWith('Variante 2') ? 2 :
-                   this.profil.aweVariante.startsWith('Variante 3') ? 3 : 0
-  };
-  // Pflichtfelder überprüfen
-  if (!daten.stupoId || !daten.startsemester || !daten.aweVariante) {
+                   this.profil.aweVariante.startsWith('Variante 3') ? 3 : 0,
+
+      vollzeit: this.profil.vollzeit 
+    };
+    // Pflichtfelder überprüfen
+    if (!daten.stupoId || !daten.startsemester || !daten.aweVariante) {
     this.errorMessage = 'Bitte alle Studiendaten auswählen.';
     return;
 }
@@ -206,33 +227,32 @@ this.authService.updateStudieninformationen(daten).subscribe({
     }
   });
   }
+  
   // PATCH-Anfrage: Namen des Benutzers ändern
-onNameChange(): void {
-  this.errorMessage = '';
-  this.saveSuccessMessage = '';
-
+private onNameChange(): void {
   if (this.userId === null) {
     this.errorMessage = 'User-ID fehlt';
     return;
   }
 
-  if (!this.profil.name.trim()) {
+  const neuerName = this.profil.name.trim();
+  if (!neuerName) {
     this.errorMessage = 'Bitte einen Namen eingeben';
     return;
   }
 
-  this.userService.updateName(
-    this.userId,
-    this.profil.name.trim()
-  ).subscribe({
-    next: () => {
-      this.saveSuccessMessage = 'Name erfolgreich geändert';
-      this.merkeStand();
-    },
-    error: () => {
-      this.errorMessage = 'Fehler beim Ändern des Namens';
-    }
-  });
+  this.userService.updateName(this.userId, neuerName).subscribe({
+  next: () => {
+    this.profil.name = neuerName;
+    this.authService.setProfilName(neuerName); // Profilname im AuthService aktualisieren
+    this.gespeicherterStand.name = neuerName;
+    this.saveSuccessMessage = 'Name erfolgreich geändert';
+    setTimeout(() => (this.saveSuccessMessage = ''), 3500);
+  },
+  error: () => {
+    this.errorMessage = 'Fehler beim Ändern des Namens';
+  }
+});
 }
 
 // DELETE Benutzerkonto löschen
