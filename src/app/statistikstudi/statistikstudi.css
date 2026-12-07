@@ -236,6 +236,7 @@
     font-size: 12px;
     padding: 10px 8px;
   }
+}
   /* Hinweis zur verwendeten StuPO */
 
 .stupo-hinweis {
@@ -246,5 +247,138 @@
   padding: 12px 16px;
   margin-bottom: 20px;
 }
+/* Gesamter Studienfortschritt */
+
+.fortschritt-section {
+  background-color: #ffffff;
+  border: 1px solid #e3ecd6;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
 }
+
+.fortschritt-section h2 {
+  font-size: 20px;
+  color: #172114;
+  margin: 0 0 24px;
+}
+
+/* Kreisdiagramm */
+
+.fortschritt-diagramm {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.progress-ring {
+  --progress: 0%;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+
+  background: conic-gradient(
+    #b76e85 0% var(--progress),
+    #f4e0e5 var(--progress) 100%
+  );
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-inner {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background-color: #ffffff;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.progress-number {
+  font-size: 30px;
+  font-weight: 700;
+  color: #172114;
+}
+
+.progress-description {
+  font-size: 13px;
+  color: #5c7052;
+}
+
+/* ECTS Übersicht */
+.ects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ects-card {
+  padding: 20px 12px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.ects-number {
+  display: block;
+  font-size: 25px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.ects-card h3 {
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0;
+  color: #2b3826;
+}
+
+.ects-erreicht {
+  background-color: #dcedb9;
+}
+
+.ects-fehlend {
+  background-color: #f9f3f2;
+}
+
+.ects-gesamt {
+  background-color: #f0f3eb;
+}
+
+/* Responsive Darstellung */
+@media (max-width: 600px) {
+  .fortschritt-section {
+    padding: 16px;
+  }
+
+  .ects-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .progress-ring {
+    width: 180px;
+    height: 180px;
+  }
+
+  .progress-inner {
+    width: 150px;
+    height: 150px;
+  }
+
+  .progress-number {
+    font-size: 24px;
+  }
+
+  .ects-number {
+    font-size: 25spx;
+  }
+}
+
   
