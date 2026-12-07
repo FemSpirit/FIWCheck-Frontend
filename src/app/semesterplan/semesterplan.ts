@@ -282,4 +282,67 @@ export class Semesterplan implements OnInit {
       (m) => m.modulnummer !== modul.modulnummer,
     );
   }
+
+  // Status-Rückmeldungen für #197
+  statusMeldung: string | null = null;
+  statusTyp: 'success' | 'error' | 'info' | null = null;
+  istAmSpeichern = false;
+
+  get hatUngespeicherteAenderungen(): boolean {
+    return this.semesterplanService.hatUngespeicherteAenderungen();
+  }
+
+  private zeigeFeedback(text: string, typ: 'success' | 'error' | 'info'): void {
+    this.statusMeldung = text;
+    this.statusTyp = typ;
+  }
+
+  meldungSchliessen(): void {
+    this.statusMeldung = null;
+    this.statusTyp = null;
+  }
+
+  // Übernimmt die Änderungen als neuen gespeicherten Zustand
+  aenderungenSpeichern(): void {
+    if (this.istAmSpeichern) {
+      return;
+    }
+
+    this.istAmSpeichern = true;
+    this.meldungSchliessen();
+
+    try {
+      this.semesterplanService.snapshotSpeichern();
+      this.istAmSpeichern = false;
+      this.zeigeFeedback('Änderungen am Semesterplan wurden erfolgreich gespeichert.', 'success');
+    } catch {
+      this.istAmSpeichern = false;
+      this.zeigeFeedback(
+        'Speichern fehlgeschlagen. Bitte versuche es erneut.',
+        'error',
+      );
+    }
+  }
+
+  // Verwirft alle nicht gespeicherten Änderungen und stellt den letzten Stand wieder her
+  aenderungenVerwerfen(): void {
+    this.semesterplanService.aufGespeichertenZustandZuruecksetzen();
+    this.offenesNotenModul = null;
+
+    if (
+      this.selectedSemester !== null &&
+      !this.personalSemesterListe.some((s) => s.nummer === this.selectedSemester)
+    ) {
+      this.selectedSemester =
+        this.personalSemesterListe.length > 0
+          ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
+          : null;
+    }
+
+    this.zeigeFeedback(
+      'Nicht gespeicherte Änderungen wurden verworfen und der zuletzt gespeicherte Stand wiederhergestellt.',
+      'info',
+    );
+  }
+
 }

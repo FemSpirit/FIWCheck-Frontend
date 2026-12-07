@@ -1,16 +1,39 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 import type { Modul, SemesterInfo } from '../semesterplan/semesterplan';
 import { AuthService } from '../shared/auth.service';
 
-// Verwaltet die persönlichen Semester und eingeplanten Module
-// als gemeinsame Datenquelle 
-// für Semesterplan und Statistik
+export interface BelegungResponse {
+  belegungId: number;
+  modulId: number;
+  modulnummer: string;
+  modulName: string;
+  ects: number;
+  status: string;
+  teilnote: number | null;
+  versuchsnummer: number | null;
+}
+
+export interface SemesterplanResponse {
+  semesterplanId: number;
+  semester: number;
+  studentId: number;
+  belegungen: BelegungResponse[];
+}
+
+export interface SemesterplanRequest {
+  semester: number;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class SemesterplanService {
+  private http = inject(HttpClient);
+  private baseUrl = `${environment.apiUrl}/api/semesterplan`;
 
  // Vollständige Modulliste
   // Diese Liste enthält alle Module, die in der StuPO definiert sind, und dient als Basis für die persönliche Planung, solange die DB nicht befüllt ist
@@ -394,14 +417,12 @@ export class SemesterplanService {
 
  
   personalSemesterListe: SemesterInfo[] = [];
+  personalGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
-  personalGeplanteModuleMap: {
-    [semester: number]: Modul[]
-  } = {};
+  private savedSemesterListe: SemesterInfo[] = [];
+  private savedGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
   constructor(authService: AuthService) {
-
-    // Persönliche Daten bei einem Anmeldewechsel zurücksetzen
     authService.loggedInChange
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
@@ -409,10 +430,66 @@ export class SemesterplanService {
       });
   }
 
-  //Setzt die persönliche Semesterplanung zurück
+  private getAuthHeaders(): HttpHeaders {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    return new HttpHeaders({
+      Authorization: `Bearer ${token ?? ''}`
+    });
+  }
+
+  // GET /api/semesterplan - Alle Semesterpläne des Studenten abrufen
+  getSemesterplan(): Observable<SemesterplanResponse[]> {
+    return this.http.get<SemesterplanResponse[]>(this.baseUrl, {
+      headers: this.getAuthHeaders()
+    });
+  }
+
+  // GET /api/semesterplan/:semesterplanId - Einzelnen Semesterplan abrufen
+  getSemesterplanById(semesterplanId: number): Observable<SemesterplanResponse> {
+    return this.http.get<SemesterplanResponse>(`${this.baseUrl}/${semesterplanId}`, {
+      headers: this.getAuthHeaders()
+    });
+  }
+
+  // POST /api/semesterplan - Neuen Semesterplan anlegen
+  createSemesterplan(daten: SemesterplanRequest): Observable<SemesterplanResponse> {
+    return this.http.post<SemesterplanResponse>(this.baseUrl, daten, {
+      headers: this.getAuthHeaders()
+    });
+  }
+
+  // DELETE /api/semesterplan/:semesterplanId - Semesterplan löschen
+  deleteSemesterplan(semesterplanId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${semesterplanId}`, {
+      headers: this.getAuthHeaders()
+    });
+  }
+
+  // Speichert den aktuellen Stand als zuletzt gespeicherten Zustand (Snapshot)
+  snapshotSpeichern(): void {
+    this.savedSemesterListe = JSON.parse(JSON.stringify(this.personalSemesterListe));
+    this.savedGeplanteModuleMap = JSON.parse(JSON.stringify(this.personalGeplanteModuleMap));
+  }
+
+  // Stellt den zuletzt gespeicherten Zustand wieder her
+  aufGespeichertenZustandZuruecksetzen(): void {
+    this.personalSemesterListe = JSON.parse(JSON.stringify(this.savedSemesterListe));
+    this.personalGeplanteModuleMap = JSON.parse(JSON.stringify(this.savedGeplanteModuleMap));
+  }
+
+  // Prüft, ob es ungespeicherte Änderungen im Vergleich zum letzten Snapshot gibt
+  hatUngespeicherteAenderungen(): boolean {
+    return (
+      JSON.stringify(this.personalSemesterListe) !== JSON.stringify(this.savedSemesterListe) ||
+      JSON.stringify(this.personalGeplanteModuleMap) !== JSON.stringify(this.savedGeplanteModuleMap)
+    );
+  }
+
   private resetSemesterplan(): void {
     this.personalSemesterListe = [];
     this.personalGeplanteModuleMap = {};
+    this.savedSemesterListe = [];
+    this.savedGeplanteModuleMap = {};
   }
   
 }

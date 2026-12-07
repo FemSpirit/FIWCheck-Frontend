@@ -13,23 +13,21 @@ import { AuthService } from '../shared/auth.service';
   }
 })
 export class SidebarRechtsComponent implements OnInit {
-  private authService = inject(AuthService);
+  // Zugriff auf die Rolle der angemeldeten Person
+private authService = inject(AuthService);
 
   isCollapsed = signal(false);
 
-  private profilName = toSignal(this.authService.profilName$, { initialValue: '' });
-  name = computed(() => this.profilName() );
-
-    // Zugriff auf die Rolle der angemeldeten Person
-  private authService = inject(AuthService);
-
+  
+  
   // Ist die angemeldete Person eine Lehrende?
   istLehrende(): boolean {
     return this.authService.getRole() === 'lecturer';
   }
-
+  
   // TODO: Werte später aus dem Backend/Service laden (aktuell Platzhalter wie im Mockup)
-  name = signal('Marie');
+  private profilName = toSignal(this.authService.profilName$, { initialValue: '' });
+  name = computed(() => this.profilName() );
   avatarUrl = 'assets/images/katzefiwilogo.png';
   lpBestanden = signal(55);
   lpGesamt = 180;
