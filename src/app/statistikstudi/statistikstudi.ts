@@ -6,13 +6,22 @@ import type { Modul } from '../semesterplan/semesterplan';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-
-//Ordnet Module zu jeweilige Semester
+// Enthält nur die für die Statistik benötigten Moduldaten
+interface StatistikModul {
+  modulId: number;
+  modulnummer: string;
+  modulBezeichnung: string;
+  ects: number;
+  statusText?: string;
+  stupo: number | null;
+}
+// Ordnet Module den jeweiligen Semestern zu
 export interface StatistikSemester {
   nummer: number;
-  module: Modul[];
+  module: StatistikModul[];
   richtwert: number;
 }
+
 // Enthält Werte des gesamten Studienfortschritts für task 272
 export interface Studienfortschritt {
   gesamtEcts: number; 
@@ -118,31 +127,69 @@ get hatStupoModulliste(): boolean {
 }
   get semesterListe(): StatistikSemester[] {
 
-    return this.semesterplanService.personalSemesterListe.map(
-      semester => ({
-        nummer: semester.nummer,
-        richtwert:semester.richtwert_ects,
-        module:
-          this.semesterplanService.personalGeplanteModuleMap[
-            semester.nummer
-          ] || []
+    return this.gespeicherteSemesterplaene().map(
+      semesterplan => ({
+  
+        nummer: semesterplan.semester,
+        richtwert: 30,
+  
+        module: [...semesterplan.belegungen]
+          .sort((a, b) =>
+            (b.versuchsnummer ?? 0) -
+            (a.versuchsnummer ?? 0)
+          )
+          .map(belegung => ({
+  
+            modulId: belegung.modulId,
+            modulnummer: belegung.modulnummer,
+            modulBezeichnung: belegung.modulName,
+            ects: belegung.ects,
+            stupo: this.stupoJahr(),
+  
+            statusText: this.mapModulstatus(belegung.status)
+  
+          }))
       })
     );
   }
   
+  // Überträgt den Backend-Status in das Frontend-Format
+private mapModulstatus(status: string): string {
+  const normalisiert = status?.trim().toLowerCase()
+    .replace(/[_-]+/g, ' ');
+
+  switch (normalisiert) {
+    case 'bestanden':
+      return 'bestanden';
+
+    case 'nicht bestanden':
+    case 'durchgefallen':
+      return 'nicht bestanden';
+
+    case 'belegt':
+      return 'belegt';
+
+    case 'geplant':
+      return 'geplant';
+
+    default:
+      return normalisiert || 'Status unbekannt';
+  }
+}
+
   // Erstellt einen eindeutigen Modulschlüssel anhand der StuPO und Modulnummer
-private modulSchluessel(modul: Modul): string { return `${modul.stupo}:${modul.modulnummer.trim().toLowerCase()}`;}
+private modulSchluessel(modul: StatistikModul): string { return `${modul.stupo}:${modul.modulnummer.trim().toLowerCase()}`;}
 
 //KORREKTUR
 // Ordnet jedes Modul eindeutig einem Semester zu
 private get eindeutigeModulZuordnungen(): Map<
   string,
-  { semesterNummer: number; modul: Modul }
+  { semesterNummer: number; modul: StatistikModul }
 > {
 
   const moduleMap = new Map<
     string,
-    { semesterNummer: number; modul: Modul }
+    { semesterNummer: number; modul: StatistikModul }
   >();
 
   const semesterListe = [...this.semesterListe]
@@ -174,20 +221,20 @@ private get eindeutigeModulZuordnungen(): Map<
 }
 
 // Gibt alle eingeplanten Module ohne Mehrfachzählung zurück
-get alleGeplantenModule(): Modul[] {
+get alleGeplantenModule(): StatistikModul[] {
   return Array.from(
     this.eindeutigeModulZuordnungen.values()
   ).map(eintrag => eintrag.modul);
 }
 
  // Gibt alle bestandenen Module zurück
- get bestandeneModule(): Modul[] {
+ get bestandeneModule(): StatistikModul[] {
   return this.alleGeplantenModule.filter( modul => modul.statusText === 'bestanden');
 }
 
  //Gibt alle offen Module aus Sem. von der Stupo zurück
-  get offeneModule(): Modul[] {
-  const moduleMap = new Map<string, Modul>();
+  get offeneModule(): StatistikModul[] {
+  const moduleMap = new Map<string, StatistikModul>();
 
   // Bereits eingeplante Module übernehmen
   for (const modul of this.alleGeplantenModule) {
@@ -267,7 +314,7 @@ get studienfortschritt(): Studienfortschritt | null {
 }
 
  // Gibt die Module dem ausgewählten Filter zurück
-get angezeigteModule(): Modul[] {
+get angezeigteModule(): StatistikModul[] {
   return this.activeFilter === 'bestanden'
     ? this.bestandeneModule
     : this.offeneModule;
