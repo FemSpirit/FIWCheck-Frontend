@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal, DestroyRef } from '@angular/core';
 import { SemesterplanService } from '../services/semesterplan.service';
+import type { SemesterplanResponse } from '../services/semesterplan.service';
 import { UserService } from '../services/user.service';
 import type { Modul } from '../semesterplan/semesterplan';
 import { CommonModule } from '@angular/common';
@@ -44,6 +45,10 @@ export class Statistikstudi implements OnInit {
   private userService = inject(UserService);
   private destroyRef = inject(DestroyRef);
 
+  //Gespeicherte Semesterpläne und Belegungen aus dem Backend
+  readonly gespeicherteSemesterplaene =
+  signal<SemesterplanResponse[]>([]);
+
   // Individuelle StuPO der Studentin
    readonly stupoJahr = signal<number | null>(null);
 
@@ -57,6 +62,7 @@ export class Statistikstudi implements OnInit {
 
       //  Lädt die indv. StuPO aus dem Profil der angemeldeten Studentin
 ngOnInit(): void {
+  this.ladeGespeicherteBelegungen();
   this.userService.getProfil()
     .pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe({
@@ -86,6 +92,21 @@ ngOnInit(): void {
         this.stupoHinweis.set(
           'Die individuelle StuPO konnte nicht geladen werden.'
         );
+      }
+    });
+}
+
+//Lädt die gespeicherten Belegungen aus dem Backend
+private ladeGespeicherteBelegungen(): void {
+  this.semesterplanService.getSemesterplan()
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+      next: semesterplaene => {
+        this.gespeicherteSemesterplaene.set(semesterplaene);
+      },
+      error: () => {
+        this.gespeicherteSemesterplaene.set([]);
+        console.error('Fehler beim Laden der Belegungen.');
       }
     });
 }
