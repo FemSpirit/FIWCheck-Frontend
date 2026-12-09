@@ -2,9 +2,13 @@ import { Component, inject, OnInit, signal, DestroyRef } from '@angular/core';
 import { SemesterplanService } from '../services/semesterplan.service';
 import type { SemesterplanResponse } from '../services/semesterplan.service';
 import { UserService } from '../services/user.service';
+import { AuthService } from '../shared/auth.service';
+
 import type { Modul } from '../semesterplan/semesterplan';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntil } from 'rxjs';
+
 
 // Enthält nur die für die Statistik benötigten Moduldaten
 interface StatistikModul {
@@ -53,6 +57,7 @@ export class Statistikstudi implements OnInit {
   private semesterplanService = inject(SemesterplanService);
   private userService = inject(UserService);
   private destroyRef = inject(DestroyRef);
+  private authService = inject(AuthService);
 
   //Gespeicherte Semesterpläne und Belegungen aus dem Backend
   readonly gespeicherteSemesterplaene =
@@ -71,9 +76,33 @@ export class Statistikstudi implements OnInit {
 
       //  Lädt die indv. StuPO aus dem Profil der angemeldeten Studentin
 ngOnInit(): void {
+
+  // Reagiert auf eine Anmeldung oder Abmeldung
+  this.authService.loggedInChange
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(() => {
+      this.statistikZuruecksetzen();
+      this.ladeDatenDerStudentin();
+    });
+
+  this.ladeDatenDerStudentin();
+}
+
+// Lädt ausschließlich Daten einer angemeldeten Studentin
+//laufende Profilanfrage und die laufende Belegungsanfrage 
+// sollen bei einem Wechsel 
+// des Anmeldestatus abgebrochen werden
+private ladeDatenDerStudentin(): void {
+
+  if (this.authService.getRole() !== 'student') {
+    return;
+  }
+
+  this.stupoHinweis.set('Die individuelle StuPO wird geladen.');
+
   this.ladeGespeicherteBelegungen();
   this.userService.getProfil()
-    .pipe(takeUntilDestroyed(this.destroyRef))
+    .pipe( takeUntil(this.authService.loggedInChange),takeUntilDestroyed(this.destroyRef))
     .subscribe({
       next: profil => {
        
@@ -108,7 +137,7 @@ ngOnInit(): void {
 //Lädt die gespeicherten Belegungen aus dem Backend
 private ladeGespeicherteBelegungen(): void {
   this.semesterplanService.getSemesterplan()
-    .pipe(takeUntilDestroyed(this.destroyRef))
+    .pipe(takeUntil(this.authService.loggedInChange),takeUntilDestroyed(this.destroyRef))
     .subscribe({
       next: semesterplaene => {
         this.gespeicherteSemesterplaene.set(semesterplaene);
@@ -118,6 +147,13 @@ private ladeGespeicherteBelegungen(): void {
         console.error('Fehler beim Laden der Belegungen.');
       }
     });
+}
+// Entfernt die Statistikdaten beim Wechsel des Anmeldestatus
+private statistikZuruecksetzen(): void {
+  this.gespeicherteSemesterplaene.set([]);
+  this.stupoJahr.set(null);
+  this.stupoHinweis.set('Bitte melde dich an.');
+  this.activeFilter = 'bestanden';
 }
 
 //Prüft ob Module für die indv. StuPO hinterlegt sind
