@@ -39,7 +39,7 @@
   color: #55664e;
 }
 
-/* Tab-Bar (1:1 wie .reiter-zeile in der Modulübersicht) */
+/* Tab-Bar */
 .tab-bar {
   display: flex;
   flex-wrap: wrap;
@@ -76,6 +76,7 @@
 .tab-bar button:hover {
   filter: brightness(0.94);
 }
+
 /* Semester-Karten Grid */
 .semester-grid {
   display: grid;
@@ -310,17 +311,6 @@
 }
 
 .module-name {
-  font-size: 14px;
-  font-weight: 700;
-  color: #172114;
-}
-
-.module-meta {
-  font-size: 12px;
-  color: #6a7d60;
-}
-
-.module-name {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -334,19 +324,9 @@
   color: #6a7d60;
 }
 
-.btn-modul-info svg,
-.preview-icon {
-  width: 14px;
-  height: 14px;
-  display: block;
+.info-icon {
+  cursor: pointer;
 }
-
-.btn-modul-info:hover {
-  color: #7ab800;
-  transform: scale(1);
-}
-
-
 
 .empty-state {
   font-size: 13px;
@@ -374,7 +354,7 @@
 }
 
 .btn-add-note {
- background-color: #ffffff;
+  background-color: #ffffff;
   border: 1px solid #d4dec6;
   color: #2b3826;
   font-size: 12px;
@@ -388,7 +368,7 @@
 .btn-add-note:hover {
   background-color: #f2ebad;
   border-color: #b7c7a3;
-} 
+}
 
 .module-actions {
   display: flex;
@@ -453,4 +433,126 @@
 .btn-add:hover {
   background-color: #699e00;
   border-color: #699e00;
+}
+
+/* =========================================================
+   Footer innerhalb der weißen Modul-Karte (Speichern & Verwerfen)
+   ========================================================= */
+.card-actions-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #eef4e6;
+}
+
+.card-feedback {
+  flex: 1;
+  min-width: 220px;
+}
+
+.unsaved-hint {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7a4b00;
+}
+
+.inline-feedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.feedback-success {
+  background-color: #eef7dc;
+  border: 1px solid #9bc344;
+  color: #172114;
+}
+
+.feedback-error {
+  background-color: #fdecea;
+  border: 1px solid #d9534f;
+  color: #7a1c1a;
+}
+
+.feedback-info {
+  background-color: #f4f7ee;
+  border: 1px solid #c5d1b6;
+  color: #1f291c;
+}
+
+.feedback-close-btn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  line-height: 1;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.card-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.btn-discard {
+  background-color: #ffffff;
+  border: 1px solid #d4dec6;
+  color: #2b3826;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-discard:hover:not(:disabled) {
+  background-color: #f4f7ee;
+  border-color: #b7c7a3;
+}
+
+.btn-save {
+  background-color: #9bc344;
+  border: 1px solid #9bc344;
+  color: #172114;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-save:hover:not(:disabled) {
+  background-color: #8ab236;
+  border-color: #8ab236;
+}
+
+.btn-save:disabled,
+.btn-discard:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-save:focus-visible,
+.btn-discard:focus-visible,
+.feedback-close-btn:focus-visible {
+  outline: 2px solid #172114;
+  outline-offset: 2px;
 }
