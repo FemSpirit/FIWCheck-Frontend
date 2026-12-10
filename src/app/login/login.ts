@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../shared/auth.service';
 
-
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -12,11 +11,12 @@ import { AuthService } from '../shared/auth.service';
   templateUrl: './login.html',
   styleUrls: ['./login.css']
 })
-
 export class Login implements OnInit {
   loginForm!: FormGroup;
   isSubmitted = false;
   errorMessage: string = '';
+  selectedRole: 'student' | 'professor' = 'student';
+  profMode: 'login' | 'setup' = 'login';
 
   constructor(
     private fb: FormBuilder,
@@ -27,13 +27,37 @@ export class Login implements OnInit {
   ngOnInit(): void {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]]
+      password: ['', [Validators.required]],
+      confirmPassword: ['']
     });
   }
 
-  // Getter für einfachen Zugriff auf Formularfelder
   get f() {
     return this.loginForm.controls;
+  }
+
+  setRole(role: 'student' | 'professor'): void {
+    this.selectedRole = role;
+    this.profMode = 'login';
+    this.isSubmitted = false;
+    this.errorMessage = '';
+    this.loginForm.get('confirmPassword')?.clearValidators();
+    this.loginForm.get('confirmPassword')?.updateValueAndValidity();
+  }
+
+  toggleProfMode(mode: 'login' | 'setup'): void {
+    this.profMode = mode;
+    this.isSubmitted = false;
+    this.errorMessage = '';
+
+    const confirmCtrl = this.loginForm.get('confirmPassword');
+    if (mode === 'setup') {
+      confirmCtrl?.setValidators([Validators.required]);
+    } else {
+      confirmCtrl?.clearValidators();
+      confirmCtrl?.setValue('');
+    }
+    confirmCtrl?.updateValueAndValidity();
   }
 
   onSubmit(): void {
@@ -44,31 +68,35 @@ export class Login implements OnInit {
       return;
     }
 
-    // Werte sicher per Destructuring aus dem Formular auslesen
-    const { email, password } = this.loginForm.value;
+    const { email, password, confirmPassword } = this.loginForm.value;
 
-    
+    // Prüfung bei Professor_in Erst-Registrierung ("Registrieren und Anmelden")
+    if (this.selectedRole === 'professor' && this.profMode === 'setup') {
+      if (password !== confirmPassword) {
+        this.errorMessage = 'Die beiden Passwörter stimmen nicht überein.';
+        return;
+      }
+      // Falls ihr dafür später einen eigenen AuthService-Endpunkt habt, kannst du ihn hier aufrufen
+    }
+
     this.authService.loginUser(email, password).subscribe({
-      // verarbeitet Server-Antwort
-      //AB HIER AKTUELLE KORREKTUR
       next: (response) => {
         const success = this.authService.sureLogin(
           response.body,
           email
         );
-  
+
         if (!success) {
           this.errorMessage =
             'Die Anmeldung konnte nicht verarbeitet werden.';
           return;
         }
-  
-        // Rollenabhängige Weiterleitung
+
         this.router.navigate([
           this.authService.getRoute()
         ]);
       },
-  
+
       error: () => {
         this.authService.logout();
         this.errorMessage = 'Anmeldung fehlgeschlagen.';
