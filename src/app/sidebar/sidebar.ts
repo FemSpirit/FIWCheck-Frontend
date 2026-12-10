@@ -50,8 +50,8 @@ export class SidebarComponent {
     { label: 'Startseite', icon: 'home', route: '/startseite' },
     { label: 'Modulübersicht', icon: 'article', route: '/moduluebersicht' },
     { label: 'Tipps', icon: 'info', route: '/tipps' },
-    { label: 'Login', icon: 'login', route: '/login' },
-    { label: 'Registrierung', icon: 'person_add', route: '/registrierungsformular' }
+    { label: 'Registrierung', icon: 'person_add', route: '/registrierungsformular' },
+    /* { label: 'Login', icon: 'login', route: '/login' }, */
   ];
 // sidebar für profs
   professorNavItems: NavItem[] = [

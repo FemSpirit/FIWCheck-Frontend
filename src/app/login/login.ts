@@ -3,11 +3,12 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../shared/auth.service';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, MatIconModule],
   templateUrl: './login.html',
   styleUrls: ['./login.css']
 })
@@ -17,6 +18,8 @@ export class Login implements OnInit {
   errorMessage: string = '';
   selectedRole: 'student' | 'professor' = 'student';
   profMode: 'login' | 'setup' = 'login';
+  hide = true;
+  hideConfirm = true;
 
   constructor(
     private fb: FormBuilder,
@@ -92,9 +95,7 @@ export class Login implements OnInit {
           return;
         }
 
-        this.router.navigate([
-          this.authService.getRoute()
-        ]);
+        this.router.navigate(['/startseite']);
       },
 
       error: () => {

@@ -42,7 +42,7 @@
           <div class="input-wrapper">
             <input id="email" type="email" formControlName="email" class="form-control has-icon"
               [ngClass]="{ 'is-invalid': registerForm.get('email')?.touched && registerForm.get('email')?.invalid }"
-              placeholder="name@student.htw-berlin.de / name@htw-berlin.de" />
+              placeholder="vorname.nachname@student.htw-berlin.de" />
             <mat-icon class="input-icon">email</mat-icon>
           </div>
           <div class="error-message"
@@ -65,7 +65,7 @@
             <input id="password" [type]="hide ? 'password' : 'text'" formControlName="password"
               class="form-control has-icon"
               [ngClass]="{ 'is-invalid': registerForm.get('password')?.touched && registerForm.get('password')?.invalid }"
-              (keyup)="differentPassword()" placeholder="••••••••" />
+              (keyup)="differentPassword()"/>
             <button type="button" class="icon-toggle-btn" (click)="hide = !hide" [attr.aria-label]="'Hide password'"
               [attr.aria-pressed]="hide">
               <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
