@@ -1,6 +1,5 @@
 /* Ein allgemeiner Container */
-.moduluebersicht-container
-{
+.moduluebersicht-container {
   display: flex;
   align-items: flex-start;
   gap: 20px;
@@ -8,31 +7,54 @@
   background-color: #f9fae6;
   min-height: 100%;
   box-sizing: border-box;
+  font-family: 'Nunito', sans-serif;
 }
-.modul-bereich
-{
+
+.modul-bereich {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
   min-width: 887.56px;
 }
-.modul-bereich h1
-{
-  margin-bottom: 84px;
+
+/* Header & Breadcrumb (identisch zum Semesterplan & Profil) */
+.page-header {
+  margin-bottom: 28px;
+}
+
+.breadcrumb {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #5c7052;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 1000;
+  margin: 0 0 8px 0;
+  color: #172114;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #55664e;
+  margin: 0;
 }
 
 /*-----------------------Reiter Zeile----------------------- */
-.reiter-zeile 
-{
-  display: flex;  
-  flex-wrap: wrap;     /* Zwingt die Elemente nebeneinander */
-  gap: 15px; 
-  margin-bottom: 82px; /* Schafft Abstand zur Status-Zeile darunter */
+.reiter-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 82px;
   width: 100%;
   box-sizing: border-box;
 }
-  .reiter-zeile button
-  {
+
+.reiter-zeile button {
   flex: 1;
   box-sizing: border-box;
   height: 44px;
@@ -50,206 +72,193 @@
   font-family: 'Nunito', sans-serif;
   font-size: 14px;
   font-weight: 800;
-  }
-  .reiter-zeile button.aktiv 
-  {
+}
+
+.reiter-zeile button.aktiv {
   background-color: #9bc344;
-  }
-.reiter-zeile button:hover 
-{
+}
+
+.reiter-zeile button:hover {
   filter: brightness(0.94);
 }
 
 /*-----------------------Semester Zeile----------------------- */
-
-.semester-zeile
-{
-  display: flex;       
-  gap: 15px;    
-  margin-bottom: 12px; /* Fügt unten einen Abstand hinzu */       
+.semester-zeile {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 12px;
 }
-
 
 /*-----------------------Legende Zeile----------------------- */
-
-.legende-zeile 
-{
-  display: flex;       
-  gap: 15px;       
-  margin-bottom:34px;            
+.legende-zeile {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 34px;
 }
-.legende-kachel
-{
+
+.legende-kachel {
   display: flex;
   border-radius: 10px;
   height: 38px;
   padding: 10px;
-  justify-content: center; /* Zentriert den Inhalt horizontal */
-  align-items: center; /* Zentriert den Inhalt vertikal */
-  text-align: center; /* Zentriert den Text vertikal */ 
-
+  justify-content: center;
+  align-items: center;
+  text-align: center;
   font-family: 'Nunito', sans-serif;
   font-weight: 800;
-  font-size: 14px; /* Setzt die Schriftgröße */
-  flex-direction: column; /* Ordnet den Inhalt in einer Spalte an */
-  box-sizing: border-box; /* Bezieht Padding und Border in die Gesamtgröße ein */
-
+  font-size: 14px;
+  flex-direction: column;
+  box-sizing: border-box;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
-.legende-kachel:hover 
-{
+
+.legende-kachel:hover {
   transform: scale(1.04);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
   filter: brightness(0.94);
   z-index: 2;
 }
 
-.legende-kachel.informatik
-{
+.legende-kachel.informatik {
   background-color: #75b900b8;
 }
-.legende-kachel.wirtschaft
-{
-  background-color:  #c7e298;
+
+.legende-kachel.wirtschaft {
+  background-color: #c7e298;
 }
-.legende-kachel.fachuebergreifend
-{
+
+.legende-kachel.fachuebergreifend {
   background-color: #a3d250;
 }
-.legende-kachel.praxis
-{
-    background-color: #c7e298;
+
+.legende-kachel.praxis {
+  background-color: #c7e298;
 }
 
 /*-----------------------Modul Kacheln----------------------- */
-
-.modul-kachel
-{          
+.modul-kachel {
   border-radius: 10px;
-  height: 38px; 
-  flex-shrink: 0; /* Verhindert, dass die Kachel schrumpft */      
-  overflow-wrap: break-word; /* Erlaubt das Umbrechen von langen Wörtern */ 
-  padding: 5px; /* Fügt etwas Abstand innerhalb der Kachel hinzu */
-  display: flex; /* Macht die Kachel zu einem flexiblen Container */
-  justify-content: center; /* Zentriert den Inhalt horizontal */
-  align-items: center; /* Zentriert den Inhalt vertikal */
-  text-align: center; /* Zentriert den Text vertikal */ 
-
+  min-height: 38px;
+  flex-shrink: 0;
+  overflow-wrap: break-word;
+  padding: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
   font-family: 'Nunito', sans-serif;
-  font-size: 10px; /* Setzt die Schriftgröße */
-  flex-direction: column; /* Ordnet den Inhalt in einer Spalte an */
-  box-sizing: border-box; /* Bezieht Padding und Border in die Gesamtgröße ein */
+  font-size: 10px;
+  flex-direction: column;
+  box-sizing: border-box;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-
   border: 2px solid transparent;
 }
-.modul-kachel.hervorgehoben 
-{
+
+.modul-kachel.hervorgehoben {
   transform: scale(1.04);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   z-index: 2;
 }
-.modul-kachel:hover 
-{
+
+.modul-kachel:hover {
   filter: brightness(0.94);
 }
-.modul-kachel.informatik
-{
+
+.modul-kachel.informatik {
   background-color: #75b900b8;
 }
-.modul-kachel.wirtschaft
-{
-  background-color:  #c7e298;
+
+.modul-kachel.wirtschaft {
+  background-color: #c7e298;
 }
-.modul-kachel.fachuebergreifend
-{
+
+.modul-kachel.fachuebergreifend {
   background-color: #a3d250;
 }
-.modul-kachel.praxis
-{
-  background-color:#c7e298;
+
+.modul-kachel.praxis {
+  background-color: #c7e298;
 }
 
-/* jetzt möchte ich, dass meine Modulkacheln beim hervorheben die gleiche Farbe der Umrandung haben, wie der dazugehörige Status*/
-
-.modul-kachel.hervorgehoben-status
-{
+/* Hervorhebung + Umrandung der Modulkacheln beim Hover über die Status-Leiste */
+.modul-kachel.hervorgehoben-status {
   transform: scale(1.04);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   z-index: 2;
 }
-.modul-kachel.hervorgehoben-status.status-offen 
-{
-  border-color: #e7ad5a;
+
+.modul-kachel.hervorgehoben-status.status-offen {
+  border-color: #9ca3af;
 }
-.modul-kachel.hervorgehoben-status.status-belegt 
-{
-  border-color: #a85b3d;
+
+.modul-kachel.hervorgehoben-status.status-vorgemerkt {
+  border-color: #3b82f6;
 }
-.modul-kachel.hervorgehoben-status.status-bestanden 
-{
-  border-color: #e7ae3d;
+
+.modul-kachel.hervorgehoben-status.status-belegt {
+  border-color: #f59e0b;
 }
-.modul-kachel.hervorgehoben-status.status-nicht_bestanden 
-{
-  border-color: #a85b3d;
+
+.modul-kachel.hervorgehoben-status.status-bestanden {
+  border-color: #10b981;
 }
-.modul-kachel.hervorgehoben-status.status-vorgemerkt 
-{
-  border-color: #e7ae3d;
+
+.modul-kachel.hervorgehoben-status.status-nicht_bestanden {
+  border-color: #ef4444;
 }
 
 /*-----------------------Status Zeile----------------------- */
+.status-zeile {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 34px;
+}
 
-.status-zeile
-{
-display: flex;
-gap: 15px;
-margin-bottom:34px;
+.status-kachel {
+  display: flex;
+  border-radius: 10px;
+  height: 38px;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  flex-direction: column;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
-.status-kachel
-{
-display: flex;
-border-radius: 10px;
-height: 38px;
-padding: 10px;
-justify-content: center; /* Zentriert den Inhalt horizontal */
-align-items: center; /* Zentriert den Inhalt vertikal */
-text-align: center; /* Zentriert den Text vertikal */
 
-font-family: 'Nunito', sans-serif;
-font-weight: 800;
-font-size: 14px; /* Setzt die Schriftgröße */
-flex-direction: column; /* Ordnet den Inhalt in einer Spalte an */
-box-sizing: border-box; /* Bezieht Padding und Border in die Gesamtgröße ein */
+.status-kachel.offen {
+  background-color: #e5e7eb;
+  color: #1f2937;
+}
 
-cursor: pointer;
-transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+.status-kachel.vorgemerkt {
+  background-color: #93c5fd;
+  color: #1e3a8a;
 }
-.status-kachel.offen
-{
-background-color: #e7ae3d;
+
+.status-kachel.belegt {
+  background-color: #fbbf24;
+  color: #451a03;
 }
-.status-kachel.belegt
-{
-background-color: #a85b3d;
+
+.status-kachel.bestanden {
+  background-color: #34d399;
+  color: #064e3b;
 }
-.status-kachel.bestanden
-{
-background-color: #e7ae3d;
+
+.status-kachel.nicht_bestanden {
+  background-color: #f87171;
+  color: #450a0a;
 }
-.status-kachel.nicht_bestanden
-{
-background-color: #a85b3d;
-}
-.status-kachel.vorgemerkt
-{
-background-color: #e7ae3d;
-}
-.status-kachel:hover 
-{
+
+.status-kachel:hover {
   transform: scale(1.04);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
   filter: brightness(0.94);
@@ -257,42 +266,38 @@ background-color: #e7ae3d;
 }
 
 /*-----------------------------Stupo Links-------------------------------- */
-
-.stupo-links
-{
-  display: flex; /* Ordnet die Buttons flexibel in einer Zeile/Reihe an */
-  gap: 12px; /* Setzt 12px Abstand zwischen den Buttons */
-  margin-top: 16px; /* Schafft 16px Abstand nach oben (z. B. zu den Reitern) */
+.stupo-links {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
 }
+
 .stupo24-link-button,
-.stupo14-link-button 
-{
-  display: inline-flex;                       /* Macht den Link wie einen Button ausrichtbar, bleibt aber im Textfluss */
-  align-items: center;                        /* Zentriert den Inhalt innerhalb des Buttons vertikal */
-  gap: 8px;                                   /* Abstand zwischen Elementen im Button (falls z. B. ein Icon dazukommt) */
-  padding: 10px 18px;                         /* Innenabstand: 10px oben/unten, 18px links/rechts */
-  border-radius: 12px;                        /* Rundet die Ecken des Buttons um 12px ab */
-  border: 2px solid transparent;              /* Unsichtbarer Rahmen vorab, damit beim Hover nichts verrutscht */
-
-  background-color: #c7e298;                /* Hintergrundfarbe des Buttons */
-  color: #1f2910;                           /* Schriftfarbe des Button-Textes */
-  font-family: 'Nunito', sans-serif;          /* Nutzt die Nunito-Schriftart */
-  font-size: 14px;                            /* Schriftgröße des Button-Textes */
-  font-weight: 800;                           /* Extra-fette Schrift für gute Lesbarkeit */
-  text-decoration: none;                      /* Entfernt die Standard-Unterstreichung von Links */
-  transition: transform 0.15s ease, filter 0.15s ease; /* Weicher Übergang bei Hover-Änderungen */
+.stupo14-link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background-color: #c7e298;
+  color: #1f2910;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
+
 .stupo24-link-button:hover,
-.stupo14-link-button:hover 
-{
-  border-color: #4f8104; /* Sichtbarer Rahmen beim Hovern (passt zur dunklen Schrift) */
-  filter: brightness(0.95); /* Macht den Button beim Drüberfahren leicht dunkler */
-  transform: translateY(-1px); /* Hebt den Button beim Hover um 1px leicht an */
+.stupo14-link-button:hover {
+  border-color: #4f8104;
+  filter: brightness(0.95);
+  transform: translateY(-1px);
 }
 
 /*--------------------- Stupo Textinhalt---------------- */
-.stupo-inhalt
-{
+.stupo-inhalt {
   font-family: 'Nunito', sans-serif;
   font-size: 15px;
   line-height: 1.65;
@@ -300,8 +305,8 @@ background-color: #e7ae3d;
   margin-top: 24px;
   max-width: 820px;
 }
-.stupo-inhalt h2
-{
+
+.stupo-inhalt h2 {
   font-size: 24px;
   font-weight: 800;
   margin-top: 0;
@@ -309,8 +314,7 @@ background-color: #e7ae3d;
   color: #1f2b14;
 }
 
-.stupo-inhalt h3
-{
+.stupo-inhalt h3 {
   font-size: 19px;
   font-weight: 800;
   margin-top: 24px;
@@ -318,8 +322,7 @@ background-color: #e7ae3d;
   color: #1f2b14;
 }
 
-.stupo-inhalt p
-{
+.stupo-inhalt p {
   margin-top: 0;
   margin-bottom: 12px;
 }
