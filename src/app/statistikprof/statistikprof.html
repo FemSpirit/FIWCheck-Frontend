@@ -12,8 +12,12 @@
 
   <!-- Container für die Auswahl -->
   <section class="builder-card">
-    <h2 class="builder-title">Baue deine Statistik zusammen</h2>
-
+    
+    <!-- Titel und Zurücksetzen -->
+    <div class="builder-kopf">
+      <h2 class="builder-title">Baue deine Statistik zusammen</h2>
+      <button type="button" class="reset-knopf" (click)="setzeAuswahlZurueck()">Auswahl zurücksetzen</button>
+    </div>
     <div class="auswahl-gruppe">
       <p class="auswahl-titel">1 · Kohorte wählen</p>
       <p class="auswahl-text">
@@ -39,17 +43,64 @@
       </div>
     </div>
 
-        <!-- Auswahl der Fachsemester -->
+    <!-- Auswahl der Fachsemester -->
     <div class="auswahl-gruppe">
-      <h3 class="auswahl-titel">2 · Fachsemester wählen</h3>
+      <p class="auswahl-titel">2 · Fachsemester wählen</p>
       <p class="auswahl-text">Mindestens ein Fachsemester auswählen. Mehrfachauswahl ist möglich.</p>
 
       <div class="semester-zeile">
         @for (s of alleFachsemester; track s) {
-          <button class="semester-kachel" [class.aktiv]="gewaehlteFachsemester().includes(s)" (click)="waehleFachsemester(s)">{{ s }}</button>
+          <button type="button"
+                  class="semester-kachel"
+                  [class.aktiv]="gewaehlteFachsemester().includes(s)"
+                  (click)="waehleFachsemester(s)">
+            {{ s }}
+          </button>
         }
       </div>
     </div>
+
+    <!-- Auswahl der Module -->
+    <div class="auswahl-gruppe">
+      <p class="auswahl-titel">3 · Module wählen</p>
+      <p class="auswahl-text">Alle Module des Studiengangs, Mehrfachauswahl möglich. Ohne Auswahl werden alle Module gezeigt.</p>
+
+      <div class="modul-dropdown">
+        <button type="button"
+                class="modul-knopf"
+                [attr.aria-expanded]="modulListeOffen()"
+                (click)="schalteModulListe()">
+          <span>{{ modulText() }}</span>
+          <span class="modul-pfeil">▾</span>
+        </button>
+
+        @if (modulListeOffen()) {
+          <div class="modul-liste">
+            @for (m of alleModule; track m.id) {
+              <label class="modul-eintrag">
+                <input type="checkbox"
+                       [checked]="gewaehlteModulIds().includes(m.id)"
+                       (change)="waehleModul(m.id)">
+                {{ m.name }}
+              </label>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Gewählte Module als Chips -->
+      <div class="chip-zeile">
+        @for (m of gewaehlteModule(); track m.id) {
+          <button type="button"
+                  class="modul-chip"
+                  [attr.aria-label]="m.name + ' entfernen'"
+                  (click)="waehleModul(m.id)">
+            {{ m.name }} ×
+          </button>
+        }
+      </div>
+    </div>
+
   </section>
 
   <!-- Reiter zum Umschalten -->
@@ -65,9 +116,8 @@
       Diagramme
     </button>
 
-        <!-- Zusammenfassung der Auswahl -->
+    <!-- Zusammenfassung der Auswahl -->
     <p class="angezeigt-text">Angezeigt: {{ angezeigtText() }}</p>
-
   </div>
 
   <!-- Inhalt je nach gewähltem Reiter -->

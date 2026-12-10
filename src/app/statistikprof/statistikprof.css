@@ -172,6 +172,126 @@
   filter: brightness(0.94);
 }
 
+/*-----------------------Kopfzeile mit Zurücksetzen----------------------- */
+.builder-kopf
+{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reset-knopf
+{
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 2px solid #b9c58f;
+  background-color: #ffffff;
+  color: #1f2d12;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reset-knopf:hover
+{
+  filter: brightness(0.94);
+}
+
+/*-----------------------Modul Dropdown----------------------- */
+.modul-dropdown
+{
+  position: relative;
+  max-width: 460px;
+}
+
+.modul-knopf
+{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 2px solid #4f6b14;
+  background-color: #ffffff;
+  color: #1f2d12;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.modul-pfeil
+{
+  font-size: 14px;
+}
+
+.modul-liste
+{
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 10px;
+  border: 2px solid #4f6b14;
+  background-color: #ffffff;
+  box-shadow: 0 8px 24px rgba(31, 45, 18, 0.18);
+}
+
+.modul-eintrag
+{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 14px;
+  color: #1f2d12;
+  cursor: pointer;
+}
+
+.modul-eintrag input
+{
+  width: 18px;
+  height: 18px;
+  accent-color: #4f6b14;
+  cursor: pointer;
+}
+
+/*-----------------------Modul Chips----------------------- */
+.chip-zeile
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modul-chip
+{
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid #4f6b14;
+  background-color: #e7f0c2;
+  color: #1f2d12;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.modul-chip:hover
+{
+  filter: brightness(0.94);
+}
+
 /*-----------------------Reiter Zeile----------------------- */
 .reiter-zeile
 {

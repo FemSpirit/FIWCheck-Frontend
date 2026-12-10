@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { Kohorte } from '../shared/kohorte';
+import { StatistikModul } from '../shared/statistik-modul';
 
 // Die zwei Reiter der Seite
 type Reiter = 'kennzahlen' | 'diagramme';
@@ -32,6 +33,28 @@ export class Statistikprof {
   // Merkt sich die gewählten Fachsemester (am Anfang: 1 bis 3)
   gewaehlteFachsemester = signal<number[]>([1, 2, 3]);
 
+    // Beispieldaten, später kommt die Modulliste aus dem Backend
+  alleModule: StatistikModul[] = [
+    { id: 1, name: 'Programmierung 1' },
+    { id: 2, name: 'Rechnerarchitektur/Betriebssysteme' },
+    { id: 3, name: 'Mathematik 2' },
+    { id: 4, name: 'Webtechnologien' },
+    { id: 5, name: 'BWL 2' },
+    { id: 6, name: 'Wissenschaftliches Schreiben' },
+    { id: 7, name: 'Wahlpflichtmodul 1' },
+    { id: 8, name: 'Datenbanken' },
+    { id: 9, name: 'Software Engineering' },
+    { id: 10, name: 'Fachpraktikum' },
+    { id: 11, name: 'Wahlpflichtmodul 2' },
+    { id: 12, name: 'Bachelorarbeit' }
+  ];
+
+  // Merkt sich die Nummern der gewählten Module (am Anfang: keins, also alle)
+  gewaehlteModulIds = signal<number[]>([]);
+
+  // Merkt sich, ob die Modulliste aufgeklappt ist
+  modulListeOffen = signal<boolean>(false);
+
   // Wechselt zum gewählten Reiter
   waehleReiter(reiter: Reiter): void {
     this.aktiverReiter.set(reiter);
@@ -54,12 +77,51 @@ export class Statistikprof {
     }
   }
 
+    // Klappt die Modulliste auf oder zu
+  schalteModulListe(): void {
+    this.modulListeOffen.set(!this.modulListeOffen());
+  }
+
+  // Wählt ein Modul an oder ab
+  waehleModul(id: number): void {
+    const aktuell = this.gewaehlteModulIds();
+
+    if (aktuell.includes(id)) {
+      this.gewaehlteModulIds.set(aktuell.filter(m => m !== id));
+    } else {
+      this.gewaehlteModulIds.set([...aktuell, id]);
+    }
+  }
+
+  // Setzt Fachsemester und Module zurück (die Kohorte bleibt)
+  setzeAuswahlZurueck(): void {
+    this.gewaehlteFachsemester.set([1, 2, 3]);
+    this.gewaehlteModulIds.set([]);
+    this.modulListeOffen.set(false);
+  }
+
+
+    // Die gewählten Module mit Namen (für die Chips)
+  gewaehlteModule = computed(() => {
+    return this.alleModule.filter(m => this.gewaehlteModulIds().includes(m.id));
+  });
+
+  // Beschriftung des Dropdowns
+  modulText = computed(() => {
+    const anzahl = this.gewaehlteModulIds().length;
+
+    if (anzahl === 0) {
+      return 'Alle Module';
+    }
+
+    return anzahl === 1 ? '1 Modul ausgewählt' : `${anzahl} Module ausgewählt`;
+  });
+
     // Fasst die aktuelle Auswahl als Text zusammen
   angezeigtText = computed(() => {
     const kohorte = this.kohorten.find(k => k.id === this.gewaehlteKohorteId());
     const semester = this.gewaehlteFachsemester().join(', ');
 
-    return `${kohorte?.bezeichnung} · Fachsemester ${semester}`;
-  });
+    return `${kohorte?.bezeichnung} · Fachsemester ${semester} · ${this.modulText()}`;  });
 
 }
