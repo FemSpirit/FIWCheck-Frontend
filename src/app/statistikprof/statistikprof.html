@@ -12,12 +12,13 @@
 
   <!-- Container für die Auswahl -->
   <section class="builder-card">
-    
+
     <!-- Titel und Zurücksetzen -->
     <div class="builder-kopf">
       <h2 class="builder-title">Baue deine Statistik zusammen</h2>
       <button type="button" class="reset-knopf" (click)="setzeAuswahlZurueck()">Auswahl zurücksetzen</button>
     </div>
+
     <div class="auswahl-gruppe">
       <p class="auswahl-titel">1 · Kohorte wählen</p>
       <p class="auswahl-text">
@@ -122,10 +123,57 @@
 
   <!-- Inhalt je nach gewähltem Reiter -->
   @if (aktiverReiter() === 'kennzahlen') {
-    <section class="reiter-inhalt">
-      <p>Hier folgen die Kennzahlen.</p>
-    </section>
-  } @else {
+    @if (aktuelleStatistik(); as statistik) {
+            <section class="kennzahlen">
+
+        <!-- Zeile mit den zwei Karten -->
+        <div class="karten-zeile">
+
+          <!-- Karte mittlerer Fortschritt -->
+          <div class="karte">
+            <p class="karte-titel">Mittlerer Fortschritt</p>
+            <p class="karte-zahl">{{ statistik.mittlererFortschritt }} / {{ maxLp }} LP</p>
+            <div class="fortschritt-spur">
+              <div class="fortschritt-balken" [style.width.%]="fortschrittProzent()"></div>
+            </div>
+          </div>
+
+          <!-- Karte Studierende -->
+          <div class="karte">
+            <p class="karte-titel">Studierende</p>
+            <p class="karte-zahl">{{ gewaehlteKohorte()?.anzahlStudierende }}</p>
+            <p class="karte-text">in der Kohorte {{ gewaehlteKohorte()?.bezeichnung }}</p>
+          </div>
+
+        </div>
+
+        <!-- Zahlenkacheln je Fachsemester -->
+        <div class="modul-bereich">
+          <h3 class="bereich-titel">Erfolgreich abgeschlossene Module</h3>
+          <p class="auswahl-text">Anzahl bestandener Module je Fachsemester, Summe über alle Studierenden der Kohorte</p>
+
+          <div class="zahlen-zeile">
+            @for (kachel of semesterKacheln(); track kachel.semester) {
+              <div class="zahlen-kachel">
+                <p class="zahlen-wert">{{ kachel.anzahl }}</p>
+                <p class="zahlen-label">{{ kachel.semester }}. Fachsemester</p>
+              </div>
+            }
+          </div>
+        </div>
+
+      </section>
+    } @else {
+      <section class="meldung">
+        @if (gewaehlteKohorte()?.anzahlStudierende === null) {
+          <h3 class="meldung-titel">Zu wenige Studierende für eine Statistik</h3>
+          <p class="meldung-text">Diese Kohorte hat weniger als 10 Studierende. Aus Datenschutzgründen werden dafür keine Statistiken angezeigt.</p>
+        } @else {
+          <h3 class="meldung-titel">Für diese Kohorte liegen noch keine Statistiken vor</h3>
+          <p class="meldung-text">Es sind noch keine Studienleistungen erfasst. Wähle eine andere Kohorte oder schau später noch einmal vorbei.</p>
+        }
+      </section>
+    }  } @else {
     <section class="reiter-inhalt">
       <p>Hier folgen die Diagramme.</p>
     </section>
