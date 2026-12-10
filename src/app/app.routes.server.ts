@@ -7,7 +7,7 @@ export const serverRoutes: ServerRoute[] = [
     'semesterplan',
     'moduluebersicht',
     'moduldetails/:id',
-    'noten',
+    //'noten',
     'kalender',
     'sidebar-rechts',
     'statistikstudi',
