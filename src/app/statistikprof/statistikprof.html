@@ -174,9 +174,98 @@
         }
       </section>
     }  } @else {
-    <section class="reiter-inhalt">
-      <p>Hier folgen die Diagramme.</p>
-    </section>
-  }
+       @if (aktuelleStatistik(); as statistik) {
+      <section class="diagramme">
+
+        <!-- Zeile mit den Diagrammen -->
+        <div class="diagramm-zeile">
+
+          <!-- Ring Studienfortschritt -->
+          <div class="diagramm-karte">
+            <h3 class="bereich-titel">Durchschnittlicher Studienfortschritt</h3>
+            <p class="auswahl-text">Ø erreichte Leistungspunkte der Kohorte</p>
+
+            <div class="ring-zeile">
+              <svg width="150" height="150" viewBox="0 0 150 150" role="img"
+                   [attr.aria-label]="'Durchschnittlich ' + statistik.mittlererFortschritt + ' von ' + maxLp + ' Leistungspunkten'">
+                <circle cx="75" cy="75" r="54" fill="none" stroke="#e7ecc6" stroke-width="16" />
+                <circle cx="75" cy="75" r="54" fill="none" stroke="#a8c84a" stroke-width="16"
+                        [attr.stroke-dasharray]="ringDash()" transform="rotate(-90 75 75)" />
+                <text x="75" y="76" text-anchor="middle" font-size="28" font-weight="800" fill="#1f2d12">{{ statistik.mittlererFortschritt }}</text>
+                <text x="75" y="98" text-anchor="middle" font-size="12" fill="#3b4a27">von {{ maxLp }} LP</text>
+              </svg>
+
+              <div class="ring-text">
+                <p class="ring-prozent">{{ fortschrittProzent() }} %</p>
+                <p class="karte-text">des Studiums</p>
+                <p class="karte-text">{{ gewaehlteKohorte()?.anzahlStudierende }} Studierende</p>
+              </div>
+            </div>
+          </div>
+                    <!-- Säulendiagramm abgeschlossene Module -->
+          <div class="diagramm-karte">
+            <h3 class="bereich-titel">Abgeschlossene Module je Fachsemester</h3>
+            <p class="auswahl-text">Anzahl bestandener Module, Summe über alle Studierenden der Kohorte</p>
+
+            <div class="saeulen-flaeche">
+              @for (s of saeulen(); track s.semester) {
+                <div class="saeule-spalte">
+                  <span class="saeule-wert">{{ s.wert }}</span>
+                  <div class="saeule" [style.height.px]="s.hoehe"></div>
+                </div>
+              }
+            </div>
+
+            <div class="saeulen-beschriftung">
+              @for (s of saeulen(); track s.semester) {
+                <div class="saeule-label">{{ s.semester }}. Fachsemester</div>
+              }
+            </div>
+          </div>
+        </div>
+
+                <!-- Modulauswertung je Fachsemester und Modul -->
+        <div class="diagramm-karte">
+          <h3 class="bereich-titel">Modulauswertung je Fachsemester und Modul</h3>
+          <p class="auswahl-text">Pro Modul: abgeschlossen, noch nicht abgeschlossen und Anteil an der Gruppe</p>
+
+          <!-- Legende der Balken -->
+          <div class="legende">
+            <span class="legende-eintrag"><span class="legende-farbe legende-fertig"></span>abgeschlossen</span>
+            <span class="legende-eintrag"><span class="legende-farbe legende-offen"></span>noch nicht abgeschlossen</span>
+          </div>
+
+          @for (gruppe of modulGruppen(); track gruppe.semester) {
+            <div class="modul-gruppe">
+              <h4 class="gruppe-titel">{{ gruppe.semester }}. Fachsemester</h4>
+
+              @for (modul of gruppe.module; track modul.name) {
+                <div class="modul-zeile">
+                  <div class="modul-kopf">
+                    <strong>{{ modul.name }}</strong>
+                    <span>{{ modul.abgeschlossen }} abgeschlossen · {{ modul.nochNicht }} noch nicht · {{ modul.prozent }} %</span>
+                  </div>
+                  <div class="fortschritt-spur">
+                    <div class="fortschritt-balken" [style.width.%]="modul.prozent"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @empty {
+            <p class="leer-hinweis">Für diese Auswahl gibt es keine Module. Wähle andere Fachsemester oder Module.</p>
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="meldung">
+        @if (gewaehlteKohorte()?.anzahlStudierende === null) {
+          <h3 class="meldung-titel">Zu wenige Studierende für eine Statistik</h3>
+          <p class="meldung-text">Diese Kohorte hat weniger als 10 Studierende. Aus Datenschutzgründen werden dafür keine Statistiken angezeigt.</p>
+        } @else {
+          <h3 class="meldung-titel">Für diese Kohorte liegen noch keine Statistiken vor</h3>
+          <p class="meldung-text">Es sind noch keine Studienleistungen erfasst. Wähle eine andere Kohorte oder schau später noch einmal vorbei.</p>
+        }
+      </section>
+    }  }
 
 </div>
