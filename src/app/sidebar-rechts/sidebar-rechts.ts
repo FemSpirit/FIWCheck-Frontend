@@ -22,9 +22,11 @@ private authService = inject(AuthService);
   
   // Ist die angemeldete Person eine Lehrende?
   istLehrende(): boolean {
-    return this.authService.getRole() === 'lecturer';
+    return this.authService.istLehrende();
   }
-  
+    
+
+
   // TODO: Werte später aus dem Backend/Service laden (aktuell Platzhalter wie im Mockup)
   private profilName = toSignal(this.authService.profilName$, { initialValue: '' });
   name = computed(() => this.profilName() );
