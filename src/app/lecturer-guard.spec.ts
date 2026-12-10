@@ -7,27 +7,27 @@ import {
   UrlTree,
   provideRouter
 } from '@angular/router';
-import { lehrendeGuard } from './lehrende-guard';
+import { lecturerGuard } from './lecturer-guard';
 
 // Baut ein Test-Token, wie es das Backend ausstellen würde (ohne echte Signatur)
 function erstelleToken(rolle: string, ablauf: number): string {
   const kodiere = (daten: object) =>
     btoa(JSON.stringify(daten))
-      .replace(/=/g, '')
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_');
+      .replaceAll('=', '')
+      .replaceAll('+', '-')
+      .replaceAll('/', '_');
 
   return kodiere({ alg: 'none', typ: 'JWT' }) + '.' +
     kodiere({ userId: 1, role: rolle, exp: ablauf }) + '.x';
 }
 
-describe('lehrendeGuard', () => {
+describe('lecturerGuard', () => {
   const inEinerStunde = Math.floor(Date.now() / 1000) + 3600;
 
   // Führt den Guard aus und gibt sein Ergebnis zurück
   function fuehreGuardAus() {
     return TestBed.runInInjectionContext(() =>
-      lehrendeGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
+      lecturerGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
     );
   }
 

@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './shared/auth.service';
 
-export const lehrendeGuard: CanActivateFn = () => {
+export const lecturerGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
@@ -13,7 +13,7 @@ export const lehrendeGuard: CanActivateFn = () => {
   }
 
   // Angemeldet, aber keine Lehrende: zur Seite "Kein Zugriff"
-  if (!authService.istLehrende()) {
+  if (!authService.isLecturer()) {
     return router.createUrlTree(['/kein-zugriff']);
   }
 

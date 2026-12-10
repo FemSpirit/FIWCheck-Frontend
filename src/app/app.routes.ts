@@ -5,7 +5,7 @@ import {Startseite } from './startseite/startseite';
 import {SidebarRechtsComponent} from './sidebar-rechts/sidebar-rechts';
 import {Profil} from './profil/profil';
 import {Semesterplan} from './semesterplan/semesterplan';
-import {Noten} from './noten/noten';
+//import {Noten} from './noten/noten';
 import {Moduluebersicht} from './moduluebersicht/moduluebersicht';
 import {Moduldetails} from './moduldetails/moduldetails';
 import {Stupo} from './stupo/stupo';
@@ -16,7 +16,7 @@ import {Statistikprof} from './statistikprof/statistikprof';
 import {Login} from './login/login';
 import {Registrierung} from './registrierung/registrierung';
 import {Einstellungen} from './einstellungen/einstellungen';
-import { lehrendeGuard } from './lehrende-guard';
+import { lecturerGuard } from './lecturer-guard';
 import { KeinZugriff } from './kein-zugriff/kein-zugriff';
 
 export const routes: Routes = [
@@ -32,14 +32,14 @@ export const routes: Routes = [
     {path: 'moduluebersicht', component: Moduluebersicht},
     {path: 'moduldetails/:id', component: Moduldetails},
 
-    // geschuetzte Routen( nur fuer angemeldete User )
-    {path: 'profil', component: Profil, canActivate: [authGuard],data: { roles: ['student']}},
-    {path: 'semesterplan', component: Semesterplan, canActivate: [authGuard],data: { roles: ['student']}},
-    {path: 'noten', component: Noten, canActivate: [authGuard],data: { roles: ['student']}},
-    {path: 'kalender', component: Kalender, canActivate: [authGuard],data: { roles: ['student']}},
-    {path: 'tipps', component: Tipps, canActivate: [authGuard],data: { roles: ['student']}},
-    {path: 'statistikstudi', component: Statistikstudi, canActivate: [authGuard],data: { roles: ['student']}},
-    {path: 'statistikprof', component: Statistikprof, canActivate: [lehrendeGuard]},    {path: 'einstellungen', component: Einstellungen, canActivate: [authGuard],data: { roles: ['student','lecturer']}},
+    // geschuetzte Routen (nur fuer angemeldete User)
+    {path: 'profil', component: Profil, canActivate: [authGuard], data: { roles: ['student']}},
+    {path: 'semesterplan', component: Semesterplan, canActivate: [authGuard], data: { roles: ['student']}},
+    //{path: 'noten', component: Noten, canActivate: [authGuard], data: { roles: ['student']}},
+    {path: 'kalender', component: Kalender, canActivate: [authGuard], data: { roles: ['student']}},
+    {path: 'tipps', component: Tipps, canActivate: [authGuard], data: { roles: ['student']}},
+    {path: 'statistikstudi', component: Statistikstudi, canActivate: [authGuard], data: { roles: ['student']}},
+    {path: 'statistikprof', component: Statistikprof, canActivate: [lecturerGuard]},
+    {path: 'einstellungen', component: Einstellungen, canActivate: [authGuard], data: { roles: ['student','lecturer']}},
     {path: 'moduldetails/:id', component: Moduldetails}
 ];
-

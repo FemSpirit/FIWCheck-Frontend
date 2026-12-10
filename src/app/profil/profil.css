@@ -1,38 +1,52 @@
-.profil-page {
-  background-color: #f3f9d2;
+:host {
+  display: block;
+  font-family: 'Nunito', sans-serif;
+  color: #1f291c;
+  background-color: #f3f9e8;
   min-height: 100vh;
-  padding: 2rem 3rem;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  color: #1e2418;
 }
 
-.profil-header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: start;
-  margin-bottom: 1.5rem;
-}
-
-.breadcrumb {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #566349;
+.profil-page {
+  background-color: transparent;
+  min-height: 100vh;
+  padding: 2rem 15rem;
+  font-family: inherit;          
+  color: #172114;
 }
 
 .header-text h1 {
-  font-size: 2.2rem;
-  font-weight: 800;
-  margin: 0.25rem 0 0.5rem 0;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: #172114;
+  font-weight: 1000;
+}
+
+.profil-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 22px;
+}
+
+.breadcrumb {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #5c7052;
+  text-transform: uppercase;
+  margin-bottom: 6px;
 }
 
 .subtitle {
-  font-size: 0.95rem;
-  color: #4f5b43;
-  
+  font-size: 14px;
+  color: #55664e;
+  margin: 0;
 }
 
 .avatar-section {
+  align-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
