@@ -40,7 +40,7 @@ export class SidebarComponent {
     { label: 'Profil', icon: 'person', route: '/profil' },
     { label: 'Semesterplan', icon: 'edit_calendar', route: '/semesterplan' },
     { label: 'Modulübersicht', icon: 'article', route: '/moduluebersicht' },
-    { label: 'Noten', icon: 'book', route: '/noten' },
+    //{ label: 'Noten', icon: 'book', route: '/noten' },
     { label: 'Statistik', icon: 'trending_up', route: '/statistikstudi' },
     { label: 'Kalender', icon: 'calendar_today', route: '/kalender' }
   ];

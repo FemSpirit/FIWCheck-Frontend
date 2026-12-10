@@ -1,68 +1,63 @@
 <aside class="sidebar" [class.collapsed]="isCollapsed()">
 
     <div class="sidebar-header">
-        <button class="toggle-btn" aria-label="Menü ein-/ausklappen" (click)="toggleSidebar()">
-            <span class="material-icons">menu</span>
-        </button>
+        <div class="header-top">
+            <button class="toggle" type="button" (click)="toggleSidebar()" aria-label="Seitenleiste umschalten">
+                <span class="material-icons">arrow_circle_left</span>
+            </button>
+        </div>
 
         <div class="logo-container">
-            @if (!isCollapsed()) {
-            <img src="assets/images/katzefiwilogo.png" alt="FIWCheck Logo" class="logo-img" />
-            <span class="logo-text">FIWCheck</span>
-            }
+            <div class="logo-row">
+                <img src="assets/images/katzefiwilogo.png" alt="FIWCheck Logo" class="logo-img" />
+                <span class="logo-text">FIWCheck</span>
+            </div>
 
+            <div class="logo-subtitles">
+                <span class="logo-subtitle">INFORMATIK &amp; WIRTSCHAFT</span>
+                <span class="logo-credit">by FEMSPIRIT</span>
+            </div>
         </div>
     </div>
-    <!-- Geschuetzte Navigation, nur fuer eingeloggte User  -->
+
+    <!-- Geschuetzte Navigation, nur fuer eingeloggte User -->
     <nav class="nav-section main-nav">
         @if (isLoggedIn()) {
-        @for (item of getNavItems(); track item.route) {
-        <a [routerLink]="item.route" routerLinkActive="active" class="nav-item">
-            <span class="material-icons">{{ item.icon }}</span>
-            @if (!isCollapsed()) {
-            <span class="label">{{ item.label }}</span>
+            @for (item of getNavItems(); track item.route) {
+            <a [routerLink]="item.route" routerLinkActive="active" class="nav-item">
+                <span class="material-icons">{{ item.icon }}</span>
+                <span class="label">{{ item.label }}</span>
+            </a>
             }
-        </a>
-        }
         } @else {
-        <!-- Oeffentliche Navigation -->
-        @for (item of publicNavItems; track item.route) {
-        <a [routerLink]="item.route" routerLinkActive="active" class="nav-item">
-            <span class="material-icons">{{ item.icon }}</span>
-            @if (!isCollapsed()) {
-            <span class="label">{{ item.label }}</span>
+            <!-- Oeffentliche Navigation -->
+            @for (item of publicNavItems; track item.route) {
+            <a [routerLink]="item.route" routerLinkActive="active" class="nav-item">
+                <span class="material-icons">{{ item.icon }}</span>
+                <span class="label">{{ item.label }}</span>
+            </a>
             }
-        </a>
-        }
         }
     </nav>
 
     <div class="nav-section bottom-nav">
-
         @if (isLoggedIn()) {
-        @for (item of bottomNavItems; track item.route) {
-        <a [routerLink]="item.route" routerLinkActive="active" class="nav-item">
-            <span class="material-icons">{{ item.icon }}</span>
-            @if (!isCollapsed()) {
-            <span class="label">{{ item.label }}</span>
+            @for (item of bottomNavItems; track item.route) {
+            <a [routerLink]="item.route" routerLinkActive="active" class="nav-item">
+                <span class="material-icons">{{ item.icon }}</span>
+                <span class="label">{{ item.label }}</span>
+            </a>
             }
-        </a>
-        }
 
-        <button class="nav-item logout-btn" (click)="onLogout()">
-            <span class="material-icons">logout</span>
-            @if (!isCollapsed()) {
-            <span class="label">Log Out</span>
-            }
-        </button>
-
+            <button class="nav-item logout-btn" (click)="onLogout()">
+                <span class="material-icons">logout</span>
+                <span class="label">Log Out</span>
+            </button>
         } @else {
-        <a routerLink="/login" routerLinkActive="active" class="nav-item">
-            <span class="material-icons">login</span>
-            @if (!isCollapsed()) {
-            <span class="label">Einloggen</span>
-            }
-        </a>
+            <a routerLink="/login" routerLinkActive="active" class="nav-item">
+                <span class="material-icons">login</span>
+                <span class="label">Einloggen</span>
+            </a>
         }
     </div>
 </aside>
