@@ -144,6 +144,18 @@ ladeProfilName(): void {
     return this.getRole() !== null;
   }
 
+  // Prüft anhand des gespeicherten Tokens, ob die angemeldete Person Lehrende ist
+  // Ohne Anmeldung oder mit abgelaufenem Token ist das Ergebnis false
+  istLehrende(): boolean {
+    return this.getRole() === 'lecturer';
+  }
+
+  // Prüft anhand des gespeicherten Tokens, ob die angemeldete Person studiert
+  // Ohne Anmeldung oder mit abgelaufenem Token ist das Ergebnis false
+  istStudierende(): boolean {
+    return this.getRole() === 'student';
+  }
+
   login(user: User): void {
     this.loggedIn = true;
     this.loggedInChange.next(this.loggedIn);
