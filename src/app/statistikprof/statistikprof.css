@@ -334,6 +334,156 @@
   color: #3b4a27;
 }
 
+/*-----------------------Kennzahlen----------------------- */
+.kennzahlen
+{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.karten-zeile
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.karte
+{
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+
+.karte-titel
+{
+  font-size: 13px;
+  color: #1f2d12;
+  margin: 0;
+}
+
+.karte-zahl
+{
+  font-size: 30px;
+  font-weight: 800;
+  color: #1f2d12;
+  margin: 0;
+}
+
+.karte-text
+{
+  font-size: 12px;
+  color: #4f5f3a;
+  margin: 0;
+}
+
+/*-----------------------Fortschrittsbalken----------------------- */
+.fortschritt-spur
+{
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #e7ecc6;
+}
+
+.fortschritt-balken
+{
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 5px;
+  background-color: #a8c84a;
+}
+
+/*-----------------------Zahlenkacheln----------------------- */
+.modul-bereich
+{
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 16px;
+  background-color: #ffffff;
+}
+
+.bereich-titel
+{
+  font-size: 18px;
+  font-weight: 800;
+  color: #1f2d12;
+  margin: 0;
+}
+
+.zahlen-zeile
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.zahlen-kachel
+{
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #f3f6d3;
+}
+
+.zahlen-wert
+{
+  font-size: 26px;
+  font-weight: 800;
+  color: #1f2d12;
+  margin: 0;
+}
+
+.zahlen-label
+{
+  font-size: 13px;
+  color: #3b4a27;
+  margin: 0;
+}
+
+/*-----------------------Meldung----------------------- */
+.meldung
+{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 32px;
+  border-radius: 16px;
+  border: 2px dashed #b9c58f;
+  background-color: #ffffff;
+  text-align: center;
+}
+
+.meldung-titel
+{
+  font-size: 20px;
+  font-weight: 800;
+  color: #1f2d12;
+  margin: 0;
+}
+
+.meldung-text
+{
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #3b4a27;
+  margin: 0;
+}
+
 /*-----------------------Inhalt je Reiter----------------------- */
 .reiter-inhalt
 {

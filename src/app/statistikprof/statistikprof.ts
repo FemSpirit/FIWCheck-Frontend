@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { Kohorte } from '../shared/kohorte';
 import { StatistikModul } from '../shared/statistik-modul';
+import { Kohortenstatistik } from '../shared/kohortenstatistik';
 
 // Die zwei Reiter der Seite
 type Reiter = 'kennzahlen' | 'diagramme';
@@ -54,6 +55,13 @@ export class Statistikprof {
 
   // Merkt sich, ob die Modulliste aufgeklappt ist
   modulListeOffen = signal<boolean>(false);
+
+    // Beispieldaten, später kommen die Statistiken aus dem Backend
+  statistiken: Kohortenstatistik[] = [
+    { kohorteId: 1, mittlererFortschritt: 62, abgeschlosseneModule: [120, 98, 31, 9, 2, 0] },
+    { kohorteId: 2, mittlererFortschritt: 48, abgeschlosseneModule: [160, 104, 18, 4, 0, 0] },
+    { kohorteId: 3, mittlererFortschritt: 24, abgeschlosseneModule: [118, 12, 0, 0, 0, 0] }
+  ];
 
   // Wechselt zum gewählten Reiter
   waehleReiter(reiter: Reiter): void {
@@ -115,6 +123,44 @@ export class Statistikprof {
     }
 
     return anzahl === 1 ? '1 Modul ausgewählt' : `${anzahl} Module ausgewählt`;
+  });
+
+    // Die gewählte Kohorte als ganzer Eintrag
+  gewaehlteKohorte = computed(() => {
+    return this.kohorten.find(k => k.id === this.gewaehlteKohorteId());
+  });
+
+  // Statistik der gewählten Kohorte (gibt es keine, ist der Wert leer)
+  aktuelleStatistik = computed(() => {
+    return this.statistiken.find(s => s.kohorteId === this.gewaehlteKohorteId());
+  });
+
+  // Leistungspunkte, die im Studium insgesamt erreichbar sind
+  maxLp = 180;
+
+  // Breite des Fortschrittsbalkens in Prozent
+  fortschrittProzent = computed(() => {
+    const statistik = this.aktuelleStatistik();
+
+    if (!statistik) {
+      return 0;
+    }
+
+    return Math.min(100, Math.round(statistik.mittlererFortschritt / this.maxLp * 100));
+  });
+
+    // Abgeschlossene Module je gewähltem Fachsemester (für die Zahlenkacheln)
+  semesterKacheln = computed(() => {
+    const statistik = this.aktuelleStatistik();
+
+    if (!statistik) {
+      return [];
+    }
+
+    return this.gewaehlteFachsemester().map(semester => ({
+      semester: semester,
+      anzahl: statistik.abgeschlosseneModule[semester - 1]
+    }));
   });
 
     // Fasst die aktuelle Auswahl als Text zusammen
