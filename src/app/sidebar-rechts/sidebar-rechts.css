@@ -1,38 +1,170 @@
-:host { display: block; height: 100vh; flex-shrink: 0; }
+:host {
+  display: block;
+  height: 100vh;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  font-family: 'Nunito', sans-serif;
+}
 
 .sidebar {
+  position: relative;
   width: 305px;
   height: 100%;
-  padding: 1.5rem;
+  padding: 1.5rem 1.25rem;
   box-sizing: border-box;
   overflow: hidden;
-  background: #C6E273;
+  background: #c6e273;
   color: #1e2418;
-  font-family: 'Nunito', sans-serif;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  transition: width 0.3s ease, padding 0.3s ease;
+  transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.sidebar.collapsed { width: 80px; padding: 1.5rem 0.5rem; }
+.sidebar.collapsed {
+  width: 84px;
+}
 
-.header { display: flex; justify-content: space-between; align-items: center; }
-.collapsed .header { justify-content: center; }
+/* --- HEADER --- */
 
-.label-top { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; color: #566349; }
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  width: 100%;
+  min-height: 36px;
+}
 
-.toggle { background: none; border: none; cursor: pointer; border-radius: 50%; padding: 4px; display: flex; }
-.toggle:hover { background: #9CCA44; }
-.toggle .material-icons { font-size: 32px; }
+.label-top {
+  position: absolute;
+  left: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3d4a1e;
+  white-space: nowrap;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.25s ease 0.1s, transform 0.25s ease 0.1s;
+}
 
-.avatar { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; background: #fff; align-self: center; }
-h2 { font-size: 1.5rem; font-weight: 800; text-align: center; margin: 0; }
-.intro { color: #4f5b43; line-height: 1.4; margin: 0; }
+.sidebar.collapsed .label-top {
+  opacity: 0;
+  transform: translateX(8px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
 
-.card { background: #fff; border-radius: 20px; padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-.card span { font-size: 0.9rem; color: #4f5b43; }
-.card b { font-size: 1.75rem; font-weight: 800; text-align: center; }
+.toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #2c2c2c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
 
-.bar { height: 10px; border-radius: 999px; background: #f7f9dc; overflow: hidden; }
-.bar div { height: 100%; background: #a9c45a; transition: width 0.3s ease; }
+.toggle:hover {
+  background-color: #9CCA44;
+}
+
+.toggle .material-icons {
+  font-size: 24px;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.sidebar.collapsed .toggle .material-icons {
+  transform: rotate(180deg);
+}
+
+/* --- PROFIL & KARTEN --- */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: 265px;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.25s ease 0.1s, transform 0.25s ease 0.1s;
+}
+
+.sidebar.collapsed .details {
+  opacity: 0;
+  transform: translateX(10px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.avatar {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+  align-self: center;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-align: center;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.intro {
+  color: #4f5b43;
+  line-height: 1.4;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 1.15rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card span {
+  font-size: 0.88rem;
+  color: #4f5b43;
+}
+
+.card b {
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #f7f9dc;
+  overflow: hidden;
+}
+
+.bar div {
+  height: 100%;
+  background: #a9c45a;
+  transition: width 0.3s ease;
+}

@@ -1,86 +1,155 @@
+:host {
+  display: block;
+  font-family: 'Nunito', sans-serif;
+}
+
 .login-container {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background-color: #f4f6ec;
-  font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+  padding: 2rem 1rem;
+  background-color: #f9fae6;
+  font-family: 'Nunito', sans-serif;
+  color: #172114;
+  box-sizing: border-box;
 }
 
-.card {
-  background-color: #c6e273;
-  border-radius: 12px;
-  padding: 30px;
+.login-wrapper {
   width: 100%;
-  max-width: 420px;
-  box-shadow: 0 8px 24px rgba(60, 80, 50, 0.08);
-  text-align: center;
+  max-width: 440px;
 }
 
-.header {
+/* Header über der Karte */
+.brand-header {
+  text-align: left;
+  margin-bottom: 1.25rem;
+}
+
+.brand-title-row {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 12px;
+  margin-bottom: 0.25rem;
 }
 
-.logo-img  {
-  width: 45px;           
-  height: 45px;
-  border-radius: 50%;    
-  object-fit: cover;     
-  background-color: white; 
+.logo-img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #ffffff;
 }
 
-.subtitle {
-  font-size: 14px;
-  color: #333;
-  margin-top: 10px;
-  margin-bottom: 25px;
-  text-align: center;
+.brand-header h1 {
+  font-family: 'Nunito', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  margin: 0;
+  color: #172114;
 }
 
-.tab-group {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 25px;
+.brand-subtitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #3f4b37;
+  margin: 0;
 }
 
-.tab-btn {
-  flex: 1;
-  padding: 10px;
-  border: none;
+/* Weiße Login-Karte */
+.card {
+  background-color: #ffffff;
   border-radius: 20px;
-  background-color: #F3C7;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.tab-btn.active {
-  background-color: #7d7d7d;
-  color: white;
-}
-
-.form-group {
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(31, 41, 24, 0.05);
   text-align: left;
-  margin-bottom: 18px;
+  box-sizing: border-box;
+}
+
+/* Rollen-Tabs (Studentin / Professor_in) */
+.role-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.role-tab {
+  flex: 1;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8d5;
+  background-color: #ffffff;
+  color: #172114;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.role-tab:hover {
+  border-color: #9bc344;
+}
+
+.role-tab.active {
+  background-color: #9bc344;
+  border-color: #9bc344;
+  color: #172114;
+}
+
+/* Begrüßung in der Karte */
+.welcome-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 0.35rem 0;
+  color: #172114;
+}
+
+.welcome-subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #55664e;
+  margin: 0 0 1.4rem 0;
+}
+
+/* Formularfelder */
+.form-group {
+  margin-bottom: 1.1rem;
 }
 
 .form-group label {
   display: block;
-  font-size: 14px;
-  margin-bottom: 6px;
-  color: #333;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: #2c3824;
 }
 
 .form-control {
   width: 100%;
-  padding: 12px;
-  border: 1px solid transparent;
-  border-radius: 20px;
-  background-color: #9BC1DE;
-  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1.5px solid #e2e8d5;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #172114;
+  font-family: 'Nunito', sans-serif;
   font-size: 14px;
+  font-weight: 700;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.form-control::placeholder {
+  color: #8a9682;
+  font-weight: 600;
+}
+
+.form-control:focus {
+  outline: none;
+  border: 2px solid #3c5424;
 }
 
 .form-control.is-invalid {
@@ -88,48 +157,146 @@
 }
 
 .error-message {
-  color: #d9534f;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
   margin-top: 4px;
-  padding-left: 10px;
 }
 
+.error-banner {
+  background-color: #fbe3dc;
+  color: #5a1b10;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+/* Anmelden-Button (grün, volle Breite) */
 .btn-submit {
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-  width: 60%;
-  padding: 12px;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  margin-top: 0.5rem;
   border: none;
-  border-radius: 20px;
-  background-color: #FBABAA;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
+  border-radius: 12px;
+  background-color: #9bc344;
+  color: #172114;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: left;
   cursor: pointer;
-  margin-top: 30px;
-  margin-bottom: 20px;
+  transition: filter 0.2s ease;
 }
 
 .btn-submit:hover {
-  background-color: #FB96AA;
+  filter: brightness(0.94);
 }
 
-.footer-link {
-  font-size: 13px;
-  color: #333;
-  margin-top: 15px;
-  text-align: center;
+/* Registrieren-Button darunter */
+.btn-register {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  margin-top: 0.75rem;
+  border: 1.5px solid #e2e8d5;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #172114;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.footer-link a {
-  color: #0056b3;
+.btn-register:hover {
+  border-color: #9bc344;
+  background-color: #f9fcf5;
+}
+
+/* Hinweistext ganz unten */
+.privacy-note {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #6b7560;
+  margin: 1.25rem 0 0 0;
+}
+
+.admin-hint-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-top: 1.1rem;
+  background: none;
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #172114;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* .admin-hint-btn:hover {
   text-decoration: underline;
-  text-align: center;
+} */
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.subtext {
-  font-size: 11px;
-  color: #666;
-  margin-top: 8px;
-  text-align: center;
+.form-control.has-icon {
+  padding-right: 42px;
+}
+
+.icon-toggle-btn {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5c7052;
+  cursor: pointer;
+}
+
+.icon-toggle-btn:hover {
+  color: #172114;
+}
+
+.icon-toggle-btn mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+/* Kontraststarke Platzhalter & Hinweise (WCAG AA >= 4.5:1) */
+.form-control::placeholder {
+  color: #596652;
+  font-weight: 600;
+}
+
+.privacy-note {
+  color: #4e5946;
+}
+
+/* Deutlicher Tastatur-Fokus für alle interaktiven Elemente */
+.role-tab:focus-visible,
+.btn-submit:focus-visible,
+.btn-register:focus-visible,
+.icon-toggle-btn:focus-visible,
+.admin-hint-btn:focus-visible {
+  outline: 2.5px solid #172114;
+  outline-offset: 2px;
 }

@@ -2,15 +2,14 @@
   display: block;
   height: 100vh;
   flex-shrink: 0;
-  margin: 0 !important;
-  padding: 0 !important;
+  margin: 0;
+  padding: 0;
+  font-family: 'Nunito', sans-serif;
 }
 
 .sidebar {
   position: relative;
-  left: 0;
-  margin-left: 0;
-  width: 280px; /* Breiter gewählt wie im Mockup */
+  width: 280px;
   height: 100%;
   background-color: #C6E273;
   display: flex;
@@ -20,58 +19,169 @@
   box-sizing: border-box;
   overflow: hidden;
   white-space: nowrap;
-  transition: width 0.3s ease, padding 0.3s ease;
-  /* border-radius: 12px 12px 12px 12px; */ /* Abgerundete Ecken auf der rechten Seite */
-  /* border-radius: 12px 12px 12px 12px; */ /* Abgerundete Ecken auf der rechten Seite */
-  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Einheitliche, weiche Easing-Kurve für alles */
+  transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  font-family: 'Nunito', sans-serif;
 }
 
 .sidebar.collapsed {
-  width: 75px;
-  padding: 1.5rem 0.5rem;
+  width: 84px;
 }
+
+/* --- HEADER --- */
 
 .sidebar-header {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  min-height: 138px;
+  margin-bottom: 1.5rem;
+}
+
+.header-top {
+  display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2rem;
-  padding: 0 0.25rem;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #2c2c2c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.2s ease;
+}
+
+/* Statt .sidebar.collapsed -> .sidebar.collapsed:not(:hover) */
+.sidebar.collapsed:not(:hover) {
+  width: 84px;
+}
+
+.sidebar.collapsed:not(:hover) .toggle {
+  transform: translateX(0);
+}
+
+.sidebar.collapsed:not(:hover) .toggle .material-icons {
+  transform: rotate(180deg);
+}
+
+.sidebar.collapsed:not(:hover) .logo-text {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.sidebar.collapsed:not(:hover) .logo-subtitles {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.sidebar.collapsed:not(:hover) .nav-item .label {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.toggle:hover {
+  background-color: #9CCA44;
+}
+
+.toggle .material-icons {
+  font-size: 24px;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Pfeil dreht sich weich um 180 Grad um */
+.sidebar.collapsed .toggle .material-icons {
+  transform: rotate(180deg);
 }
 
 .logo-container {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.logo-row {
+  display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 0.75rem;
-  font-weight: 600;
-  font-size: 1.15rem;
+  width: 100%;
+}
+
+.logo-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: white;
+  flex-shrink: 0;
+}
+
+/* Texte blenden beim Öffnen leicht verzögert ein (kein Abschneiden!) und beim Schließen sofort aus */
+.logo-text {
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1.1;
   color: #1a1a1a;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.25s ease 0.1s, transform 0.25s ease 0.1s;
 }
 
-.logo-img  {
-  width: 45px;           /* Breite und Höhe müssen exakt gleich sein */
-  height: 45px;
-  border-radius: 50%;    /* Macht den Container perfekt rund */
-  object-fit: cover;     /* Verhindert, dass das Bild verzerrt wird */
-  background-color: white; /* Optional: Stellt sicher, dass der Hintergrund weiß bleibt */
+.sidebar.collapsed .logo-text {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
 }
 
-.toggle-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #4a4a4a;
+.logo-subtitles {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border-radius: 6px;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.55rem;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.25s ease 0.12s, transform 0.25s ease 0.12s;
 }
 
-.toggle-btn:hover {
-  background-color: #9CCA44;
+.sidebar.collapsed .logo-subtitles {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
 }
+
+.logo-subtitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3d4a1e;
+}
+
+.logo-credit {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #4a5926;
+}
+
+/* --- NAVIGATION --- */
 
 .nav-section {
   display: flex;
@@ -86,14 +196,15 @@
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 1.25rem; 
-  padding: 0.7rem 1rem;
+  gap: 1rem;
+  height: 46px;
+  padding: 0 10px;
   border-radius: 12px;
   text-decoration: none;
   color: #2c2c2c;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   font-weight: 500;
-  transition: background-color 0.15s ease-in-out;
+  transition: background-color 0.2s ease;
   border: none;
   background: transparent;
   width: 100%;
@@ -103,12 +214,27 @@
 }
 
 .nav-item .material-icons {
-  font-size: 22px;
+  font-size: 24px;
   color: #1a1a1a;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 24px;
+  flex-shrink: 0;
+}
+
+/* Navigations-Labels gleiten sanft ein und aus */
+.nav-item .label {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.25s ease 0.08s, transform 0.25s ease 0.08s;
+}
+
+.sidebar.collapsed .nav-item .label {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
 }
 
 .nav-item:hover {

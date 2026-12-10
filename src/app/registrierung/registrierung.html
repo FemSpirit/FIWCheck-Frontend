@@ -1,91 +1,141 @@
 <div class="registrierung-container">
-
-<mat-card class="registrierung-card">
-<mat-card-header>
-  <mat-card-title>Registrierung</mat-card-title>
-  </mat-card-header>
-  <mat-card-content>
-    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-
-      <!-- Benutzername -->
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Benutzername (maximal 20 Zeichen)</mat-label>
-        <input matInput formControlName="username" placeholder="Gib deinen Namen ein">
-        <mat-icon matSuffix>person</mat-icon>
-        <mat-error *ngIf="registerForm.get('username')?.hasError('required')">
-          Benutzername ist erforderlich .
-        </mat-error>
-        <mat-error *ngIf="registerForm.get('username')?.hasError('maxlength')">
-          Der Name darf maximal 20 Zeichen haben.
-        </mat-error>
-       
-      </mat-form-field>
-
-      <!-- E-Mail -->
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>E-Mail (Deine HTW-Berlin E-Mail)</mat-label>
-        <input matInput formControlName="email" placeholder="name@student.htw-berlin.de/ name@htw-Berlin.de">
-        <mat-icon matSuffix>email</mat-icon>
-        <mat-error *ngIf="registerForm.get('email')?.hasError('required')">
-          E-Mail ist erforderlich.
-        </mat-error>
-        <mat-error *ngIf="registerForm.get('email')?.hasError('email') || registerForm.get('email')?.hasError('pattern')">
-          Bitte eine gültige HTW-E-Mail-Adresse angeben.
-        </mat-error>
-        <mat-error *ngIf="registerForm.get('email')?.hasError('serverError')">
-          {{ registerForm.get('email')?.getError('serverError') }}
-        </mat-error>
-      </mat-form-field>
-
-      <!-- Passwort -->
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Passwort</mat-label>
-        <input matInput [type]="hide ? 'password' : 'text'" formControlName="password" (keyup)="differentPassword()">
-        <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide" type="button">
-          <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
-        </button>
-        <mat-error *ngIf="registerForm.get('password')?.hasError('required')">
-          Passwort ist erforderlich.
-        </mat-error>
-        <mat-error *ngIf="registerForm.get('password')?.hasError('minlength')">
-          Das Passwort muss mindestens 8 Zeichen lang sein.
-        </mat-error>
-      </mat-form-field>
-
-      <!-- Passwort wiederholen -->
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Passwort wiederholen</mat-label>
-        <input matInput [type]="hide2 ? 'password' : 'text'" formControlName="password2" (keyup)="differentPassword()">
-        <button mat-icon-button matSuffix (click)="hide2 = !hide2" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide2" type="button">
-          <mat-icon>{{hide2 ? 'visibility_off' : 'visibility'}}</mat-icon>
-        </button>
-        <mat-error *ngIf="registerForm.get('password2')?.hasError('required')">
-          Bitte Passwort wiederholen.
-        </mat-error>
-        <mat-error *ngIf="registerForm.get('password2')?.hasError('incorrect')">
-          Die Passwörter stimmen nicht überein.
-        </mat-error>
-      </mat-form-field>
-
-      <!-- Rolle -->
-      <mat-form-field appearance="fill" class="full-width">
-        <mat-label>Rolle</mat-label>
-        <mat-select formControlName="role">
-          <mat-option *ngFor="let role of roles" [value]="role">{{ role }}</mat-option>
-        </mat-select>
-        <mat-error *ngIf="registerForm.get('role')?.hasError('required')">
-          Bitte wähle eine Rolle aus.
-        </mat-error>
-      </mat-form-field>
-
-      <!-- Absende-Button -->
-      <div class="button-container">
-        <button mat-raised-button color="primary" type="submit" [disabled]="!registerForm.valid"
-        >Registrieren</button>
+  <div class="registrierung-wrapper">
+    <!-- Titel & Claim über der weißen Karte (wie beim Login) -->
+    <header class="brand-header">
+      <div class="brand-title-row">
+        <h1>FIWCheck</h1>
       </div>
+      <p class="brand-subtitle">Dein Studium. Dein Plan.</p>
+    </header>
 
-    </form>
-  </mat-card-content>
-</mat-card>
+    <!-- Weiße Registrierungs-Karte -->
+    <div class="registrierung-card">
+      <h2 class="card-title">Registrierung</h2>
+      <p class="card-subtitle">Erstelle dein Konto und behalte dein Studium im Blick.</p>
 
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <!-- Benutzername -->
+        <div class="form-group">
+          <label for="username">Benutzername (maximal 20 Zeichen)*</label>
+          <div class="input-wrapper">
+            <input id="username" type="text" formControlName="username" class="form-control has-icon"
+              [ngClass]="{ 'is-invalid': registerForm.get('username')?.touched && registerForm.get('username')?.invalid }"
+              placeholder="Gib deinen Namen ein" />
+            <mat-icon class="input-icon">person</mat-icon>
+          </div>
+          <div class="error-message"
+            *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('required')">
+            Benutzername ist erforderlich.
+          </div>
+          <div class="error-message"
+            *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('maxlength')">
+            Der Name darf maximal 20 Zeichen haben.
+          </div>
+          <div class="error-message" *ngIf="registerForm.get('username')?.hasError('serverError')">
+            {{ registerForm.get('username')?.getError('serverError') }}
+          </div>
+        </div>
+
+        <!-- E-Mail -->
+        <div class="form-group">
+          <label for="email">E-Mail (Deine HTW-Berlin E-Mail)*</label>
+          <div class="input-wrapper">
+            <input id="email" type="email" formControlName="email" class="form-control has-icon"
+              [ngClass]="{ 'is-invalid': registerForm.get('email')?.touched && registerForm.get('email')?.invalid }"
+              placeholder="vorname.nachname@student.htw-berlin.de" />
+            <mat-icon class="input-icon">email</mat-icon>
+          </div>
+          <div class="error-message"
+            *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.hasError('required')">
+            E-Mail ist erforderlich.
+          </div>
+          <div class="error-message"
+            *ngIf="registerForm.get('email')?.touched && (registerForm.get('email')?.hasError('email') || registerForm.get('email')?.hasError('pattern'))">
+            Bitte eine gültige HTW-E-Mail-Adresse angeben.
+          </div>
+          <div class="error-message" *ngIf="registerForm.get('email')?.hasError('serverError')">
+            {{ registerForm.get('email')?.getError('serverError') }}
+          </div>
+        </div>
+
+        <!-- Passwort -->
+        <div class="form-group">
+          <label for="password">Passwort*</label>
+          <div class="input-wrapper">
+            <input id="password" [type]="hide ? 'password' : 'text'" formControlName="password"
+              class="form-control has-icon"
+              [ngClass]="{ 'is-invalid': registerForm.get('password')?.touched && registerForm.get('password')?.invalid }"
+              (keyup)="differentPassword()"/>
+            <button type="button" class="icon-toggle-btn" (click)="hide = !hide" [attr.aria-label]="'Hide password'"
+              [attr.aria-pressed]="hide">
+              <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+          <div class="error-message"
+            *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('required')">
+            Passwort ist erforderlich.
+          </div>
+          <div class="error-message"
+            *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('minlength')">
+            Das Passwort muss mindestens 8 Zeichen lang sein.
+          </div>
+          <div class="error-message" *ngIf="registerForm.get('password')?.hasError('serverError')">
+            {{ registerForm.get('password')?.getError('serverError') }}
+          </div>
+        </div>
+
+        <!-- Passwort wiederholen -->
+        <div class="form-group">
+          <label for="password2">Passwort wiederholen*</label>
+          <div class="input-wrapper">
+            <input id="password2" [type]="hide2 ? 'password' : 'text'" formControlName="password2"
+              class="form-control has-icon"
+              [ngClass]="{ 'is-invalid': registerForm.get('password2')?.touched && registerForm.get('password2')?.invalid }"
+              (keyup)="differentPassword()" placeholder="••••••••" />
+            <button type="button" class="icon-toggle-btn" (click)="hide2 = !hide2" [attr.aria-label]="'Hide password'"
+              [attr.aria-pressed]="hide2">
+              <mat-icon>{{ hide2 ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+          <div class="error-message"
+            *ngIf="registerForm.get('password2')?.touched && registerForm.get('password2')?.hasError('required')">
+            Bitte Passwort wiederholen.
+          </div>
+          <div class="error-message"
+            *ngIf="registerForm.get('password2')?.touched && registerForm.get('password2')?.hasError('incorrect')">
+            Die Passwörter stimmen nicht überein.
+          </div>
+        </div>
+
+        <!-- Rolle -->
+        <div class="form-group">
+          <label for="role">Rolle*</label>
+          <select id="role" formControlName="role" class="form-control select-control"
+            [ngClass]="{ 'is-invalid': registerForm.get('role')?.touched && registerForm.get('role')?.invalid }">
+            <option value="" disabled selected>Bitte Rolle auswählen</option>
+            <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+          </select>
+          <div class="error-message"
+            *ngIf="registerForm.get('role')?.touched && registerForm.get('role')?.hasError('required')">
+            Bitte wähle eine Rolle aus.
+          </div>
+        </div>
+
+        <!-- Absende-Button -->
+        <button type="submit" class="btn-submit" [disabled]="!registerForm.valid">
+          Registrieren
+        </button>
+      </form>
+
+      <!-- Zurück zum Login -->
+      <a routerLink="/login" class="btn-secondary-link">
+        Bereits ein Konto? Zum Login
+      </a>
+
+      <p class="privacy-note">
+        Deine Daten bleiben bei dir.<br />
+        Registriere dich mit deiner HTW-E-Mail.
+      </p>
+    </div>
+  </div>
 </div>

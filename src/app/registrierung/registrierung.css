@@ -1,58 +1,242 @@
-/* NEU: äußere Box um die Karte (Rand, Hintergrund, Zentrierung) */
-.registrierung-container 
-{
-  display: flex;                    /* schaltet Flexbox ein: Kinder werden flexibel angeordnet */
-  justify-content: center;          /*  zentriert die Karte waagerecht  bleibt mittig, wenn die Seitenleiste ein- oder ausklappt */
-  align-items: flex-start;          /* setzt die Karte oben an die Boxverhindert, dass sie in die Höhe gestreckt wird */
-  padding: 24px 32px;               /* Innenabstand: 24px oben/unten, 32px links/rechts die 32px rechts sind dein gewünschter Rand */
-  background-color: #f9fae6;        /* Hintergrundfarbe wie in der Moduluebersicht */
-  min-height: 100%;                 /*  Box ist mindestens so hoch wie ihr Elternelement Hintergrundfarbe reicht möglichst weit nach unten */
-  box-sizing: border-box;           /* Padding zählt zur Gesamtbreite dazu  verhindert einen waagerechten Scrollbalken */
-}
-
-
-.registrierung-card 
-{
-  width: 100%;                      /* Karte nutzt so viel Breite wie möglich  schrumpft mit, wenn weniger Platz da ist */
-  max-width: 600px;                 /*  auf großen Bildschirmen nie breiter als 600px */                           
-  margin: 0 auto;                   /* 0 = kein Abstand oben/unten auto = Restplatz links/rechts gleich verteilt (zentriert) */
-  font-family: 'Nunito', sans-serif;
-}
-.registrierung-card ::ng-deep .mat-mdc-form-field,
-.registrierung-card ::ng-deep .mat-mdc-floating-label,
-.registrierung-card ::ng-deep .mat-mdc-input-element,
-.registrierung-card ::ng-deep .mat-mdc-select,
-.registrierung-card ::ng-deep .mat-mdc-form-field-error,
-.registrierung-card ::ng-deep .mat-mdc-card-title,
-.registrierung-card ::ng-deep .mat-mdc-button
-{
+:host {
+  display: block;
   font-family: 'Nunito', sans-serif;
 }
 
-.full-width 
-{
-  width: 100%;                      /*  Element nimmt die volle Breite seines Elternelements ein   wird bei deinen Eingabefeldern genutzt */
+/* Äußere Box um die Karte */
+.registrierung-container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px 32px;
+  background-color: #f9fae6;
+  min-height: 100%;
+  box-sizing: border-box;
+  font-family: 'Nunito', sans-serif;
+  color: #172114;
 }
 
-.mat-radio-button 
-{
-  display: block;                   /* jeder Radio-Button bekommt eine eigene Zeile */
-  margin: 5px 0;                    /* 5px Abstand oben/unten, 0 links/rechts */
+.registrierung-wrapper {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
 }
 
-.row 
-{
-  display: flex;                    /* schaltet Flexbox ein: Kinder liegen nebeneinander */
-  flex-direction: row;              /* Anordnung in einer Reihe (von links nach rechts) */
+/* Header über der Karte (identisch zum Login) */
+.brand-header {
+  text-align: left;
+  margin-bottom: 1.25rem;
 }
 
-.col 
-{
-  flex: 1;                          /*  alle Spalten teilen sich den Platz gleichmäßig */
-  margin-right: 20px;               /* 20px Abstand zur nächsten Spalte rechts */
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0.25rem;
 }
 
-.col:last-child 
-{
-  margin-right: 0;                  /* die letzte Spalte bekommt keinen Abstand nach rechts :last-child = das letzte Element in einer Reihe */
+.logo-img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #ffffff;
+}
+
+.brand-header h1 {
+  font-family: 'Nunito', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  margin: 0;
+  color: #172114;
+}
+
+.brand-subtitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #3f4b37;
+  margin: 0;
+}
+
+/* Weiße Registrierungs-Karte */
+.registrierung-card {
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(31, 41, 24, 0.05);
+  text-align: left;
+  box-sizing: border-box;
+  font-family: 'Nunito', sans-serif;
+}
+
+.card-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 0.35rem 0;
+  color: #172114;
+}
+
+.card-subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #55664e;
+  margin: 0 0 1.4rem 0;
+}
+
+/* Formularfelder */
+.form-group {
+  margin-bottom: 1.1rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: #2c3824;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #e2e8d5;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #172114;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.form-control.has-icon {
+  padding-right: 42px;
+}
+
+.form-control::placeholder {
+  color: #8a9682;
+  font-weight: 600;
+}
+
+.form-control:focus {
+  outline: none;
+  border: 2px solid #3c5424;
+}
+
+.form-control.is-invalid {
+  border-color: #d9534f;
+}
+
+.select-control {
+  cursor: pointer;
+}
+
+/* Icons & Passwort-Auge im Feld */
+.input-icon {
+  position: absolute;
+  right: 12px;
+  color: #5c7052;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.icon-toggle-btn {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5c7052;
+  cursor: pointer;
+}
+
+.icon-toggle-btn:hover {
+  color: #172114;
+}
+
+.icon-toggle-btn mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.error-message {
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* Registrieren-Button (grün, volle Breite wie Anmelden) */
+.btn-submit {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  margin-top: 0.5rem;
+  border: none;
+  border-radius: 12px;
+  background-color: #9bc344;
+  color: #172114;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-submit:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.btn-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Sekundärer Link-Button darunter */
+.btn-secondary-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  margin-top: 0.75rem;
+  border: 1.5px solid #e2e8d5;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #172114;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-secondary-link:hover {
+  border-color: #9bc344;
+  background-color: #f9fcf5;
+}
+
+.privacy-note {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #6b7560;
+  margin: 1.25rem 0 0 0;
 }
