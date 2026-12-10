@@ -137,6 +137,41 @@
   color: #3b4a27;
 }
 
+/*-----------------------Fachsemester Zeile----------------------- */
+.semester-zeile
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/*-----------------------Fachsemester Kachel----------------------- */
+.semester-kachel
+{
+  min-width: 56px;
+  min-height: 56px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  border: 2px solid #b9c58f;
+  background: white;
+  font-family: 'Nunito', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #1f2d12;
+  cursor: pointer;
+}
+
+.semester-kachel.aktiv
+{
+  background: #a8c84a;
+  border-color: #4f6b14;
+}
+
+.semester-kachel:hover
+{
+  filter: brightness(0.94);
+}
+
 /*-----------------------Reiter Zeile----------------------- */
 .reiter-zeile
 {
@@ -169,6 +204,14 @@
 .reiter-zeile button:hover
 {
   filter: brightness(0.94);
+}
+
+.angezeigt-text
+{
+  margin: 0 0 0 auto;
+  align-self: center;
+  font-size: 13px;
+  color: #3b4a27;
 }
 
 /*-----------------------Inhalt je Reiter----------------------- */

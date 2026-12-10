@@ -38,6 +38,18 @@
         }
       </div>
     </div>
+
+        <!-- Auswahl der Fachsemester -->
+    <div class="auswahl-gruppe">
+      <h3 class="auswahl-titel">2 · Fachsemester wählen</h3>
+      <p class="auswahl-text">Mindestens ein Fachsemester auswählen. Mehrfachauswahl ist möglich.</p>
+
+      <div class="semester-zeile">
+        @for (s of alleFachsemester; track s) {
+          <button class="semester-kachel" [class.aktiv]="gewaehlteFachsemester().includes(s)" (click)="waehleFachsemester(s)">{{ s }}</button>
+        }
+      </div>
+    </div>
   </section>
 
   <!-- Reiter zum Umschalten -->
@@ -52,6 +64,10 @@
             (click)="waehleReiter('diagramme')">
       Diagramme
     </button>
+
+        <!-- Zusammenfassung der Auswahl -->
+    <p class="angezeigt-text">Angezeigt: {{ angezeigtText() }}</p>
+
   </div>
 
   <!-- Inhalt je nach gewähltem Reiter -->
