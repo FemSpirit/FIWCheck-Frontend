@@ -484,6 +484,194 @@
   margin: 0;
 }
 
+/*-----------------------Diagramme----------------------- */
+.diagramme
+{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.diagramm-zeile
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.diagramm-karte
+{
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 16px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.diagramm-zeile .diagramm-karte
+{
+  flex: 1 1 360px;
+}
+
+/*-----------------------Ring----------------------- */
+.ring-zeile
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.ring-text
+{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ring-prozent
+{
+  font-size: 26px;
+  font-weight: 800;
+  color: #1f2d12;
+  margin: 0;
+}
+
+/*-----------------------Säulendiagramm----------------------- */
+.saeulen-flaeche
+{
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 200px;
+  padding: 0 4px;
+  border-bottom: 2px solid #1f2d12;
+}
+
+.saeule-spalte
+{
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.saeule-wert
+{
+  font-size: 14px;
+  font-weight: 800;
+  color: #1f2d12;
+}
+
+.saeule
+{
+  width: 100%;
+  max-width: 56px;
+  border-radius: 8px 8px 0 0;
+  background-color: #a8c84a;
+}
+
+.saeulen-beschriftung
+{
+  display: flex;
+  gap: 14px;
+  padding: 0 4px;
+}
+
+.saeule-label
+{
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  font-size: 12px;
+  color: #3b4a27;
+}
+
+/*-----------------------Modulauswertung----------------------- */
+.legende
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12px;
+  color: #3b4a27;
+}
+
+.legende-eintrag
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legende-farbe
+{
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.legende-fertig
+{
+  background-color: #a8c84a;
+}
+
+.legende-offen
+{
+  background-color: #e7ecc6;
+  border: 1px solid #b9c58f;
+}
+
+.modul-gruppe
+{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gruppe-titel
+{
+  font-size: 14px;
+  font-weight: 800;
+  color: #1f2d12;
+  margin: 0;
+}
+
+.modul-zeile
+{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modul-kopf
+{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: #1f2d12;
+}
+
+.leer-hinweis
+{
+  padding: 14px;
+  border-radius: 10px;
+  background-color: #f3f6d3;
+  font-size: 13px;
+  color: #3b4a27;
+  margin: 0;
+}
+
 /*-----------------------Inhalt je Reiter----------------------- */
 .reiter-inhalt
 {
