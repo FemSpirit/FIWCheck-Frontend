@@ -1,4 +1,23 @@
-<section class="kein-zugriff">
-  <h1>Kein Zugriff</h1>
-  <p>Die Statistik ist nur für Professor:innen sichtbar. Melde dich mit einem Lehrenden-Konto an.</p>
-</section>
+<!-- Seite ohne Berechtigung -->
+<div class="statistik-container">
+
+  <header class="page-header">
+    <p class="breadcrumb">FIWCHECK / LECTURER</p>
+    <h1 class="page-title">Statistik</h1>
+    <p class="page-subtitle">
+      Hier siehst du den anonymisierten Fortschritt deines Studiengangs.
+      Wähle Kohorte, Fachsemester und Module aus, um deine eigene Statistik zu erstellen.
+    </p>
+  </header>
+
+  <!-- Meldung ohne Berechtigung -->
+  <section class="meldung" role="status">
+    <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="#1F2D12" stroke-width="1.8"/>
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#1F2D12" stroke-width="1.8"/>
+    </svg>
+    <h2 class="meldung-titel">Kein Zugriff</h2>
+    <p class="meldung-text">Die Statistik ist nur für Professor:innen sichtbar. Melde dich mit einem Lehrenden-Konto an.</p>
+  </section>
+
+</div>
