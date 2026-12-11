@@ -6,9 +6,9 @@ import { AuthService } from './auth.service';
 function erstelleToken(rolle: string, ablauf: number): string {
   const kodiere = (daten: object) =>
     btoa(JSON.stringify(daten))
-      .replace(/=/g, '')
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_');
+      .replaceAll('=', '')
+      .replaceAll('+', '-')
+      .replaceAll('/', '_');
 
   return kodiere({ alg: 'none', typ: 'JWT' }) + '.' +
     kodiere({ userId: 1, role: rolle, exp: ablauf }) + '.x';
@@ -31,29 +31,29 @@ describe('AuthService Rollenprüfung', () => {
 
   it('erkennt eine angemeldete Lehrende', () => {
     localStorage.setItem('token', erstelleToken('lecturer', inEinerStunde));
-    expect(service.istLehrende()).toBe(true);
-    expect(service.istStudierende()).toBe(false);
+    expect(service.isLecturer()).toBe(true);
+    expect(service.isStudent()).toBe(false);
   });
 
   it('erkennt eine angemeldete studierende Person', () => {
     localStorage.setItem('token', erstelleToken('student', inEinerStunde));
-    expect(service.istLehrende()).toBe(false);
-    expect(service.istStudierende()).toBe(true);
+    expect(service.isLecturer()).toBe(false);
+    expect(service.isStudent()).toBe(true);
   });
 
   it('liefert ohne Anmeldung false', () => {
-    expect(service.istLehrende()).toBe(false);
-    expect(service.istStudierende()).toBe(false);
+    expect(service.isLecturer()).toBe(false);
+    expect(service.isStudent()).toBe(false);
   });
 
   it('liefert bei abgelaufenem Token false', () => {
     localStorage.setItem('token', erstelleToken('lecturer', vorEinerStunde));
-    expect(service.istLehrende()).toBe(false);
-    expect(service.istStudierende()).toBe(false);
+    expect(service.isLecturer()).toBe(false);
+    expect(service.isStudent()).toBe(false);
   });
 
   it('liefert bei ungültigem Token false', () => {
     localStorage.setItem('token', 'kein-gueltiges-token');
-    expect(service.istLehrende()).toBe(false);
+    expect(service.isLecturer()).toBe(false);
   });
 });

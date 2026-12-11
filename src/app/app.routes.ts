@@ -16,6 +16,8 @@ import {Statistikprof} from './statistikprof/statistikprof';
 import {Login} from './login/login';
 import {Registrierung} from './registrierung/registrierung';
 import {Einstellungen} from './einstellungen/einstellungen';
+import { lecturerGuard } from './lecturer-guard';
+import { KeinZugriff } from './kein-zugriff/kein-zugriff';
 
 export const routes: Routes = [
      // oeffentliche Routen
@@ -25,6 +27,7 @@ export const routes: Routes = [
     {path: 'startseite', component: Startseite},
     {path: 'registrierungsformular', component: Registrierung},
     {path: 'login', component: Login},
+    {path: 'kein-zugriff', component: KeinZugriff},
     {path: 'stupo', component: Stupo},
     {path: 'moduluebersicht', component: Moduluebersicht},
     {path: 'moduldetails/:id', component: Moduldetails},
@@ -36,8 +39,7 @@ export const routes: Routes = [
     {path: 'kalender', component: Kalender, canActivate: [authGuard], data: { roles: ['student']}},
     {path: 'tipps', component: Tipps, canActivate: [authGuard], data: { roles: ['student']}},
     {path: 'statistikstudi', component: Statistikstudi, canActivate: [authGuard], data: { roles: ['student']}},
-    {path: 'statistikprof', component: Statistikprof, canActivate: [authGuard], data: { roles: ['lecturer']}},
+    {path: 'statistikprof', component: Statistikprof, canActivate: [lecturerGuard]},
     {path: 'einstellungen', component: Einstellungen, canActivate: [authGuard], data: { roles: ['student','lecturer']}},
     {path: 'moduldetails/:id', component: Moduldetails}
 ];
-

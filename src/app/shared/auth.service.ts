@@ -144,18 +144,6 @@ ladeProfilName(): void {
     return this.getRole() !== null;
   }
 
-  // Prüft anhand des gespeicherten Tokens, ob die angemeldete Person Lehrende ist
-  // Ohne Anmeldung oder mit abgelaufenem Token ist das Ergebnis false
-  istLehrende(): boolean {
-    return this.getRole() === 'lecturer';
-  }
-
-  // Prüft anhand des gespeicherten Tokens, ob die angemeldete Person studiert
-  // Ohne Anmeldung oder mit abgelaufenem Token ist das Ergebnis false
-  istStudierende(): boolean {
-    return this.getRole() === 'student';
-  }
-
   login(user: User): void {
     this.loggedIn = true;
     this.loggedInChange.next(this.loggedIn);
@@ -182,18 +170,16 @@ ladeProfilName(): void {
   }
   }
 
+  // Prüft anhand des gespeicherten Tokens, ob die angemeldete Person studiert
+  // Ohne Anmeldung oder mit abgelaufenem Token ist das Ergebnis false
   isStudent(): boolean {
-    if(this.user?.role === 'student') {
-      return true;
-    }
-    return false;
+    return this.getRole() === 'student';
   }
 
+  // Prüft anhand des gespeicherten Tokens, ob die angemeldete Person Lehrende ist
+  // Ohne Anmeldung oder mit abgelaufenem Token ist das Ergebnis false
   isLecturer(): boolean {
-    if(this.user?.role === 'lecturer') {
-      return true;
-    }
-    return false;
+    return this.getRole() === 'lecturer';
   }
   private getAuthHeaders(): HttpHeaders {
     const token = localStorage.getItem('token');

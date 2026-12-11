@@ -14,22 +14,18 @@ import { AuthService } from '../shared/auth.service';
 })
 export class SidebarRechtsComponent implements OnInit {
   // Zugriff auf die Rolle der angemeldeten Person
-private authService = inject(AuthService);
+  private authService = inject(AuthService);
 
   isCollapsed = signal(false);
 
-  
-  
   // Ist die angemeldete Person eine Lehrende?
   istLehrende(): boolean {
-    return this.authService.istLehrende();
+    return this.authService.isLecturer();
   }
-    
-
 
   // TODO: Werte später aus dem Backend/Service laden (aktuell Platzhalter wie im Mockup)
   private profilName = toSignal(this.authService.profilName$, { initialValue: '' });
-  name = computed(() => this.profilName() );
+  name = computed(() => this.profilName());
   avatarUrl = 'assets/images/katzefiwilogo.png';
   lpBestanden = signal(55);
   lpGesamt = 180;
