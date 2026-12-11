@@ -64,19 +64,62 @@
     <section class="selected-semester-banner">
       <h2>Noch kein Semester angelegt</h2>
       <p>Klicke oben auf „neues Semester hinzufügen +“, um mit dem 1. Semester zu starten.</p>
+
+      <!-- Falls alle Semester entfernt wurden, trotzdem Speichern/Verwerfen ermöglichen -->
+      <div class="card-actions-footer" *ngIf="activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)">
+        <div class="card-feedback">
+          <span *ngIf="hatUngespeicherteAenderungen && !statusMeldung" class="unsaved-hint">
+            Ungespeicherte Änderungen
+          </span>
+
+          <div
+            *ngIf="statusMeldung"
+            class="inline-feedback"
+            [ngClass]="'feedback-' + statusTyp"
+            [attr.role]="statusTyp === 'error' ? 'alert' : 'status'"
+            aria-live="polite">
+            <span>{{ statusMeldung }}</span>
+            <button
+              type="button"
+              class="feedback-close-btn"
+              aria-label="Meldung schließen"
+              (click)="meldungSchliessen()">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div class="card-action-buttons" *ngIf="hatUngespeicherteAenderungen">
+          <button
+            type="button"
+            class="btn-discard"
+            [disabled]="istAmSpeichern"
+            (click)="aenderungenVerwerfen()">
+            Änderungen verwerfen
+          </button>
+
+          <button
+            type="button"
+            class="btn-save"
+            [disabled]="istAmSpeichern"
+            (click)="aenderungenSpeichern()">
+            {{ istAmSpeichern ? 'Speichert…' : 'Änderungen speichern' }}
+          </button>
+        </div>
+      </div>
     </section>
   </ng-template>
 
   <!-- Geplante Module für das ausgewählte Semester -->
   <section class="module-section card-box"
-    *ngIf="selectedSemester !== null && getGeplanteModule(selectedSemester).length > 0">
+    *ngIf="selectedSemester !== null && (getGeplanteModule(selectedSemester).length > 0 || (activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)))">
     <div class="section-header">
       <h3>Deine geplanten Module für dieses Semester</h3>
       <p *ngIf="activeTab === 'personal'">Entferne ein Modul, um es in einem anderen Semester einzuplanen</p>
       <p *ngIf="activeTab === 'vorschlag'">Empfohlener Studienverlauf laut Studien- und Prüfungsordnung</p>
     </div>
 
-    <div class="module-list">
+    <div class="module-list" *ngIf="getGeplanteModule(selectedSemester).length > 0; else keineGeplantenModule">
       <div class="module-row" *ngFor="let mod of getGeplanteModule(selectedSemester)">
         <div class="module-info">
 
@@ -129,6 +172,53 @@
             Entfernen
           </button>
         </div>
+      </div>
+    </div>
+
+    <ng-template #keineGeplantenModule>
+      <p class="empty-state">Für dieses Semester sind aktuell keine Module eingeplant.</p>
+    </ng-template>
+
+    <!-- Footer in der Karte: Rückmeldung + Verwerfen / Speichern (nur in persönlicher Planung) -->
+    <div class="card-actions-footer" *ngIf="activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)">
+      <div class="card-feedback">
+        <span *ngIf="hatUngespeicherteAenderungen && !statusMeldung" class="unsaved-hint">
+          Ungespeicherte Änderungen
+        </span>
+
+        <div
+          *ngIf="statusMeldung"
+          class="inline-feedback"
+          [ngClass]="'feedback-' + statusTyp"
+          [attr.role]="statusTyp === 'error' ? 'alert' : 'status'"
+          aria-live="polite">
+          <span>{{ statusMeldung }}</span>
+          <button
+            type="button"
+            class="feedback-close-btn"
+            aria-label="Meldung schließen"
+            (click)="meldungSchliessen()">
+            ×
+          </button>
+        </div>
+      </div>
+
+      <div class="card-action-buttons" *ngIf="hatUngespeicherteAenderungen">
+        <button
+          type="button"
+          class="btn-discard"
+          [disabled]="istAmSpeichern"
+          (click)="aenderungenVerwerfen()">
+          Änderungen verwerfen
+        </button>
+
+        <button
+          type="button"
+          class="btn-save"
+          [disabled]="istAmSpeichern"
+          (click)="aenderungenSpeichern()">
+          {{ istAmSpeichern ? 'Speichert…' : 'Änderungen speichern' }}
+        </button>
       </div>
     </div>
   </section>
