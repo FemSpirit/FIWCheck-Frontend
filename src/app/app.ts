@@ -1,5 +1,6 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, signal, inject, HostListener, OnInit, OnDestroy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { SidebarComponent } from './sidebar/sidebar';
 import { AuthService } from './shared/auth.service';
 import { SidebarRechtsComponent } from './sidebar-rechts/sidebar-rechts';
@@ -11,9 +12,45 @@ import { SidebarRechtsComponent } from './sidebar-rechts/sidebar-rechts';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-
-export class App {
+export class App implements OnInit, OnDestroy {
   protected readonly title = signal('FIWCheck-Frontend');
-  // Zugriff auf die Rolle der angemeldeten Person
-protected authService = inject(AuthService);
+  protected readonly authService = inject(AuthService);
+  protected readonly rightSidebarOpen = signal(false);
+  protected readonly isAuthenticatedRole = signal<boolean>(this.hasRole());
+
+  private subs = new Subscription();
+
+  ngOnInit(): void {
+    this.isAuthenticatedRole.set(this.hasRole());
+    this.subs.add(
+      this.authService.loggedInChange.subscribe(() => this.isAuthenticatedRole.set(this.hasRole())),
+    );
+    this.subs.add(
+      this.authService.userChange.subscribe(() => this.isAuthenticatedRole.set(this.hasRole())),
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+  }
+
+  private hasRole(): boolean {
+    const role = this.authService.getRole();
+    return role === 'student' || role === 'lecturer';
+  }
+
+  protected toggleRightSidebar(): void {
+    this.rightSidebarOpen.update((open) => !open);
+  }
+
+  protected closeRightSidebar(): void {
+    this.rightSidebarOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.rightSidebarOpen()) {
+      this.closeRightSidebar();
+    }
+  }
 }
