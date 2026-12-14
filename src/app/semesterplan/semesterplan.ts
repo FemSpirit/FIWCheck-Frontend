@@ -429,6 +429,72 @@ export class Semesterplan implements OnInit {
     }
   }
 
+  // Erstellt neue Belegungen im Backend
+  private async neueBelegungenSpeichern(
+    semester: SemesterInfo,
+    modulIds: Map<string, number>
+  ): Promise<void> {
+    const semesterplanId = semester.semesterplanId;
+
+    if (semesterplanId === undefined) {
+      throw new Error(
+        `Für Semester ${semester.nummer} fehlt die Semesterplan-ID.`
+      );
+    }
+
+    const module =
+      this.personalGeplanteModuleMap[semester.nummer] ?? [];
+
+    for (const modul of module) {
+      // Bereits gespeicherte Belegungen überspringen
+      if (modul.belegungId !== undefined) {
+        continue;
+      }
+
+      // Tatsächliche Modul-ID aus dem Backend ermitteln
+      const modulId = modulIds.get(
+        modul.modulnummer.toLowerCase()
+      );
+
+      if (modulId === undefined) {
+        throw new Error(
+          `Modul ${modul.modulnummer} wurde nicht gefunden.`
+        );
+      }
+
+      const request = this.belegungRequestErstellen(
+        modul,
+        semesterplanId,
+        modulId,
+        modul.versuchsnummer ?? 1
+      );
+
+      // Neue Belegung im Backend erstellen
+      const response = await firstValueFrom(
+        this.belegungService.createBelegung({
+          ...request,
+          status: 'belegt',
+          teilnote: null
+        })
+      );
+
+      // IDs der gespeicherten Belegung übernehmen
+      modul.belegungId = response.belegungId;
+      modul.modulId = response.modulId;
+      modul.versuchsnummer = response.versuchsnummer;
+
+      // Bereits eingetragene Note oder Status speichern
+      if (request.status !== 'belegt') {
+        await firstValueFrom(
+          this.belegungService.updateBelegung(
+            response.belegungId,
+            request
+          )
+        );
+      }
+    }
+  }
+
   aenderungenSpeichern(): void {
     if (this.istAmSpeichern) {
       return;
