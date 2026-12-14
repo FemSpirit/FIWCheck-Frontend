@@ -1,7 +1,7 @@
 import { authGuard } from './auth-guard';
 import {Routes} from '@angular/router';
 import {SidebarComponent} from './sidebar/sidebar';
-import {Startseite } from './startseite/startseite';
+import {OeffStartseite } from './oeff_startseite/oeff_startseite';
 import {SidebarRechtsComponent} from './sidebar-rechts/sidebar-rechts';
 import {Profil} from './profil/profil';
 import {Semesterplan} from './semesterplan/semesterplan';
@@ -18,19 +18,28 @@ import {Registrierung} from './registrierung/registrierung';
 import {Einstellungen} from './einstellungen/einstellungen';
 import { lecturerGuard } from './lecturer-guard';
 import { KeinZugriff } from './kein-zugriff/kein-zugriff';
+import { guestGuard } from './guest-guard';
+import { GeschStartseite } from './gesch-startseite/gesch-startseite';
 
 export const routes: Routes = [
-     // oeffentliche Routen
-    {path: '', component: Startseite},
-    {path: 'sidebar', component: SidebarComponent},
-    {path: 'sidebar-rechts', component: SidebarRechtsComponent},
-    {path: 'startseite', component: Startseite},
-    {path: 'registrierungsformular', component: Registrierung},
-    {path: 'login', component: Login},
-    {path: 'kein-zugriff', component: KeinZugriff},
-    {path: 'stupo', component: Stupo},
-    {path: 'moduluebersicht', component: Moduluebersicht},
-    {path: 'moduldetails/:id', component: Moduldetails},
+     
+    // 1. Nur für Gäste (leitet Eingeloggte automatisch zu /gesch-startseite)
+  { path: '', component: OeffStartseite, canActivate: [guestGuard] },
+  { path: 'startseite', component: OeffStartseite, canActivate: [guestGuard] },
+  { path: 'oeff-startseite', component: OeffStartseite, canActivate: [guestGuard] },
+    
+  // Allgemeine oeffentliche Routen
+  { path: 'sidebar', component: SidebarComponent },
+  { path: 'sidebar-rechts', component: SidebarRechtsComponent },
+  { path: 'registrierungsformular', component: Registrierung },
+  { path: 'login', component: Login },
+  { path: 'kein-zugriff', component: KeinZugriff },
+  { path: 'stupo', component: Stupo },
+  { path: 'moduluebersicht', component: Moduluebersicht },
+  { path: 'moduldetails/:id', component: Moduldetails },
+
+
+   
 
     // geschuetzte Routen (nur fuer angemeldete User)
     {path: 'profil', component: Profil, canActivate: [authGuard], data: { roles: ['student']}},
@@ -41,5 +50,7 @@ export const routes: Routes = [
     {path: 'statistikstudi', component: Statistikstudi, canActivate: [authGuard], data: { roles: ['student']}},
     {path: 'statistikprof', component: Statistikprof, canActivate: [lecturerGuard]},
     {path: 'einstellungen', component: Einstellungen, canActivate: [authGuard], data: { roles: ['student','lecturer']}},
-    {path: 'moduldetails/:id', component: Moduldetails}
+    {path: 'moduldetails/:id', component: Moduldetails},
+    { path: 'gesch-startseite', component: GeschStartseite, canActivate: [authGuard], data: { roles: ['student', 'lecturer'] } },
+
 ];
