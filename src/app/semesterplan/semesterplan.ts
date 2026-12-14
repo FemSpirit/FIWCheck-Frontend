@@ -181,6 +181,10 @@ export class Semesterplan implements OnInit {
   }
 
   neuesSemesterHinzufuegen(): void {
+    if (this.istAmSpeichern) {
+    return;
+    }
+  
     this.meldungSchliessen();
     const naechsteNummer = this.personalSemesterListe.length + 1;
     const turnusLabel = naechsteNummer % 2 === 1 ? 'Wintersemester' : 'Sommersemester';
@@ -198,7 +202,7 @@ export class Semesterplan implements OnInit {
 
   letztesSemesterEntfernen(event: Event): void {
     event.stopPropagation();
-    if (this.personalSemesterListe.length === 0) {
+    if (this.istAmSpeichern || this.personalSemesterListe.length === 0) {
       return;
     }
 
@@ -241,7 +245,7 @@ export class Semesterplan implements OnInit {
   }
 
   modulHinzufuegen(modul: Modul): void {
-    if (this.activeTab !== 'personal' || this.selectedSemester === null) {
+    if (this.istAmSpeichern || this.activeTab !== 'personal' || this.selectedSemester === null) {
       return;
     }
 
@@ -264,6 +268,9 @@ export class Semesterplan implements OnInit {
   }
 
   noteSetzen(modul: Modul, note: number | undefined): void {
+    if (this.istAmSpeichern) {
+    return;
+    }
     this.meldungSchliessen();
     if (note === undefined) {
       modul.note = undefined;
@@ -280,7 +287,7 @@ export class Semesterplan implements OnInit {
   }
 
   modulEntfernen(modul: Modul): void {
-    if (this.activeTab !== 'personal' || this.selectedSemester === null) {
+    if (this.istAmSpeichern || this.activeTab !== 'personal' || this.selectedSemester === null) {
       return;
     }
 
@@ -571,7 +578,7 @@ export class Semesterplan implements OnInit {
       );
     }
   }
-  
+
   // Speichert die Änderungen am persönlichen Semesterplan
   async aenderungenSpeichern(): Promise<void> {
     if (
@@ -671,6 +678,11 @@ export class Semesterplan implements OnInit {
   }
 
   aenderungenVerwerfen(): void {
+    if (this.istAmSpeichern) {
+      return;
+    }
+
+  this.semesterplanService.aufGespeichertenZustandZuruecksetzen();
     this.semesterplanService.aufGespeichertenZustandZuruecksetzen();
     this.offenesNotenModul = null;
 
