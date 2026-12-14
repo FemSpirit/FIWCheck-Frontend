@@ -5,6 +5,7 @@
     <router-outlet></router-outlet>
   </main>
 
+
   @if (isAuthenticatedRole()) {
   @if (!rightSidebarOpen()) {
   <button type="button" class="mobile-right-drawer-trigger" (click)="toggleRightSidebar()"
@@ -22,5 +23,6 @@
   <app-sidebar-rechts id="mobile-right-sidebar" [class.mobile-open]="rightSidebarOpen()"
     (closeDrawer)="closeRightSidebar()">
   </app-sidebar-rechts>
+
   }
 </div>

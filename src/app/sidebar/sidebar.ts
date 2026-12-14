@@ -25,7 +25,7 @@ export class SidebarComponent {
 
   // Haupt-Tabs in der mobilen Bottom Bar für Studierende
   private readonly mobileBottomRoutes = [
-    '/startseite',
+    '/gesch-startseite',
     '/semesterplan',
     '/statistikstudi',
     '/kalender',
@@ -63,7 +63,7 @@ export class SidebarComponent {
 
   // Geschützte Sidebar (nur für eingeloggte User)
   mainNavItems: NavItem[] = [
-    { label: 'Startseite', icon: 'home', route: '/startseite' },
+    { label: 'Startseite', icon: 'home', route: '/gesch-startseite' },
     { label: 'Profil', icon: 'person', route: '/profil' },
     { label: 'Semesterplan', icon: 'edit_calendar', route: '/semesterplan' },
     { label: 'Modulübersicht', icon: 'article', route: '/moduluebersicht' },
@@ -73,7 +73,7 @@ export class SidebarComponent {
 
   // Öffentliche Sidebar
   publicNavItems: NavItem[] = [
-    { label: 'Startseite', icon: 'home', route: '/startseite' },
+    { label: 'Startseite', icon: 'home', route: '/oeff-startseite' },
     { label: 'Modulübersicht', icon: 'article', route: '/moduluebersicht' },
     { label: 'Tipps', icon: 'info', route: '/tipps' },
     { label: 'Registrierung', icon: 'person_add', route: '/registrierungsformular' },
