@@ -382,6 +382,26 @@ export class Semesterplan implements OnInit {
     }
   }
 
+  // Löscht entfernte Semesterpläne im Backend
+  private async entfernteSemesterLoeschen(): Promise<void> {
+    const gespeicherteSemester =
+      this.semesterplanService.getGespeicherteSemesterListe();
+
+    const entfernteSemester = gespeicherteSemester
+      .filter((semester) =>
+        !this.personalSemesterListe.some(
+          (aktuell) => aktuell.nummer === semester.nummer
+        )
+      )
+      .sort((a, b) => b.nummer - a.nummer);
+
+    for (const semester of entfernteSemester) {
+      await firstValueFrom(
+        this.semesterplanService.deleteSemesterplan()
+      );
+    }
+  }
+
   aenderungenSpeichern(): void {
     if (this.istAmSpeichern) {
       return;
