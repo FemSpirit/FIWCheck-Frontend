@@ -528,7 +528,7 @@ export class SemesterplanService {
   // POST /api/semesterplan - Neuen Semesterplan anlegen
   // automatische Vergabe des Semesters in chronologischer Reheinfolge - keine Request nötig
   createSemesterplan(): Observable<SemesterplanResponse> {
-    return this.http.post<SemesterplanResponse>(this.baseUrl, {
+    return this.http.post<SemesterplanResponse>(this.baseUrl, null, {
       headers: this.getAuthHeaders()
     });
   }
@@ -539,6 +539,16 @@ export class SemesterplanService {
     return this.http.delete<void>(this.baseUrl, {
       headers: this.getAuthHeaders()
     });
+  }
+
+  // Gibt eine Kopie der zuletzt gespeicherten Semester zurück
+  getGespeicherteSemesterListe(): SemesterInfo[] {
+    return JSON.parse(JSON.stringify(this.savedSemesterListe));
+  }
+
+  // Gibt eine Kopie der zuletzt gespeicherten Modulbelegungen zurück
+  getGespeicherteModuleMap(): { [semester: number]: Modul[] } {
+    return JSON.parse(JSON.stringify(this.savedGeplanteModuleMap));
   }
 
   // Speichert den aktuellen Stand als zuletzt gespeicherten Zustand (Snapshot)
