@@ -2,7 +2,7 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SemesterplanService } from '../services/semesterplan.service';
 import { Router } from '@angular/router';
-import { BelegungService } from '../services/belegung.service';
+import { BelegungService, BelegungRequest } from '../services/belegung.service';
 import { ModulService } from '../modul.service';
 import { firstValueFrom } from 'rxjs';
 
@@ -322,6 +322,43 @@ export class Semesterplan implements OnInit {
         modul.modulId
       ])
     );
+  }
+
+  // Wandelt den Frontend-Status in den Backend-Status um
+  private mapStatusZumBackend(status?: string): string {
+    switch (status) {
+      case 'belegt / geplant':
+        return 'belegt';
+
+      case 'bestanden':
+        return 'bestanden';
+
+      case 'nicht bestanden':
+        return 'durchgefallen';
+
+      default:
+        throw new Error(`Ungültiger Belegungsstatus: ${status}`);
+    }
+  }
+
+  // Erstellt die Request-Daten für eine Belegung
+  private belegungRequestErstellen(
+    modul: Modul,
+    semesterplanId: number,
+    modulId: number,
+    versuchsnummer: number
+  ): BelegungRequest {
+    const status = this.mapStatusZumBackend(modul.statusText);
+
+    return {
+      semesterplanId: semesterplanId,
+      modulId: modulId,
+      status: status,
+      teilnote: status === 'bestanden'
+        ? modul.note ?? null
+        : null,
+      versuchsnummer: versuchsnummer
+    };
   }
 
   aenderungenSpeichern(): void {
