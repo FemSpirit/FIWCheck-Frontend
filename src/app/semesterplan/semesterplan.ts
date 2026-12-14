@@ -402,6 +402,33 @@ export class Semesterplan implements OnInit {
     }
   }
 
+  // Löscht entfernte Belegungen aus weiterhin bestehenden Semesterplänen
+  private async entfernteBelegungenLoeschen(): Promise<void> {
+    const gespeicherteModuleMap =
+      this.semesterplanService.getGespeicherteModuleMap();
+
+    for (const semester of this.personalSemesterListe) {
+      const gespeicherteModule =
+        gespeicherteModuleMap[semester.nummer] ?? [];
+
+      const aktuelleModule =
+        this.personalGeplanteModuleMap[semester.nummer] ?? [];
+
+      for (const modul of gespeicherteModule) {
+        if (
+          modul.belegungId !== undefined &&
+          !aktuelleModule.some(
+            (aktuell) => aktuell.belegungId === modul.belegungId
+          )
+        ) {
+          await firstValueFrom(
+            this.belegungService.deleteBelegung(modul.belegungId)
+          );
+        }
+      }
+    }
+  }
+
   aenderungenSpeichern(): void {
     if (this.istAmSpeichern) {
       return;
