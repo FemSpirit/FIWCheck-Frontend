@@ -494,7 +494,70 @@ export class Semesterplan implements OnInit {
       }
     }
   }
+  // Aktualisiert bestehende Belegungen im Backend
+  private async bestehendeBelegungenAktualisieren(
+    semester: SemesterInfo
+  ): Promise<void> {
+    const semesterplanId = semester.semesterplanId;
 
+    if (semesterplanId === undefined) {
+      throw new Error(
+        `Für Semester ${semester.nummer} fehlt die Semesterplan-ID.`
+      );
+    }
+
+    const gespeicherteModuleMap =
+      this.semesterplanService.getGespeicherteModuleMap();
+
+    const gespeicherteModule =
+      gespeicherteModuleMap[semester.nummer] ?? [];
+
+    const aktuelleModule =
+      this.personalGeplanteModuleMap[semester.nummer] ?? [];
+
+    for (const modul of aktuelleModule) {
+      // Neue Belegungen überspringen
+      if (modul.belegungId === undefined) {
+        continue;
+      }
+
+      // Ursprünglich gespeicherte Belegung suchen
+      const gespeichertesModul = gespeicherteModule.find(
+        (gespeichert) =>
+          gespeichert.belegungId === modul.belegungId
+      );
+
+      if (!gespeichertesModul) {
+        continue;
+      }
+
+      // Prüfen, ob Änderungen vorgenommen wurden
+      const wurdeGeaendert =
+        modul.statusText !== gespeichertesModul.statusText ||
+        modul.note !== gespeichertesModul.note ||
+        modul.versuchsnummer !== gespeichertesModul.versuchsnummer;
+
+      if (!wurdeGeaendert) {
+        continue;
+      }
+
+      // Request für die Aktualisierung erstellen
+      const request = this.belegungRequestErstellen(
+        modul,
+        semesterplanId,
+        modul.modulId,
+        modul.versuchsnummer ?? 1
+      );
+
+      // Bestehende Belegung aktualisieren
+      await firstValueFrom(
+        this.belegungService.updateBelegung(
+          modul.belegungId,
+          request
+        )
+      );
+    }
+  }
   aenderungenSpeichern(): void {
     if (this.istAmSpeichern) {
       return;
