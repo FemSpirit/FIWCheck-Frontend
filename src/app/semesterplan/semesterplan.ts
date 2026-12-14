@@ -360,6 +360,27 @@ export class Semesterplan implements OnInit {
       versuchsnummer: versuchsnummer
     };
   }
+   // Erstellt neu hinzugefügte Semester im Backend
+  private async neueSemesterSpeichern(): Promise<void> {
+    const gespeicherteSemester =
+      this.semesterplanService.getGespeicherteSemesterListe();
+
+    const neueSemester = this.personalSemesterListe
+      .filter((semester) =>
+        !gespeicherteSemester.some(
+          (gespeichert) => gespeichert.nummer === semester.nummer
+        )
+      )
+      .sort((a, b) => a.nummer - b.nummer);
+
+    for (const semester of neueSemester) {
+      const response = await firstValueFrom(
+        this.semesterplanService.createSemesterplan()
+      );
+
+      semester.semesterplanId = response.semesterplanId;
+    }
+  }
 
   aenderungenSpeichern(): void {
     if (this.istAmSpeichern) {
