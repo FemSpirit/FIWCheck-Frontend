@@ -365,19 +365,32 @@ export class Semesterplan implements OnInit {
     const gespeicherteSemester =
       this.semesterplanService.getGespeicherteSemesterListe();
 
-    const neueSemester = this.personalSemesterListe
-      .filter((semester) =>
-        !gespeicherteSemester.some(
-          (gespeichert) => gespeichert.nummer === semester.nummer
-        )
-      )
+    const sortierteSemester = [...this.personalSemesterListe]
       .sort((a, b) => a.nummer - b.nummer);
 
-    for (const semester of neueSemester) {
-      const response = await firstValueFrom(
-        this.semesterplanService.createSemesterplan()
-      );
+   for (const semester of sortierteSemester) {
+    const gespeichertesSemester = gespeicherteSemester.find(
+      (gespeichert) => gespeichert.nummer === semester.nummer
+    );
 
+    // ID eines bereits vorhandenen Semesterplans übernehmen
+    if (gespeichertesSemester) {
+      semester.semesterplanId =
+        gespeichertesSemester.semesterplanId;
+
+      continue;
+    }
+
+    // Neuen Semesterplan im Backend erstellen
+    const response = await firstValueFrom(
+      this.semesterplanService.createSemesterplan()
+    );
+
+    if (response.semester !== semester.nummer) {
+      throw new Error(
+        'Die Semesterzahl stimmt nicht mit dem Backend überein.'
+      );
+    }
       semester.semesterplanId = response.semesterplanId;
     }
   }
@@ -558,8 +571,13 @@ export class Semesterplan implements OnInit {
       );
     }
   }
-  aenderungenSpeichern(): void {
-    if (this.istAmSpeichern) {
+  
+  // Speichert die Änderungen am persönlichen Semesterplan
+  async aenderungenSpeichern(): Promise<void> {
+    if (
+      this.istAmSpeichern ||
+      !this.hatUngespeicherteAenderungen
+    ) {
       return;
     }
 
@@ -567,15 +585,88 @@ export class Semesterplan implements OnInit {
     this.meldungSchliessen();
 
     try {
-      this.semesterplanService.snapshotSpeichern();
-      this.istAmSpeichern = false;
-      this.zeigeFeedback('Änderungen am Semesterplan wurden erfolgreich gespeichert.', 'success');
-    } catch {
-      this.istAmSpeichern = false;
-      this.zeigeFeedback(
-        'Speichern fehlgeschlagen. Bitte versuche es erneut.',
-        'error',
+      // Tatsächliche Modul-IDs aus dem Backend laden
+      const modulIds = await this.modulIdsLaden();
+
+      // Entfernte Semesterpläne löschen
+      await this.entfernteSemesterLoeschen();
+
+      // Entfernte Belegungen löschen
+      await this.entfernteBelegungenLoeschen();
+
+      // Neue Semesterpläne erstellen
+      await this.neueSemesterSpeichern();
+
+      // Semester aufsteigend sortieren
+      const sortierteSemester = [...this.personalSemesterListe]
+        .sort((a, b) => a.nummer - b.nummer);
+
+      for (const semester of sortierteSemester) {
+        // Bestehende Belegungen aktualisieren
+        await this.bestehendeBelegungenAktualisieren(semester);
+
+        // Neue Belegungen erstellen
+        await this.neueBelegungenSpeichern(semester, modulIds);
+      }
+
+      // Aktuellen Stand aus dem Backend laden
+      const semesterplaene = await firstValueFrom(
+        this.semesterplanService.getSemesterplan()
       );
+
+      this.semesterplanService.semesterplaeneUebernehmen(
+        semesterplaene
+      );
+
+      this.zeigeFeedback(
+        'Änderungen am Semesterplan wurden erfolgreich gespeichert.',
+        'success'
+      );
+
+    } catch (error) {
+      console.error('Fehler beim Speichern:', error);
+
+      // Nach einem Fehler den tatsächlichen Datenbankstand laden
+      try {
+        const semesterplaene = await firstValueFrom(
+          this.semesterplanService.getSemesterplan()
+        );
+
+        this.semesterplanService.semesterplaeneUebernehmen(
+          semesterplaene
+        );
+
+        this.zeigeFeedback(
+          'Die Änderungen konnten nicht vollständig gespeichert werden. Der aktuelle Datenbankstand wurde geladen.',
+          'error'
+        );
+
+      } catch (ladeFehler) {
+        console.error('Fehler beim erneuten Laden:', ladeFehler);
+
+        this.zeigeFeedback(
+          'Speichern fehlgeschlagen. Bitte lade die Seite neu, bevor du weitere Änderungen vornimmst.',
+          'error'
+        );
+      }
+
+    } finally {
+      if (
+        this.selectedSemester !== null &&
+        !this.personalSemesterListe.some(
+          (semester) => semester.nummer === this.selectedSemester
+        )
+      ) {
+        this.selectedSemester =
+          this.personalSemesterListe.length > 0
+            ? this.personalSemesterListe[
+                this.personalSemesterListe.length - 1
+              ].nummer
+            : null;
+      }
+
+      this.istAmSpeichern = false;
+      this.cdr.markForCheck();
     }
   }
 
