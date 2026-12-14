@@ -1,10 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SemesterplanService } from '../services/semesterplan.service';
 import { Router } from '@angular/router';
 
 export interface Modul {
   modulId: number;
+  belegungId?: number;
   modulnummer: string;
   ects: number;
   stupo: number;
@@ -14,9 +15,11 @@ export interface Modul {
   angebotsSemester: 'wise' | 'sose';
   statusText?: string;
   note?: number;
+  versuchsnummer?: number | null;
 }
 
 export interface SemesterInfo {
+  semesterplanId?: number;
   nummer: number;
   status: string;
   richtwert_ects: number;
@@ -31,6 +34,7 @@ export interface SemesterInfo {
 })
 export class Semesterplan implements OnInit {
   private semesterplanService = inject(SemesterplanService);
+  private cdr = inject(ChangeDetectorRef);
   activeTab: 'vorschlag' | 'personal' = 'personal';
   selectedSemester: number | null = null;
 
@@ -69,16 +73,53 @@ export class Semesterplan implements OnInit {
   constructor(private router: Router) {}
 
   ngOnInit(): void {
-    this.selectedSemester =
-      this.personalSemesterListe.length > 0
-        ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
-        : null;
-
     for (let sem = 1; sem <= 6; sem++) {
       this.vorschlagGeplanteModuleMap[sem] = this.alleModuleBasis
         .filter((m) => m.modulnummer.startsWith(`b${sem}`))
         .map((m) => ({ ...m, statusText: 'laut StuPO' }));
     }
+    this.semesterplaeneLaden();
+  }
+
+  // Lädt die gespeicherten Semesterpläne der angemeldeten Studentin
+  private semesterplaeneLaden(): void {
+    this.semesterplanService.getSemesterplan().subscribe({
+      next: (semesterplaene) => {
+        try {
+          this.semesterplanService.semesterplaeneUebernehmen(
+            semesterplaene
+          );
+
+          if (this.activeTab === 'personal') {
+            this.selectedSemester =
+              this.personalSemesterListe.length > 0
+                ? this.personalSemesterListe[
+                    this.personalSemesterListe.length - 1
+                  ].nummer
+                : null;
+          }
+        } catch (error) {
+          console.error('Fehler bei der Datenverarbeitung:', error);
+
+          this.zeigeFeedback(
+            'Semesterpläne konnten nicht verarbeitet werden.',
+            'error'
+          );
+        }
+
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Fehler beim Laden der Semesterpläne:', error);
+
+        this.zeigeFeedback(
+          'Semesterpläne konnten nicht geladen werden.',
+          'error'
+        );
+
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   readonly moduleMitDetails: Set<number> = new Set([1]);
