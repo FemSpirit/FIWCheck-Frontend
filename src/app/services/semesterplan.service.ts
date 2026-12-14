@@ -24,10 +24,6 @@ export interface SemesterplanResponse {
   belegungen: BelegungResponse[];
 }
 
-export interface SemesterplanRequest {
-  semester: number;
-}
-
 @Injectable({
   providedIn: 'root'
 })
@@ -530,15 +526,17 @@ export class SemesterplanService {
   }
 
   // POST /api/semesterplan - Neuen Semesterplan anlegen
-  createSemesterplan(daten: SemesterplanRequest): Observable<SemesterplanResponse> {
-    return this.http.post<SemesterplanResponse>(this.baseUrl, daten, {
+  // automatische Vergabe des Semesters in chronologischer Reheinfolge - keine Request nötig
+  createSemesterplan(): Observable<SemesterplanResponse> {
+    return this.http.post<SemesterplanResponse>(this.baseUrl, {
       headers: this.getAuthHeaders()
     });
   }
 
-  // DELETE /api/semesterplan/:semesterplanId - Semesterplan löschen
-  deleteSemesterplan(semesterplanId: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${semesterplanId}`, {
+  // DELETE /api/semesterplan - Semesterplan löschen
+  // automatische Löschung des zuletzt erstellten Semesterplan - keine ID Angabe benötigt
+  deleteSemesterplan(): Observable<void> {
+    return this.http.delete<void>(this.baseUrl, {
       headers: this.getAuthHeaders()
     });
   }
