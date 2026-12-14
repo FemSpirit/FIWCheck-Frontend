@@ -14,15 +14,42 @@ export class AuthService {
   userChange: Subject<User> = new Subject<User>();
   loggedIn = false;
   loggedInChange: Subject<boolean> = new Subject<boolean>();
+private cachedToken: string | null = null;
+  private cachedDecoded: { userId: number; role: string; exp: number } | null = null;
 
-  constructor(private http: HttpClient) 
-  {
+constructor(private http: HttpClient) {
     this.loggedInChange.subscribe((value) => {
       this.loggedIn = value;
     });
     this.userChange.subscribe((value) => {
       this.user = value;
     });
+
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token');
+      const decoded = token ? this.decodeToken(token) : null;
+      this.loggedIn = decoded !== null;
+    }
+  }
+
+  private getDecodedToken(): { userId: number; role: string; exp: number } | null {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+      this.cachedToken = null;
+      this.cachedDecoded = null;
+      return null;
+    }
+
+    if (token !== this.cachedToken) {
+      this.cachedToken = token;
+      this.cachedDecoded = this.decodeToken(token);
+    }
+
+    return this.cachedDecoded;
   }
 
   getAllUsers(): Observable<User[]>{
@@ -115,17 +142,9 @@ ladeProfilName(): void {
     return true;
   }
 
-  // Gibt die Rolle des aktuell angemeldeten Benutzers zurück
+// Gibt die Rolle des aktuell angemeldeten Benutzers zurück
   getRole(): string | null {
-    // Verhindert den Zugriff auf localStorage außerhalb des Browsers
-    if (typeof window === 'undefined') {
-      return null;
-    }
-  
-    const token = localStorage.getItem('token');
-    return token
-      ? this.decodeToken(token)?.role ?? null
-      : null;
+    return this.getDecodedToken()?.role ?? null;
   }
 
   // passende Dashboard-Route anhand der Benutzerrolle
@@ -139,9 +158,10 @@ ladeProfilName(): void {
     }
     return '/login';
   }
+
 // Prüft anhand des gespeicherten JWT, ob der Benutzer angemeldet ist
   isLoggedin(): boolean {
-    return this.getRole() !== null;
+    return this.getDecodedToken() !== null;
   }
 
   login(user: User): void {
