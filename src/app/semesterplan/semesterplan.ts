@@ -2,6 +2,9 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SemesterplanService } from '../services/semesterplan.service';
 import { Router } from '@angular/router';
+import { BelegungService } from '../services/belegung.service';
+import { ModulService } from '../modul.service';
+import { firstValueFrom } from 'rxjs';
 
 export interface Modul {
   modulId: number;
@@ -34,6 +37,8 @@ export interface SemesterInfo {
 })
 export class Semesterplan implements OnInit {
   private semesterplanService = inject(SemesterplanService);
+  private belegungService = inject(BelegungService);
+  private modulService = inject(ModulService);
   private cdr = inject(ChangeDetectorRef);
   activeTab: 'vorschlag' | 'personal' = 'personal';
   selectedSemester: number | null = null;
@@ -303,6 +308,20 @@ export class Semesterplan implements OnInit {
   meldungSchliessen(): void {
     this.statusMeldung = null;
     this.statusTyp = null;
+  }
+
+  // Ermittelt die tatsächlichen Modul-IDs aus dem Backend
+  private async modulIdsLaden(): Promise<Map<string, number>> {
+    const module = await firstValueFrom(
+      this.modulService.getAllModules()
+    );
+
+    return new Map(
+      module.map((modul) => [
+        modul.modulnummer.toLowerCase(),
+        modul.modulId
+      ])
+    );
   }
 
   aenderungenSpeichern(): void {
