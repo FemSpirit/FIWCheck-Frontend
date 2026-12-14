@@ -1,8 +1,26 @@
-<div class="app-layout"><app-sidebar></app-sidebar>
+<div class="app-layout">
+  <app-sidebar></app-sidebar>
+
   <main class="main-content">
     <router-outlet></router-outlet>
   </main>
-  @if (authService.getRole() === 'student' || authService.getRole() === 'lecturer') {
-  <app-sidebar-rechts></app-sidebar-rechts>
+
+  @if (isAuthenticatedRole()) {
+  @if (!rightSidebarOpen()) {
+  <button type="button" class="mobile-right-drawer-trigger" (click)="toggleRightSidebar()"
+    [attr.aria-expanded]="rightSidebarOpen()" aria-controls="mobile-right-sidebar"
+    aria-label="Profil und Fortschritt öffnen">
+    <span class="material-icons">person</span>
+  </button>
+  }
+
+  @if (rightSidebarOpen()) {
+  <div class="mobile-drawer-backdrop" (click)="closeRightSidebar()" aria-hidden="true">
+  </div>
+  }
+
+  <app-sidebar-rechts id="mobile-right-sidebar" [class.mobile-open]="rightSidebarOpen()"
+    (closeDrawer)="closeRightSidebar()">
+  </app-sidebar-rechts>
   }
 </div>

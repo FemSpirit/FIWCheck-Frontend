@@ -1,10 +1,10 @@
 import { authGuard } from './auth-guard';
-import {Routes} from '@angular/router';
-import {SidebarComponent} from './sidebar/sidebar';
-import {Startseite } from './startseite/startseite';
-import {SidebarRechtsComponent} from './sidebar-rechts/sidebar-rechts';
-import {Profil} from './profil/profil';
-import {Semesterplan} from './semesterplan/semesterplan';
+import { Routes} from '@angular/router';
+import { SidebarComponent} from './sidebar/sidebar';
+import { Startseite } from './startseite/startseite';
+import { SidebarRechtsComponent} from './sidebar-rechts/sidebar-rechts';
+import { Profil} from './profil/profil';
+import { Semesterplan} from './semesterplan/semesterplan';
 //import {Noten} from './noten/noten';
 import {Moduluebersicht} from './moduluebersicht/moduluebersicht';
 import {Moduldetails} from './moduldetails/moduldetails';
@@ -31,15 +31,14 @@ export const routes: Routes = [
     {path: 'stupo', component: Stupo},
     {path: 'moduluebersicht', component: Moduluebersicht},
     {path: 'moduldetails/:id', component: Moduldetails},
+    {path: 'tipps', component: Tipps},
 
     // geschuetzte Routen (nur fuer angemeldete User)
     {path: 'profil', component: Profil, canActivate: [authGuard], data: { roles: ['student']}},
     {path: 'semesterplan', component: Semesterplan, canActivate: [authGuard], data: { roles: ['student']}},
     //{path: 'noten', component: Noten, canActivate: [authGuard], data: { roles: ['student']}},
     {path: 'kalender', component: Kalender, canActivate: [authGuard], data: { roles: ['student']}},
-    {path: 'tipps', component: Tipps, canActivate: [authGuard], data: { roles: ['student']}},
     {path: 'statistikstudi', component: Statistikstudi, canActivate: [authGuard], data: { roles: ['student']}},
     {path: 'statistikprof', component: Statistikprof, canActivate: [lecturerGuard]},
     {path: 'einstellungen', component: Einstellungen, canActivate: [authGuard], data: { roles: ['student','lecturer']}},
-    {path: 'moduldetails/:id', component: Moduldetails}
 ];
