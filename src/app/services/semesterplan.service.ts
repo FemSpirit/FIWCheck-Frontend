@@ -388,21 +388,22 @@ export class SemesterplanService {
       modulnummer: 'b65',
       stupo: 2024,
       modulBezeichnung: 'Bachelorseminar und Abschlusskolloquium',
+      ects: 3, // vorerst auf 3 ECTS geändert damit es zu dem BE passt
+      angebotsSemester: 'sose',
+      empfohlenesSemester: 6,
+      empfohlenesSemester_tz: 10,
+    },
+    /*{
+      modulId: 32,
+      modulnummer: 'b65.1',
+      stupo: 2024,
+      modulBezeichnung: 'Bachelorseminar',
       ects: 1.5, //ursprünglich 3 LP aber Bachelorseminiar und Abschlusskolloquium werden zusammengelegt, daher nur 1,5 LP
       angebotsSemester: 'sose',
       empfohlenesSemester: 6,
       empfohlenesSemester_tz: 10,
     },
-    {
-      modulId: 32,
-      modulnummer: 'b65.1',
-      stupo: 2024,
-      modulBezeichnung: 'Bachelorseminar',
-      ects: 1.5,
-      angebotsSemester: 'sose',
-      empfohlenesSemester: 6,
-      empfohlenesSemester_tz: 10,
-    },
+    */
     {
       modulId: 33,
       modulnummer: 'b66',
@@ -449,6 +450,83 @@ export class SemesterplanService {
     return this.http.get<SemesterplanResponse>(`${this.baseUrl}/${semesterplanId}`, {
       headers: this.getAuthHeaders()
     });
+  }
+  // Wandelt den Backend-Status in die bestehende Frontend-Bezeichnung um
+  private mapStatus(status: string): string {
+    switch (status.toLowerCase()) {
+      case 'belegt':
+        return 'belegt / geplant';
+
+      case 'bestanden':
+        return 'bestanden';
+
+      case 'durchgefallen':
+        return 'nicht bestanden';
+
+      default:
+        return status;
+    }
+  }
+
+  // Wandelt eine gespeicherte Belegung in das Frontend-Modell um
+  private mapBelegungZuModul(belegung: BelegungResponse): Modul {
+    const basisModul = this.alleModuleBasis.find(
+      (modul) =>
+        modul.modulnummer.toLowerCase() ===
+        belegung.modulnummer.toLowerCase()
+    );
+
+    if (!basisModul) {
+      throw new Error(
+        `Modul ${belegung.modulnummer} wurde nicht gefunden.`
+      );
+    }
+
+    return {
+      ...basisModul,
+      modulId: belegung.modulId,
+      belegungId: belegung.belegungId,
+      modulnummer: belegung.modulnummer.toLowerCase(),
+      modulBezeichnung: belegung.modulName,
+      ects: belegung.ects,
+      statusText: this.mapStatus(belegung.status),
+      note: belegung.teilnote ?? undefined,
+      versuchsnummer: belegung.versuchsnummer,
+    };
+  }
+
+  // Überträgt die gespeicherten Semesterpläne in den Frontend-Zustand
+  semesterplaeneUebernehmen(
+    semesterplaene: SemesterplanResponse[]
+  ): void {
+    const sortierteSemesterplaene = [...semesterplaene].sort(
+      (a, b) => a.semester - b.semester
+    );
+
+    const semesterListe: SemesterInfo[] = [];
+    const geplanteModuleMap: { [semester: number]: Modul[] } = {};
+
+    for (const semesterplan of sortierteSemesterplaene) {
+      semesterListe.push({
+        semesterplanId: semesterplan.semesterplanId,
+        nummer: semesterplan.semester,
+        status:
+          semesterplan.semester % 2 === 1
+            ? 'Wintersemester'
+            : 'Sommersemester',
+        richtwert_ects: 30,
+      });
+
+      geplanteModuleMap[semesterplan.semester] =
+        semesterplan.belegungen.map(
+          (belegung) => this.mapBelegungZuModul(belegung)
+        );
+    }
+
+    this.personalSemesterListe = semesterListe;
+    this.personalGeplanteModuleMap = geplanteModuleMap;
+
+    this.snapshotSpeichern();
   }
 
   // POST /api/semesterplan - Neuen Semesterplan anlegen
