@@ -200,21 +200,44 @@ export class Semesterplan implements OnInit {
     this.selectedSemester = naechsteNummer;
   }
 
+  // Öffnet das Bestätigungsmodal für die Löschung eines Semesterplans
   letztesSemesterEntfernen(event: Event): void {
     event.stopPropagation();
-    if (this.istAmSpeichern || this.personalSemesterListe.length === 0) {
+    if ( this.istAmSpeichern || this.activeTab !== 'personal' || this.personalSemesterListe.length === 0) {
       return;
     }
 
-    this.meldungSchliessen();
-    const entferntesSemester = this.personalSemesterListe.pop()!;
-    delete this.personalGeplanteModuleMap[entferntesSemester.nummer];
+    this.loeschModalOffen = true;
+  }
 
-    if (this.personalSemesterListe.length > 0) {
-      this.selectedSemester =
-        this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer;
-    } else {
-      this.selectedSemester = null;
+  // Schließt das Bestätigungsmodal für die Löschung eines Semesterplans
+  loeschenAbbrechen(): void {
+    this.loeschModalOffen = false;
+  }
+
+  // Entfernt das letzte Semester nach Bestätigung
+  loeschenBestaetigen(): void {
+    if (
+      !this.loeschModalOffen ||
+      this.istAmSpeichern ||
+      this.activeTab !== 'personal' ||
+      this.personalSemesterListe.length === 0
+    ) {
+      return;
+    }
+
+  this.loeschModalOffen = false;
+  this.meldungSchliessen();
+  
+  const entferntesSemester = this.personalSemesterListe.pop()!;
+  
+  delete this.personalGeplanteModuleMap[entferntesSemester.nummer];
+
+  if (this.personalSemesterListe.length > 0) {
+    this.selectedSemester =
+    this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer;
+  } else {
+    this.selectedSemester = null;
     }
   }
 
@@ -302,6 +325,7 @@ export class Semesterplan implements OnInit {
   statusMeldung: string | null = null;
   statusTyp: 'success' | 'error' | 'info' | null = null;
   istAmSpeichern = false;
+  loeschModalOffen = false;
 
   get hatUngespeicherteAenderungen(): boolean {
     return this.semesterplanService.hatUngespeicherteAenderungen();
@@ -682,7 +706,6 @@ export class Semesterplan implements OnInit {
       return;
     }
 
-  this.semesterplanService.aufGespeichertenZustandZuruecksetzen();
     this.semesterplanService.aufGespeichertenZustandZuruecksetzen();
     this.offenesNotenModul = null;
 

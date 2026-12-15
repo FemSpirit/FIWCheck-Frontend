@@ -266,4 +266,50 @@
     </ng-template>
   </section>
 
+  <!-- Bestätigungsmodal zum Entfernen eines Semesters -->
+  <div
+    *ngIf="loeschModalOffen"
+    class="modal-overlay"
+    (click)="loeschenAbbrechen()"
+    (keydown.escape)="loeschenAbbrechen()">
+
+    <div
+      class="delete-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-modal-title"
+      (click)="$event.stopPropagation()">
+
+      <h2 id="delete-modal-title">
+        Semester entfernen?
+      </h2>
+
+      <p>
+        Möchtest du das letzte Semester und alle
+        zugehörigen Belegungen wirklich entfernen?
+      </p>
+
+      <p>
+        Die Änderungen werden erst beim Speichern
+        dauerhaft übernommen.
+      </p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn-discard"
+          (click)="loeschenAbbrechen()">
+          Abbrechen
+        </button>
+
+        <button
+          type="button"
+          class="btn-confirm-delete"
+          (click)="loeschenBestaetigen()">
+          Semester entfernen
+        </button>
+      </div>
+
+    </div>
+  </div>
 </div>
