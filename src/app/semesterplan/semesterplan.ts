@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { BelegungService, BelegungRequest } from '../services/belegung.service';
 import { ModulService } from '../modul.service';
 import { firstValueFrom } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 export interface Modul {
   modulId: number;
@@ -88,12 +89,16 @@ export class Semesterplan implements OnInit {
 
   // Lädt die gespeicherten Semesterpläne der angemeldeten Studentin
   private semesterplaeneLaden(): void {
+    this.datenbankstandGueltig = false;
+
     this.semesterplanService.getSemesterplan().subscribe({
       next: (semesterplaene) => {
         try {
           this.semesterplanService.semesterplaeneUebernehmen(
             semesterplaene
           );
+
+          this.datenbankstandGueltig = true;
 
           if (this.activeTab === 'personal') {
             this.selectedSemester =
@@ -181,7 +186,7 @@ export class Semesterplan implements OnInit {
   }
 
   neuesSemesterHinzufuegen(): void {
-    if (this.istAmSpeichern) {
+    if (this.bearbeitungGesperrt) {
     return;
     }
   
@@ -203,7 +208,7 @@ export class Semesterplan implements OnInit {
   // Öffnet das Bestätigungsmodal für die Löschung eines Semesterplans
   letztesSemesterEntfernen(event: Event): void {
     event.stopPropagation();
-    if ( this.istAmSpeichern || this.activeTab !== 'personal' || this.personalSemesterListe.length === 0) {
+    if (this.bearbeitungGesperrt || this.activeTab !== 'personal' || this.personalSemesterListe.length === 0) {
       return;
     }
 
@@ -219,7 +224,7 @@ export class Semesterplan implements OnInit {
   loeschenBestaetigen(): void {
     if (
       !this.loeschModalOffen ||
-      this.istAmSpeichern ||
+      this.bearbeitungGesperrt ||
       this.activeTab !== 'personal' ||
       this.personalSemesterListe.length === 0
     ) {
@@ -268,7 +273,7 @@ export class Semesterplan implements OnInit {
   }
 
   modulHinzufuegen(modul: Modul): void {
-    if (this.istAmSpeichern || this.activeTab !== 'personal' || this.selectedSemester === null) {
+    if (this.bearbeitungGesperrt || this.activeTab !== 'personal' || this.selectedSemester === null) {
       return;
     }
 
@@ -291,7 +296,7 @@ export class Semesterplan implements OnInit {
   }
 
   noteSetzen(modul: Modul, note: number | undefined): void {
-    if (this.istAmSpeichern) {
+    if (this.bearbeitungGesperrt) {
     return;
     }
     this.meldungSchliessen();
@@ -310,7 +315,7 @@ export class Semesterplan implements OnInit {
   }
 
   modulEntfernen(modul: Modul): void {
-    if (this.istAmSpeichern || this.activeTab !== 'personal' || this.selectedSemester === null) {
+    if (this.bearbeitungGesperrt || this.activeTab !== 'personal' || this.selectedSemester === null) {
       return;
     }
 
@@ -326,7 +331,13 @@ export class Semesterplan implements OnInit {
   statusTyp: 'success' | 'error' | 'info' | null = null;
   istAmSpeichern = false;
   loeschModalOffen = false;
+  datenbankstandGueltig = false;
 
+  // Sperrt die Bearbeitung während des Speicherns
+  // oder bei einem ungültigen Datenbankstand
+  get bearbeitungGesperrt(): boolean {
+    return this.istAmSpeichern || !this.datenbankstandGueltig;
+  }
   get hatUngespeicherteAenderungen(): boolean {
     return this.semesterplanService.hatUngespeicherteAenderungen();
   }
@@ -339,6 +350,56 @@ export class Semesterplan implements OnInit {
   meldungSchliessen(): void {
     this.statusMeldung = null;
     this.statusTyp = null;
+  }
+
+  // Erstellt eine verständliche Fehlermeldung
+  private fehlermeldungErmitteln(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+
+      // Konkrete Fehlermeldung aus dem Backend übernehmen
+      const backendMeldung =
+        error.error?.detail || error.error?.message;
+
+      if (
+        typeof backendMeldung === 'string' &&
+        backendMeldung.trim().length > 0
+      ) {
+        return backendMeldung;
+      }
+
+      // Allgemeine Fehlermeldungen anhand des HTTP-Status
+      switch (error.status) {
+        case 0:
+          return 'Das Backend ist momentan nicht erreichbar.';
+
+        case 400:
+          return 'Die Änderungen sind ungültig oder notwendige Voraussetzungen wurden nicht erfüllt.';
+
+        case 401:
+          return 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.';
+
+        case 403:
+          return 'Du hast keine Berechtigung für diesen Vorgang.';
+
+        case 404:
+          return 'Der Semesterplan oder die Belegung wurde nicht gefunden.';
+
+        case 409:
+          return 'Die Änderungen stehen im Konflikt mit bereits gespeicherten Daten.';
+
+        case 500:
+          return 'Beim Speichern ist ein Serverfehler aufgetreten.';
+
+        default:
+          return 'Die Änderungen konnten nicht gespeichert werden.';
+      }
+    }
+
+    if (error instanceof Error) {
+      return error.message;
+    }
+
+    return 'Ein unbekannter Fehler ist aufgetreten.';
   }
 
   // Ermittelt die tatsächlichen Modul-IDs aus dem Backend
@@ -631,7 +692,7 @@ export class Semesterplan implements OnInit {
   // Speichert die Änderungen am persönlichen Semesterplan
   async aenderungenSpeichern(): Promise<void> {
     if (
-      this.istAmSpeichern ||
+      this.bearbeitungGesperrt ||
       !this.hatUngespeicherteAenderungen
     ) {
       return;
@@ -677,13 +738,18 @@ export class Semesterplan implements OnInit {
         semesterplaene
       );
 
+      this.datenbankstandGueltig = true;
+
       this.zeigeFeedback(
         'Änderungen am Semesterplan wurden erfolgreich gespeichert.',
         'success'
       );
 
     } catch (error) {
+      this.datenbankstandGueltig = false;
+
       console.error('Fehler beim Speichern:', error);
+      const fehlermeldung = this.fehlermeldungErmitteln(error);
 
       // Nach einem Fehler den tatsächlichen Datenbankstand laden
       try {
@@ -694,9 +760,11 @@ export class Semesterplan implements OnInit {
         this.semesterplanService.semesterplaeneUebernehmen(
           semesterplaene
         );
+        
+        this.datenbankstandGueltig = false;
 
         this.zeigeFeedback(
-          'Die Änderungen konnten nicht vollständig gespeichert werden. Der aktuelle Datenbankstand wurde geladen.',
+          `${fehlermeldung} Der aktuelle Datenbankstand wurde geladen.`,
           'error'
         );
 
@@ -704,7 +772,7 @@ export class Semesterplan implements OnInit {
         console.error('Fehler beim erneuten Laden:', ladeFehler);
 
         this.zeigeFeedback(
-          'Speichern fehlgeschlagen. Bitte lade die Seite neu, bevor du weitere Änderungen vornimmst.',
+          `${fehlermeldung} Bitte lade die Seite neu, bevor du weitere Änderungen vornimmst.`,
           'error'
         );
       }
@@ -730,7 +798,7 @@ export class Semesterplan implements OnInit {
   }
 
   aenderungenVerwerfen(): void {
-    if (this.istAmSpeichern) {
+    if (this.bearbeitungGesperrt) {
       return;
     }
 
