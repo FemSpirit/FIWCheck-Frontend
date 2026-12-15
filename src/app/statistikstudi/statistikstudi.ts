@@ -284,7 +284,7 @@ get semesterFortschritte(): Semesterfortschritt[] {
     );
      // Fehlende ECTS bis zum Semesterziel
      const fehlendeEcts = Math.max(
-      0, zielEcts - erreichteEcts
+      0, eingeplanteEcts - erreichteEcts
     );
 
     // Anzahl der offenen Module berechnen
@@ -292,8 +292,8 @@ get semesterFortschritte(): Semesterfortschritt[] {
       module.length - bestandeneModule.length;
 
     // Prozentualen Fortschritt berechnen
-    const prozent = zielEcts > 0
-      ? (erreichteEcts / zielEcts) * 100
+    const prozent = eingeplanteEcts > 0
+      ? (erreichteEcts / eingeplanteEcts) * 100
       : null;
 
     return {
