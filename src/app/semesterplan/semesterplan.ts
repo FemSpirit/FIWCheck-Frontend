@@ -602,7 +602,32 @@ export class Semesterplan implements OnInit {
       );
     }
   }
+  // Prüft ob die gespeicherten Semesterpläne noch aktuell sind
+  private async datenbankstandPruefen(): Promise<void> {
+    const gespeicherteSemester =
+      this.semesterplanService.getGespeicherteSemesterListe();
 
+    const aktuelleSemester = await firstValueFrom(
+      this.semesterplanService.getSemesterplan()
+    );
+
+    const gespeicherteIds = gespeicherteSemester
+      .map((semester) => semester.semesterplanId)
+      .sort((a, b) => (a ?? 0) - (b ?? 0));
+
+    const aktuelleIds = aktuelleSemester
+      .map((semester) => semester.semesterplanId)
+      .sort((a, b) => a - b);
+
+    if (
+      JSON.stringify(gespeicherteIds) !==
+      JSON.stringify(aktuelleIds)
+    ) {
+      throw new Error(
+        'Die Semesterpläne wurden zwischenzeitlich verändert.'
+      );
+    }
+  }
   // Speichert die Änderungen am persönlichen Semesterplan
   async aenderungenSpeichern(): Promise<void> {
     if (
@@ -616,6 +641,9 @@ export class Semesterplan implements OnInit {
     this.meldungSchliessen();
 
     try {
+      // Aktuellen Datenbankstand überprüfen
+      await this.datenbankstandPruefen();
+
       // Tatsächliche Modul-IDs aus dem Backend laden
       const modulIds = await this.modulIdsLaden();
 
