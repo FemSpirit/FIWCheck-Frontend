@@ -1,3 +1,249 @@
+/* Farbvariablen */
+:root {
+  --color-primary: #9bc344;
+  --color-primary-dark: #1f2d12;
+  --color-background: #f9fae6;
+  --color-white: #ffffff;
+  --color-text: #172114;
+  --color-text-secondary: #5c7052;
+  --color-dark-green: #3b4a27;
+  --color-light-green: #e3ecd6;
+  --color-border: #e2e8d5;
+  --color-hover-light: #f9fcf5;
+  --color-input-focus: #3c5424;
+  --color-input-invalid: #d9534f;
+  --color-placeholder: #8a9682;
+  --color-error: #b91c1c;
+  --color-label: #2c3824;
+  --color-brand-subtitle: #3f4b37;
+  --color-card-subtitle: #55664e;
+
+  /* Schriftart */
+  --font-family-base: 'Nunito', sans-serif;
+  /* Schriftgrößen */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 32px;
+
+  /* Abstände */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-xxl: 28px;
+
+  /* Abrundungen */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-round: 50%;
+}
+
+/*VORHER background-color: #f9fae6 AB JETZT background-color: var(--color-background)  */
+
+ 
+   /* Globale Grundgestaltung */
+  body {
+  font-family: var(--font-family-base);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  }
+
+   button,
+   input,
+   select,
+   textarea {
+   font-family: inherit;
+ } 
+
+ /* Globale Button-Styles */
+.fiw-btn-primary {
+  height: 46px;
+  padding: 0 var(--spacing-lg);
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+/* Sekundärer Button */
+.fiw-btn-secondary {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 var(--spacing-lg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.fiw-btn-secondary:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-hover-light);
+}
+
+.fiw-btn-primary:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.fiw-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Globale Eingabefelder */
+.fiw-form-control {
+  width: 100%;
+  padding: var(--spacing-md) 14px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.fiw-form-control::placeholder {
+  color: var(--color-placeholder);
+  font-weight: 600;
+}
+
+.fiw-form-control:focus {
+  outline: none;
+  border: 2px solid var(--color-input-focus);
+}
+
+.fiw-form-control.is-invalid {
+  border-color: var(--color-input-invalid);
+}
+
+/* Globale Formulargruppen */
+.fiw-form-group {
+  margin-bottom: 1.1rem;
+}
+
+.fiw-form-group label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: var(--color-label);
+}
+
+/* Globale Fehlermeldungen */
+.fiw-error-message {
+  color: var(--color-error);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  margin-top: var(--spacing-xs);
+}
+/* Globale Karten-Styles */
+.fiw-card {
+  background-color: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xxl);
+  box-shadow: 0 4px 20px rgba(31, 41, 24, 0.05);
+  text-align: left;
+  box-sizing: border-box;
+}
+/* Globale Kartenüberschriften */
+.fiw-card-title {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  margin: 0 0 0.35rem 0;
+  color: var(--color-text);
+}
+
+.fiw-card-subtitle {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-card-subtitle);
+  margin: 0 0 1.4rem 0;
+}
+
+/* Globaler Markenheader */
+.fiw-brand-header {
+  text-align: left;
+  margin-bottom: 1.25rem;
+}
+
+.fiw-brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: 0.25rem;
+}
+
+.fiw-brand-header h1 {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  margin: 0;
+  color: var(--color-text);
+}
+
+.fiw-brand-subtitle {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-brand-subtitle);
+  margin: 0;
+}
+
+/* Globaler Eingabefeld-Wrapper */
+.fiw-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Eingabefelder mit Icon */
+.fiw-form-control.has-icon {
+  padding-right: 42px;
+}
+
+/* Button zum Anzeigen und Verbergen des Passworts */
+.fiw-icon-toggle-btn {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  padding: var(--spacing-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.fiw-icon-toggle-btn:hover {
+  color: var(--color-text);
+}
+
+.fiw-icon-toggle-btn mat-icon {
+  font-size: var(--font-size-lg);
+  width: 20px;
+  height: 20px;
+}
 .app-layout {
   display: flex;
   height: 100vh;
@@ -10,7 +256,7 @@
   min-width: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  background-color: #f9fae6;
+  background-color: var(--color-background);
 }
 
 .mobile-right-drawer-trigger,
@@ -37,8 +283,8 @@
     height: 44px;
     border-radius: 50%;
     border: 1px solid rgba(44, 61, 25, 0.2);
-    background-color: #9bc344;
-    color: #172114;
+    background-color: var(--color-primary);
+    color: var(--color-text);
     display: flex;
     align-items: center;
     justify-content: center;
