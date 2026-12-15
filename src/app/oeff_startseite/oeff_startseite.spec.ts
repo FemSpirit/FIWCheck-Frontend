@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Startseite } from './startseite';
+import { OeffStartseite } from './oeff_startseite';
 
-describe('Startseite', () => {
-  let component: Startseite;
-  let fixture: ComponentFixture<Startseite>;
+describe('OeffStartseite', () => {
+  let component: OeffStartseite;
+  let fixture: ComponentFixture<OeffStartseite>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Startseite],
+      imports: [OeffStartseite],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Startseite);
+    fixture = TestBed.createComponent(OeffStartseite);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

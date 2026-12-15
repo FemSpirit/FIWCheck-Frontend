@@ -138,7 +138,7 @@
         {{ semester.eingeplanteEcts }} ECTS erreicht
       </p>
 
-      <!-- Bestandene und offene Module -->
+      <!-- Bestandene und offene Module 
       <div class="semester-modulstatus">
 
         <span class="semester-bestanden">
@@ -152,7 +152,7 @@
         </span>
 
       </div>
-
+       -->
       <!-- Semester ohne zugeordnete ECTS -->
       <p
         *ngIf="semester.prozent === null"
@@ -177,10 +177,10 @@
   </p>
 
 </section>
-    <!-- Zusammenfassung des Modulfortschritts -->
+    <!-- Zusammenfassung des Modulfortschritts 
 <section class="summary-grid" aria-label="Modulfortschritt">
 
-  <!-- Bestandene Module -->
+ 
   <div class="summary-card bestanden-card">
     <span class="summary-number">
       {{ bestandeneModule.length }}
@@ -190,7 +190,7 @@
     <p>Erfolgreich abgeschlossen</p>
   </div>
 
-  <!-- Offene Module -->
+  
   <div class="summary-card offen-card">
     <span class="summary-number">
       {{ offeneModule.length }}
@@ -202,9 +202,9 @@
     <p> Noch nicht abgeschlossen</p>
   </div>
 
-</section>
+</section> -->
   
-    <!-- Module des persönlichen Semesterplans -->
+    <!-- Module des persönlichen Semesterplans
     <section class="module-section">
   
       <header class="section-header">
@@ -212,7 +212,7 @@
   
         <p>Übersicht über deine bestandenen und offenen Module.</p>
       </header>
-      <!-- Filter für bestandene und offene Module -->
+    
 <div class="filter-bar">
 
   <button
@@ -234,7 +234,7 @@
 
 </div>
   
-      <!-- Anzeige der gefilterten Module -->
+    
 <div class="module-list">
 
   <div *ngFor="let modul of angezeigteModule"
@@ -267,7 +267,7 @@
   </div>
 </div>
 
-<!-- Hinweis bei leerer Modulliste -->
+
 <p *ngIf="angezeigteModule.length === 0"
 class="empty-state"
 role="status">
@@ -278,5 +278,5 @@ role="status">
 
 </p>
 
-</section>
+</section> -->
   </div>

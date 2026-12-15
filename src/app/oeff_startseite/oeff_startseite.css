@@ -1,0 +1,274 @@
+/* Basis & Reset */
+body {
+  margin: 0;
+   font-family: 'Nunito', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid #23301A;
+  outline-offset: 2px;
+}
+
+
+/* Hauptbereich */
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;             /* Zentriert den Container weiterhin horizontal */
+  padding: 40px 56px 48px;    /* Oben nur 24px Abstand, seitlich 56px, unten 48px */
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  font-family: 'Nunito', sans-serif;
+  color: #23301A;
+}
+
+/* Hero-Sektion */
+.hero {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+ padding: 48px 52px;        /* Größeres Padding */
+  border-radius: 28px;
+  background: linear-gradient(135deg, #E3F2A8 0%, #fff 72%);
+  box-shadow: 0 8px 28px rgba(90, 120, 20, .12);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero:before {
+  content: "";
+  position: absolute;
+  right: -70px;
+  top: -70px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: #C9E27F;
+  opacity: .45;
+}
+
+.hero > * {
+  position: relative;
+}
+
+.hero-content {
+  flex: 1;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  color: #3F6D0F;
+  margin-bottom: 16px;
+}
+
+.hero-title {
+  margin: 0 0 14px;
+  font-size: 44px;           /* Etwas größere Überschrift */
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.hl {
+  background: linear-gradient(transparent 62%, #C9E27F 62%);
+}
+
+.hero-desc {
+  margin: 0 0 26px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #3F4D30;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cta {
+  padding: 15px 26px;
+  border-radius: 14px;
+  background: #9BC344;
+  color: #13200A;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(90, 120, 20, .3);
+}
+
+.cta2 {
+  padding: 13px 24px;
+  border-radius: 14px;
+  border: 2px solid #B5CC7A;
+  background: #fff;
+  font-weight: 700;
+}
+
+/* Vorschau-Karte im Hero */
+.pv {
+  flex: none;
+ width: 295px;              /* Etwas breitere Vorschau-Karte */
+  background: #fff;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 14px 32px rgba(60, 90, 10, .2);
+  transform: rotate(2deg);
+}
+
+.pv-title {
+  font-weight: 800;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.pv-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.pv-lp {
+  font-size: 13px;
+  color: #4A5A38;
+}
+
+.pv-grade {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.pv-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chip {
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.chip-green {
+  background: #8FB36B;
+  color: #10220A;
+}
+
+.chip-yellow {
+  background: #E9C04A;
+  color: #2A2008;
+}
+
+.chip-blue {
+  background: #A9C1DD;
+  color: #14233A;
+}
+
+/* Feature-Karten */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(90, 120, 20, .08);
+}
+
+.ic {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.ic-green {
+  background: #DDEFC0;
+}
+
+.ic-yellow {
+  background: #FBE9B0;
+}
+
+.ic-blue {
+  background: #D5E3F3;
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.card-text {
+  margin: 0;
+  color: #4A5A38;
+  line-height: 1.5;
+}
+
+/* Schritte-Sektion */
+.steps-section {
+  padding: 26px;
+}
+
+.steps-heading {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-family: 'Nunito', sans-serif;
+}
+
+.steps-row {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.step-item {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  gap: 12px;
+}
+.steps-sub {
+  margin: 0 0 22px;         /* Abstand zu den 3 Schritten darunter */
+  font-family: 'Nunito', sans-serif;
+  line-height: 1.5;
+}
+.num {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #6b8b4a;
+  color: #fff;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.step-desc {
+  color: #4A5A38;
+}
+
