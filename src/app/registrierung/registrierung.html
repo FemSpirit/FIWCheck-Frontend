@@ -1,134 +1,134 @@
 <div class="registrierung-container">
   <div class="registrierung-wrapper">
     <!-- Titel & Claim über der weißen Karte (wie beim Login) -->
-    <header class="brand-header">
-      <div class="brand-title-row">
+    <header class="brand-header fiw-brand-header">
+      <div class="brand-title-row fiw-brand-title-row">
         <h1>FIWCheck</h1>
       </div>
-      <p class="brand-subtitle">Dein Studium. Dein Plan.</p>
+      <p class="brand-subtitle fiw-brand-subtitle">Dein Studium. Dein Plan.</p>
     </header>
 
     <!-- Weiße Registrierungs-Karte -->
-    <div class="registrierung-card">
-      <h2 class="card-title">Registrierung</h2>
-      <p class="card-subtitle">Erstelle dein Konto und behalte dein Studium im Blick.</p>
+    <div class="registrierung-card fiw-card">
+      <h2 class="card-title fiw-card-title">Registrierung</h2>
+      <p class="card-subtitle fiw-card-subtitle">Erstelle dein Konto und behalte dein Studium im Blick.</p>
 
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
         <!-- Benutzername -->
-        <div class="form-group">
+        <div class="form-group fiw-form-group">
           <label for="username">Benutzername (maximal 20 Zeichen)*</label>
-          <div class="input-wrapper">
-            <input id="username" type="text" formControlName="username" class="form-control has-icon"
+          <div class="input-wrapper fiw-input-wrapper">
+            <input id="username" type="text" formControlName="username" class="form-control fiw-form-control has-icon"
               [ngClass]="{ 'is-invalid': registerForm.get('username')?.touched && registerForm.get('username')?.invalid }"
               placeholder="Gib deinen Namen ein" />
             <mat-icon class="input-icon">person</mat-icon>
           </div>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('required')">
             Benutzername ist erforderlich.
           </div>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('maxlength')">
             Der Name darf maximal 20 Zeichen haben.
           </div>
-          <div class="error-message" *ngIf="registerForm.get('username')?.hasError('serverError')">
+          <div class="error-message fiw-error-message" *ngIf="registerForm.get('username')?.hasError('serverError')">
             {{ registerForm.get('username')?.getError('serverError') }}
           </div>
         </div>
 
         <!-- E-Mail -->
-        <div class="form-group">
+        <div class="form-group fiw-form-group">
           <label for="email">E-Mail (Deine HTW-Berlin E-Mail)*</label>
-          <div class="input-wrapper">
-            <input id="email" type="email" formControlName="email" class="form-control has-icon"
+          <div class="input-wrapper fiw-input-wrapper">
+            <input id="email" type="email" formControlName="email" class="form-control  fiw-form-control has-icon"
               [ngClass]="{ 'is-invalid': registerForm.get('email')?.touched && registerForm.get('email')?.invalid }"
               placeholder="vorname.nachname@student.htw-berlin.de" />
             <mat-icon class="input-icon">email</mat-icon>
           </div>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.hasError('required')">
             E-Mail ist erforderlich.
           </div>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('email')?.touched && (registerForm.get('email')?.hasError('email') || registerForm.get('email')?.hasError('pattern'))">
             Bitte eine gültige HTW-E-Mail-Adresse angeben.
           </div>
-          <div class="error-message" *ngIf="registerForm.get('email')?.hasError('serverError')">
+          <div class="error-message fiw-error-message" *ngIf="registerForm.get('email')?.hasError('serverError')">
             {{ registerForm.get('email')?.getError('serverError') }}
           </div>
         </div>
 
         <!-- Passwort -->
-        <div class="form-group">
+        <div class="form-group fiw-form-group">
           <label for="password">Passwort*</label>
-          <div class="input-wrapper">
+          <div class="input-wrapper fiw-input-wrapper">
             <input id="password" [type]="hide ? 'password' : 'text'" formControlName="password"
-              class="form-control has-icon"
+              class="form-control fiw-form-control has-icon"
               [ngClass]="{ 'is-invalid': registerForm.get('password')?.touched && registerForm.get('password')?.invalid }"
               (keyup)="differentPassword()"/>
-            <button type="button" class="icon-toggle-btn" (click)="hide = !hide" [attr.aria-label]="'Hide password'"
+            <button type="button" class="icon-toggle-btn fiw-icon-toggle-btn" (click)="hide = !hide" [attr.aria-label]="'Hide password'"
               [attr.aria-pressed]="hide">
               <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
           </div>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('required')">
             Passwort ist erforderlich.
           </div>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('minlength')">
             Das Passwort muss mindestens 8 Zeichen lang sein.
           </div>
-          <div class="error-message" *ngIf="registerForm.get('password')?.hasError('serverError')">
+          <div class="error-message fiw-error-message" *ngIf="registerForm.get('password')?.hasError('serverError')">
             {{ registerForm.get('password')?.getError('serverError') }}
           </div>
         </div>
 
         <!-- Passwort wiederholen -->
-        <div class="form-group">
+        <div class="form-group fiw-form-group">
           <label for="password2">Passwort wiederholen*</label>
-          <div class="input-wrapper">
+          <div class="input-wrapper fiw-input-wrapper">
             <input id="password2" [type]="hide2 ? 'password' : 'text'" formControlName="password2"
-              class="form-control has-icon"
+              class="form-control fiw-form-control has-icon"
               [ngClass]="{ 'is-invalid': registerForm.get('password2')?.touched && registerForm.get('password2')?.invalid }"
               (keyup)="differentPassword()" placeholder="••••••••" />
-            <button type="button" class="icon-toggle-btn" (click)="hide2 = !hide2" [attr.aria-label]="'Hide password'"
+            <button type="button" class="icon-toggle-btn fiw-icon-toggle-btn" (click)="hide2 = !hide2" [attr.aria-label]="'Hide password'"
               [attr.aria-pressed]="hide2">
               <mat-icon>{{ hide2 ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
           </div>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('password2')?.touched && registerForm.get('password2')?.hasError('required')">
             Bitte Passwort wiederholen.
           </div>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('password2')?.touched && registerForm.get('password2')?.hasError('incorrect')">
             Die Passwörter stimmen nicht überein.
           </div>
         </div>
 
         <!-- Rolle -->
-        <div class="form-group">
+        <div class="form-group fiw-form-group">
           <label for="role">Rolle*</label>
-          <select id="role" formControlName="role" class="form-control select-control"
+          <select id="role" formControlName="role" class="form-control fiw-form-control select-control"
             [ngClass]="{ 'is-invalid': registerForm.get('role')?.touched && registerForm.get('role')?.invalid }">
             <option value="" disabled selected>Bitte Rolle auswählen</option>
             <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
           </select>
-          <div class="error-message"
+          <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('role')?.touched && registerForm.get('role')?.hasError('required')">
             Bitte wähle eine Rolle aus.
           </div>
         </div>
 
         <!-- Absende-Button -->
-        <button type="submit" class="btn-submit" [disabled]="!registerForm.valid">
+        <button type="submit" class="btn-submit fiw-btn-primary" [disabled]="!registerForm.valid">
           Registrieren
         </button>
       </form>
 
       <!-- Zurück zum Login -->
-      <a routerLink="/login" class="btn-secondary-link">
+      <a routerLink="/login" class="btn-secondary-link fiw-btn-secondary">
         Bereits ein Konto? Zum Login
       </a>
 
