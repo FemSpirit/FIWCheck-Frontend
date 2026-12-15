@@ -267,8 +267,8 @@
   </section>
 
   <!-- Bestätigungsmodal zum Entfernen eines Semesters -->
-  <div
-    *ngIf="loeschModalOffen"
+  @if (loeschModalOffen) {
+    <div
     class="modal-overlay"
     (click)="loeschenAbbrechen()"
     (keydown.escape)="loeschenAbbrechen()">
@@ -309,7 +309,8 @@
           Semester entfernen
         </button>
       </div>
-
+    
     </div>
   </div>
+  }
 </div>
