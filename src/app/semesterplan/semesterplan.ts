@@ -94,27 +94,20 @@ export class Semesterplan implements OnInit {
     this.semesterplanService.getSemesterplan().subscribe({
       next: (semesterplaene) => {
         try {
-          this.semesterplanService.semesterplaeneUebernehmen(
-            semesterplaene
-          );
+          this.semesterplanService.semesterplaeneUebernehmen(semesterplaene);
 
           this.datenbankstandGueltig = true;
 
           if (this.activeTab === 'personal') {
             this.selectedSemester =
               this.personalSemesterListe.length > 0
-                ? this.personalSemesterListe[
-                    this.personalSemesterListe.length - 1
-                  ].nummer
+                ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
                 : null;
           }
         } catch (error) {
           console.error('Fehler bei der Datenverarbeitung:', error);
 
-          this.zeigeFeedback(
-            'Semesterpläne konnten nicht verarbeitet werden.',
-            'error'
-          );
+          this.zeigeFeedback('Semesterpläne konnten nicht verarbeitet werden.', 'error');
         }
 
         this.cdr.markForCheck();
@@ -122,10 +115,7 @@ export class Semesterplan implements OnInit {
       error: (error) => {
         console.error('Fehler beim Laden der Semesterpläne:', error);
 
-        this.zeigeFeedback(
-          'Semesterpläne konnten nicht geladen werden.',
-          'error'
-        );
+        this.zeigeFeedback('Semesterpläne konnten nicht geladen werden.', 'error');
 
         this.cdr.markForCheck();
       },
@@ -185,30 +175,67 @@ export class Semesterplan implements OnInit {
     this.selectedSemester = nummer;
   }
 
-  neuesSemesterHinzufuegen(): void {
-    if (this.bearbeitungGesperrt) {
-    return;
+  // Erstellt ein neues Semester direkt im Backend
+  async neuesSemesterHinzufuegen(): Promise<void> {
+    if (this.bearbeitungGesperrt || this.activeTab !== 'personal') {
+      return;
     }
-  
+
     this.meldungSchliessen();
-    const naechsteNummer = this.personalSemesterListe.length + 1;
-    const turnusLabel = naechsteNummer % 2 === 1 ? 'Wintersemester' : 'Sommersemester';
+    this.istAmSpeichern = true;
+    try {
+      // Aktuellen Datenbankstand überprüfen
+      await this.datenbankstandPruefen();
 
-    const neuesSemester: SemesterInfo = {
-      nummer: naechsteNummer,
-      status: turnusLabel,
-      richtwert_ects: 30,
-    };
+      // Neues Semester direkt im Backend erstellen
+      const response = await firstValueFrom(this.semesterplanService.createSemesterplan());
 
-    this.personalSemesterListe.push(neuesSemester);
-    this.personalGeplanteModuleMap[naechsteNummer] = [];
-    this.selectedSemester = naechsteNummer;
+      // Semesterinformationen aus der Backend-Antwort übernehmen
+      const neuesSemester: SemesterInfo = {
+        semesterplanId: response.semesterplanId,
+        nummer: response.semester,
+        status: response.semester % 2 === 1 ? 'Wintersemester' : 'Sommersemester',
+        richtwert_ects: 30,
+      };
+
+      // Neues Semester im Frontend anzeigen
+      this.personalSemesterListe.push(neuesSemester);
+      this.personalGeplanteModuleMap[neuesSemester.nummer] = [];
+
+      // Neues Semester als bereits gespeichert markieren
+      this.semesterplanService.neuesSemesterZumSnapshotHinzufuegen(neuesSemester);
+
+      // Neues Semester auswählen
+      if (this.activeTab === 'personal') {
+        this.selectedSemester = neuesSemester.nummer;
+      }
+
+      this.zeigeFeedback('Das Semester wurde erfolgreich erstellt.', 'success');
+    } catch (error) {
+      this.datenbankstandGueltig = false;
+
+      console.error('Fehler beim Erstellen des Semesters:', error);
+
+      const fehlermeldung = this.fehlermeldungErmitteln(error);
+
+      this.zeigeFeedback(
+        `${fehlermeldung} Bitte lade die Seite neu, bevor du weitere Änderungen vornimmst.`,
+        'error',
+      );
+    } finally {
+      this.istAmSpeichern = false;
+      this.cdr.markForCheck();
+    }
   }
 
   // Öffnet das Bestätigungsmodal für die Löschung eines Semesterplans
   letztesSemesterEntfernen(event: Event): void {
     event.stopPropagation();
-    if (this.bearbeitungGesperrt || this.activeTab !== 'personal' || this.personalSemesterListe.length === 0) {
+    if (
+      this.bearbeitungGesperrt ||
+      this.activeTab !== 'personal' ||
+      this.personalSemesterListe.length === 0
+    ) {
       return;
     }
 
@@ -220,8 +247,8 @@ export class Semesterplan implements OnInit {
     this.loeschModalOffen = false;
   }
 
-  // Entfernt das letzte Semester nach Bestätigung
-  loeschenBestaetigen(): void {
+  // Entfernt das letzte Semester direkt nach Bestätigung
+  async loeschenBestaetigen(): Promise<void> {
     if (
       !this.loeschModalOffen ||
       this.bearbeitungGesperrt ||
@@ -231,18 +258,53 @@ export class Semesterplan implements OnInit {
       return;
     }
 
-  this.loeschModalOffen = false;
-  this.meldungSchliessen();
-  
-  const entferntesSemester = this.personalSemesterListe.pop()!;
-  
-  delete this.personalGeplanteModuleMap[entferntesSemester.nummer];
+    this.loeschModalOffen = false;
+    this.meldungSchliessen();
+    this.istAmSpeichern = true;
 
-  if (this.personalSemesterListe.length > 0) {
-    this.selectedSemester =
-    this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer;
-  } else {
-    this.selectedSemester = null;
+    const letztesSemester = this.personalSemesterListe[this.personalSemesterListe.length - 1];
+
+    try {
+      // Bereits gespeicherten Semesterplan direkt im Backend löschen
+      if (letztesSemester.semesterplanId !== undefined) {
+        await this.datenbankstandPruefen();
+
+        await firstValueFrom(this.semesterplanService.deleteSemesterplan());
+
+        // Gelöschten Semesterplan aus dem Snapshot entfernen
+        this.semesterplanService.entferntesSemesterAusSnapshotLoeschen(letztesSemester.nummer);
+      }
+
+      // Semester und zugehörige Belegungen lokal entfernen
+      this.personalSemesterListe.pop()!;
+
+      delete this.personalGeplanteModuleMap[letztesSemester.nummer];
+
+      this.offenesNotenModul = null;
+
+      // Vorheriges Semester auswählen
+      if (this.activeTab === 'personal') {
+        this.selectedSemester =
+          this.personalSemesterListe.length > 0
+            ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
+            : null;
+      }
+
+      this.zeigeFeedback('Das Semester wurde erfolgreich entfernt.', 'success');
+    } catch (error) {
+      this.datenbankstandGueltig = false;
+
+      console.error('Fehler beim Löschen des Semesters:', error);
+
+      const fehlermeldung = this.fehlermeldungErmitteln(error);
+
+      this.zeigeFeedback(
+        `${fehlermeldung} Bitte lade die Seite neu, bevor du weitere Änderungen vornimmst.`,
+        'error',
+      );
+    } finally {
+      this.istAmSpeichern = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -273,7 +335,11 @@ export class Semesterplan implements OnInit {
   }
 
   modulHinzufuegen(modul: Modul): void {
-    if (this.bearbeitungGesperrt || this.activeTab !== 'personal' || this.selectedSemester === null) {
+    if (
+      this.bearbeitungGesperrt ||
+      this.activeTab !== 'personal' ||
+      this.selectedSemester === null
+    ) {
       return;
     }
 
@@ -297,7 +363,7 @@ export class Semesterplan implements OnInit {
 
   noteSetzen(modul: Modul, note: number | undefined): void {
     if (this.bearbeitungGesperrt) {
-    return;
+      return;
     }
     this.meldungSchliessen();
     if (note === undefined) {
@@ -315,7 +381,11 @@ export class Semesterplan implements OnInit {
   }
 
   modulEntfernen(modul: Modul): void {
-    if (this.bearbeitungGesperrt || this.activeTab !== 'personal' || this.selectedSemester === null) {
+    if (
+      this.bearbeitungGesperrt ||
+      this.activeTab !== 'personal' ||
+      this.selectedSemester === null
+    ) {
       return;
     }
 
@@ -355,15 +425,10 @@ export class Semesterplan implements OnInit {
   // Erstellt eine verständliche Fehlermeldung
   private fehlermeldungErmitteln(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
-
       // Konkrete Fehlermeldung aus dem Backend übernehmen
-      const backendMeldung =
-        error.error?.detail || error.error?.message;
+      const backendMeldung = error.error?.detail || error.error?.message;
 
-      if (
-        typeof backendMeldung === 'string' &&
-        backendMeldung.trim().length > 0
-      ) {
+      if (typeof backendMeldung === 'string' && backendMeldung.trim().length > 0) {
         return backendMeldung;
       }
 
@@ -404,16 +469,9 @@ export class Semesterplan implements OnInit {
 
   // Ermittelt die tatsächlichen Modul-IDs aus dem Backend
   private async modulIdsLaden(): Promise<Map<string, number>> {
-    const module = await firstValueFrom(
-      this.modulService.getAllModules()
-    );
+    const module = await firstValueFrom(this.modulService.getAllModules());
 
-    return new Map(
-      module.map((modul) => [
-        modul.modulnummer.toLowerCase(),
-        modul.modulId
-      ])
-    );
+    return new Map(module.map((modul) => [modul.modulnummer.toLowerCase(), modul.modulId]));
   }
 
   // Wandelt den Frontend-Status in den Backend-Status um
@@ -438,7 +496,7 @@ export class Semesterplan implements OnInit {
     modul: Modul,
     semesterplanId: number,
     modulId: number,
-    versuchsnummer: number
+    versuchsnummer: number,
   ): BelegungRequest {
     const status = this.mapStatusZumBackend(modul.statusText);
 
@@ -446,89 +504,26 @@ export class Semesterplan implements OnInit {
       semesterplanId: semesterplanId,
       modulId: modulId,
       status: status,
-      teilnote: status === 'bestanden'
-        ? modul.note ?? null
-        : null,
-      versuchsnummer: versuchsnummer
+      teilnote: status === 'bestanden' ? (modul.note ?? null) : null,
+      versuchsnummer: versuchsnummer,
     };
-  }
-   // Erstellt neu hinzugefügte Semester im Backend
-  private async neueSemesterSpeichern(): Promise<void> {
-    const gespeicherteSemester =
-      this.semesterplanService.getGespeicherteSemesterListe();
-
-    const sortierteSemester = [...this.personalSemesterListe]
-      .sort((a, b) => a.nummer - b.nummer);
-
-   for (const semester of sortierteSemester) {
-    const gespeichertesSemester = gespeicherteSemester.find(
-      (gespeichert) => gespeichert.nummer === semester.nummer
-    );
-
-    // ID eines bereits vorhandenen Semesterplans übernehmen
-    if (gespeichertesSemester) {
-      semester.semesterplanId =
-        gespeichertesSemester.semesterplanId;
-
-      continue;
-    }
-
-    // Neuen Semesterplan im Backend erstellen
-    const response = await firstValueFrom(
-      this.semesterplanService.createSemesterplan()
-    );
-
-    if (response.semester !== semester.nummer) {
-      throw new Error(
-        'Die Semesterzahl stimmt nicht mit dem Backend überein.'
-      );
-    }
-      semester.semesterplanId = response.semesterplanId;
-    }
-  }
-
-  // Löscht entfernte Semesterpläne im Backend
-  private async entfernteSemesterLoeschen(): Promise<void> {
-    const gespeicherteSemester =
-      this.semesterplanService.getGespeicherteSemesterListe();
-
-    const entfernteSemester = gespeicherteSemester
-      .filter((semester) =>
-        !this.personalSemesterListe.some(
-          (aktuell) => aktuell.nummer === semester.nummer
-        )
-      )
-      .sort((a, b) => b.nummer - a.nummer);
-
-    for (const semester of entfernteSemester) {
-      await firstValueFrom(
-        this.semesterplanService.deleteSemesterplan()
-      );
-    }
   }
 
   // Löscht entfernte Belegungen aus weiterhin bestehenden Semesterplänen
   private async entfernteBelegungenLoeschen(): Promise<void> {
-    const gespeicherteModuleMap =
-      this.semesterplanService.getGespeicherteModuleMap();
+    const gespeicherteModuleMap = this.semesterplanService.getGespeicherteModuleMap();
 
     for (const semester of this.personalSemesterListe) {
-      const gespeicherteModule =
-        gespeicherteModuleMap[semester.nummer] ?? [];
+      const gespeicherteModule = gespeicherteModuleMap[semester.nummer] ?? [];
 
-      const aktuelleModule =
-        this.personalGeplanteModuleMap[semester.nummer] ?? [];
+      const aktuelleModule = this.personalGeplanteModuleMap[semester.nummer] ?? [];
 
       for (const modul of gespeicherteModule) {
         if (
           modul.belegungId !== undefined &&
-          !aktuelleModule.some(
-            (aktuell) => aktuell.belegungId === modul.belegungId
-          )
+          !aktuelleModule.some((aktuell) => aktuell.belegungId === modul.belegungId)
         ) {
-          await firstValueFrom(
-            this.belegungService.deleteBelegung(modul.belegungId)
-          );
+          await firstValueFrom(this.belegungService.deleteBelegung(modul.belegungId));
         }
       }
     }
@@ -537,18 +532,15 @@ export class Semesterplan implements OnInit {
   // Erstellt neue Belegungen im Backend
   private async neueBelegungenSpeichern(
     semester: SemesterInfo,
-    modulIds: Map<string, number>
+    modulIds: Map<string, number>,
   ): Promise<void> {
     const semesterplanId = semester.semesterplanId;
 
     if (semesterplanId === undefined) {
-      throw new Error(
-        `Für Semester ${semester.nummer} fehlt die Semesterplan-ID.`
-      );
+      throw new Error(`Für Semester ${semester.nummer} fehlt die Semesterplan-ID.`);
     }
 
-    const module =
-      this.personalGeplanteModuleMap[semester.nummer] ?? [];
+    const module = this.personalGeplanteModuleMap[semester.nummer] ?? [];
 
     for (const modul of module) {
       // Bereits gespeicherte Belegungen überspringen
@@ -557,21 +549,17 @@ export class Semesterplan implements OnInit {
       }
 
       // Tatsächliche Modul-ID aus dem Backend ermitteln
-      const modulId = modulIds.get(
-        modul.modulnummer.toLowerCase()
-      );
+      const modulId = modulIds.get(modul.modulnummer.toLowerCase());
 
       if (modulId === undefined) {
-        throw new Error(
-          `Modul ${modul.modulnummer} wurde nicht gefunden.`
-        );
+        throw new Error(`Modul ${modul.modulnummer} wurde nicht gefunden.`);
       }
 
       const request = this.belegungRequestErstellen(
         modul,
         semesterplanId,
         modulId,
-        modul.versuchsnummer ?? 1
+        modul.versuchsnummer ?? 1,
       );
 
       // Neue Belegung im Backend erstellen
@@ -579,8 +567,8 @@ export class Semesterplan implements OnInit {
         this.belegungService.createBelegung({
           ...request,
           status: 'belegt',
-          teilnote: null
-        })
+          teilnote: null,
+        }),
       );
 
       // IDs der gespeicherten Belegung übernehmen
@@ -590,35 +578,23 @@ export class Semesterplan implements OnInit {
 
       // Bereits eingetragene Note oder Status speichern
       if (request.status !== 'belegt') {
-        await firstValueFrom(
-          this.belegungService.updateBelegung(
-            response.belegungId,
-            request
-          )
-        );
+        await firstValueFrom(this.belegungService.updateBelegung(response.belegungId, request));
       }
     }
   }
   // Aktualisiert bestehende Belegungen im Backend
-  private async bestehendeBelegungenAktualisieren(
-    semester: SemesterInfo
-  ): Promise<void> {
+  private async bestehendeBelegungenAktualisieren(semester: SemesterInfo): Promise<void> {
     const semesterplanId = semester.semesterplanId;
 
     if (semesterplanId === undefined) {
-      throw new Error(
-        `Für Semester ${semester.nummer} fehlt die Semesterplan-ID.`
-      );
+      throw new Error(`Für Semester ${semester.nummer} fehlt die Semesterplan-ID.`);
     }
 
-    const gespeicherteModuleMap =
-      this.semesterplanService.getGespeicherteModuleMap();
+    const gespeicherteModuleMap = this.semesterplanService.getGespeicherteModuleMap();
 
-    const gespeicherteModule =
-      gespeicherteModuleMap[semester.nummer] ?? [];
+    const gespeicherteModule = gespeicherteModuleMap[semester.nummer] ?? [];
 
-    const aktuelleModule =
-      this.personalGeplanteModuleMap[semester.nummer] ?? [];
+    const aktuelleModule = this.personalGeplanteModuleMap[semester.nummer] ?? [];
 
     for (const modul of aktuelleModule) {
       // Neue Belegungen überspringen
@@ -628,8 +604,7 @@ export class Semesterplan implements OnInit {
 
       // Ursprünglich gespeicherte Belegung suchen
       const gespeichertesModul = gespeicherteModule.find(
-        (gespeichert) =>
-          gespeichert.belegungId === modul.belegungId
+        (gespeichert) => gespeichert.belegungId === modul.belegungId,
       );
 
       if (!gespeichertesModul) {
@@ -651,26 +626,18 @@ export class Semesterplan implements OnInit {
         modul,
         semesterplanId,
         modul.modulId,
-        modul.versuchsnummer ?? 1
+        modul.versuchsnummer ?? 1,
       );
 
       // Bestehende Belegung aktualisieren
-      await firstValueFrom(
-        this.belegungService.updateBelegung(
-          modul.belegungId,
-          request
-        )
-      );
+      await firstValueFrom(this.belegungService.updateBelegung(modul.belegungId, request));
     }
   }
   // Prüft ob die gespeicherten Semesterpläne noch aktuell sind
   private async datenbankstandPruefen(): Promise<void> {
-    const gespeicherteSemester =
-      this.semesterplanService.getGespeicherteSemesterListe();
+    const gespeicherteSemester = this.semesterplanService.getGespeicherteSemesterListe();
 
-    const aktuelleSemester = await firstValueFrom(
-      this.semesterplanService.getSemesterplan()
-    );
+    const aktuelleSemester = await firstValueFrom(this.semesterplanService.getSemesterplan());
 
     const gespeicherteIds = gespeicherteSemester
       .map((semester) => semester.semesterplanId)
@@ -680,21 +647,13 @@ export class Semesterplan implements OnInit {
       .map((semester) => semester.semesterplanId)
       .sort((a, b) => a - b);
 
-    if (
-      JSON.stringify(gespeicherteIds) !==
-      JSON.stringify(aktuelleIds)
-    ) {
-      throw new Error(
-        'Die Semesterpläne wurden zwischenzeitlich verändert.'
-      );
+    if (JSON.stringify(gespeicherteIds) !== JSON.stringify(aktuelleIds)) {
+      throw new Error('Die Semesterpläne wurden zwischenzeitlich verändert.');
     }
   }
   // Speichert die Änderungen am persönlichen Semesterplan
   async aenderungenSpeichern(): Promise<void> {
-    if (
-      this.bearbeitungGesperrt ||
-      !this.hatUngespeicherteAenderungen
-    ) {
+    if (this.bearbeitungGesperrt || !this.hatUngespeicherteAenderungen) {
       return;
     }
 
@@ -708,18 +667,11 @@ export class Semesterplan implements OnInit {
       // Tatsächliche Modul-IDs aus dem Backend laden
       const modulIds = await this.modulIdsLaden();
 
-      // Entfernte Semesterpläne löschen
-      await this.entfernteSemesterLoeschen();
-
       // Entfernte Belegungen löschen
       await this.entfernteBelegungenLoeschen();
 
-      // Neue Semesterpläne erstellen
-      await this.neueSemesterSpeichern();
-
       // Semester aufsteigend sortieren
-      const sortierteSemester = [...this.personalSemesterListe]
-        .sort((a, b) => a.nummer - b.nummer);
+      const sortierteSemester = [...this.personalSemesterListe].sort((a, b) => a.nummer - b.nummer);
 
       for (const semester of sortierteSemester) {
         // Bestehende Belegungen aktualisieren
@@ -730,21 +682,13 @@ export class Semesterplan implements OnInit {
       }
 
       // Aktuellen Stand aus dem Backend laden
-      const semesterplaene = await firstValueFrom(
-        this.semesterplanService.getSemesterplan()
-      );
+      const semesterplaene = await firstValueFrom(this.semesterplanService.getSemesterplan());
 
-      this.semesterplanService.semesterplaeneUebernehmen(
-        semesterplaene
-      );
+      this.semesterplanService.semesterplaeneUebernehmen(semesterplaene);
 
       this.datenbankstandGueltig = true;
 
-      this.zeigeFeedback(
-        'Änderungen am Semesterplan wurden erfolgreich gespeichert.',
-        'success'
-      );
-
+      this.zeigeFeedback('Änderungen am Semesterplan wurden erfolgreich gespeichert.', 'success');
     } catch (error) {
       this.datenbankstandGueltig = false;
 
@@ -753,42 +697,29 @@ export class Semesterplan implements OnInit {
 
       // Nach einem Fehler den tatsächlichen Datenbankstand laden
       try {
-        const semesterplaene = await firstValueFrom(
-          this.semesterplanService.getSemesterplan()
-        );
+        const semesterplaene = await firstValueFrom(this.semesterplanService.getSemesterplan());
 
-        this.semesterplanService.semesterplaeneUebernehmen(
-          semesterplaene
-        );
-        
-        this.datenbankstandGueltig = false;
+        this.semesterplanService.semesterplaeneUebernehmen(semesterplaene);
 
-        this.zeigeFeedback(
-          `${fehlermeldung} Der aktuelle Datenbankstand wurde geladen.`,
-          'error'
-        );
+        this.datenbankstandGueltig = true;
 
+        this.zeigeFeedback(`${fehlermeldung} Der aktuelle Datenbankstand wurde geladen.`, 'error');
       } catch (ladeFehler) {
         console.error('Fehler beim erneuten Laden:', ladeFehler);
 
         this.zeigeFeedback(
           `${fehlermeldung} Bitte lade die Seite neu, bevor du weitere Änderungen vornimmst.`,
-          'error'
+          'error',
         );
       }
-
     } finally {
       if (
         this.selectedSemester !== null &&
-        !this.personalSemesterListe.some(
-          (semester) => semester.nummer === this.selectedSemester
-        )
+        !this.personalSemesterListe.some((semester) => semester.nummer === this.selectedSemester)
       ) {
         this.selectedSemester =
           this.personalSemesterListe.length > 0
-            ? this.personalSemesterListe[
-                this.personalSemesterListe.length - 1
-              ].nummer
+            ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
             : null;
       }
 
