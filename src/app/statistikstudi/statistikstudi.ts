@@ -1,17 +1,31 @@
 import { Component, inject, OnInit, signal, DestroyRef } from '@angular/core';
 import { SemesterplanService } from '../services/semesterplan.service';
+import type { SemesterplanResponse } from '../services/semesterplan.service';
 import { UserService } from '../services/user.service';
+import { AuthService } from '../shared/auth.service';
+
 import type { Modul } from '../semesterplan/semesterplan';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntil } from 'rxjs';
 
 
-//Ordnet Module zu jeweilige Semester
+// Enthält nur die für die Statistik benötigten Moduldaten
+interface StatistikModul {
+  modulId: number;
+  modulnummer: string;
+  modulBezeichnung: string;
+  ects: number;
+  statusText?: string;
+  stupo: number | null;
+}
+// Ordnet Module den jeweiligen Semestern zu
 export interface StatistikSemester {
   nummer: number;
-  module: Modul[];
+  module: StatistikModul[];
   richtwert: number;
 }
+
 // Enthält Werte des gesamten Studienfortschritts für task 272
 export interface Studienfortschritt {
   gesamtEcts: number; 
@@ -43,6 +57,11 @@ export class Statistikstudi implements OnInit {
   private semesterplanService = inject(SemesterplanService);
   private userService = inject(UserService);
   private destroyRef = inject(DestroyRef);
+  private authService = inject(AuthService);
+
+  //Gespeicherte Semesterpläne und Belegungen aus dem Backend
+  readonly gespeicherteSemesterplaene =
+  signal<SemesterplanResponse[]>([]);
 
   // Individuelle StuPO der Studentin
    readonly stupoJahr = signal<number | null>(null);
@@ -57,8 +76,33 @@ export class Statistikstudi implements OnInit {
 
       //  Lädt die indv. StuPO aus dem Profil der angemeldeten Studentin
 ngOnInit(): void {
-  this.userService.getProfil()
+
+  // Reagiert auf eine Anmeldung oder Abmeldung
+  this.authService.loggedInChange
     .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe(() => {
+      this.statistikZuruecksetzen();
+      this.ladeDatenDerStudentin();
+    });
+
+  this.ladeDatenDerStudentin();
+}
+
+// Lädt ausschließlich Daten einer angemeldeten Studentin
+//laufende Profilanfrage und die laufende Belegungsanfrage 
+// sollen bei einem Wechsel 
+// des Anmeldestatus abgebrochen werden
+private ladeDatenDerStudentin(): void {
+
+  if (this.authService.getRole() !== 'student') {
+    return;
+  }
+
+  this.stupoHinweis.set('Die individuelle StuPO wird geladen.');
+
+  this.ladeGespeicherteBelegungen();
+  this.userService.getProfil()
+    .pipe( takeUntil(this.authService.loggedInChange),takeUntilDestroyed(this.destroyRef))
     .subscribe({
       next: profil => {
        
@@ -90,6 +134,28 @@ ngOnInit(): void {
     });
 }
 
+//Lädt die gespeicherten Belegungen aus dem Backend
+private ladeGespeicherteBelegungen(): void {
+  this.semesterplanService.getSemesterplan()
+    .pipe(takeUntil(this.authService.loggedInChange),takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+      next: semesterplaene => {
+        this.gespeicherteSemesterplaene.set(semesterplaene);
+      },
+      error: () => {
+        this.gespeicherteSemesterplaene.set([]);
+        console.error('Fehler beim Laden der Belegungen.');
+      }
+    });
+}
+// Entfernt die Statistikdaten beim Wechsel des Anmeldestatus
+private statistikZuruecksetzen(): void {
+  this.gespeicherteSemesterplaene.set([]);
+  this.stupoJahr.set(null);
+  this.stupoHinweis.set('Bitte melde dich an.');
+  this.activeFilter = 'bestanden';
+}
+
 //Prüft ob Module für die indv. StuPO hinterlegt sind
 //Wird jetzt vereinfacht damit filter sich nicht wiederholt task 272
 get hatStupoModulliste(): boolean {
@@ -97,31 +163,69 @@ get hatStupoModulliste(): boolean {
 }
   get semesterListe(): StatistikSemester[] {
 
-    return this.semesterplanService.personalSemesterListe.map(
-      semester => ({
-        nummer: semester.nummer,
-        richtwert:semester.richtwert_ects,
-        module:
-          this.semesterplanService.personalGeplanteModuleMap[
-            semester.nummer
-          ] || []
+    return this.gespeicherteSemesterplaene().map(
+      semesterplan => ({
+  
+        nummer: semesterplan.semester,
+        richtwert: 30,
+  
+        module: [...semesterplan.belegungen]
+          .sort((a, b) =>
+            (b.versuchsnummer ?? 0) -
+            (a.versuchsnummer ?? 0)
+          )
+          .map(belegung => ({
+  
+            modulId: belegung.modulId,
+            modulnummer: belegung.modulnummer,
+            modulBezeichnung: belegung.modulName,
+            ects: belegung.ects,
+            stupo: this.stupoJahr(),
+  
+            statusText: this.mapModulstatus(belegung.status)
+  
+          }))
       })
     );
   }
   
+  // Überträgt den Backend-Status in das Frontend-Format
+private mapModulstatus(status: string): string {
+  const normalisiert = status?.trim().toLowerCase()
+    .replace(/[_-]+/g, ' ');
+
+  switch (normalisiert) {
+    case 'bestanden':
+      return 'bestanden';
+
+    case 'nicht bestanden':
+    case 'durchgefallen':
+      return 'nicht bestanden';
+
+    case 'belegt':
+      return 'belegt';
+
+    case 'geplant':
+      return 'geplant';
+
+    default:
+      return normalisiert || 'Status unbekannt';
+  }
+}
+
   // Erstellt einen eindeutigen Modulschlüssel anhand der StuPO und Modulnummer
-private modulSchluessel(modul: Modul): string { return `${modul.stupo}:${modul.modulnummer.trim().toLowerCase()}`;}
+private modulSchluessel(modul: StatistikModul): string { return `${modul.stupo}:${modul.modulnummer.trim().toLowerCase()}`;}
 
 //KORREKTUR
 // Ordnet jedes Modul eindeutig einem Semester zu
 private get eindeutigeModulZuordnungen(): Map<
   string,
-  { semesterNummer: number; modul: Modul }
+  { semesterNummer: number; modul: StatistikModul }
 > {
 
   const moduleMap = new Map<
     string,
-    { semesterNummer: number; modul: Modul }
+    { semesterNummer: number; modul: StatistikModul }
   >();
 
   const semesterListe = [...this.semesterListe]
@@ -153,20 +257,20 @@ private get eindeutigeModulZuordnungen(): Map<
 }
 
 // Gibt alle eingeplanten Module ohne Mehrfachzählung zurück
-get alleGeplantenModule(): Modul[] {
+get alleGeplantenModule(): StatistikModul[] {
   return Array.from(
     this.eindeutigeModulZuordnungen.values()
   ).map(eintrag => eintrag.modul);
 }
 
  // Gibt alle bestandenen Module zurück
- get bestandeneModule(): Modul[] {
+ get bestandeneModule(): StatistikModul[] {
   return this.alleGeplantenModule.filter( modul => modul.statusText === 'bestanden');
 }
 
  //Gibt alle offen Module aus Sem. von der Stupo zurück
-  get offeneModule(): Modul[] {
-  const moduleMap = new Map<string, Modul>();
+  get offeneModule(): StatistikModul[] {
+  const moduleMap = new Map<string, StatistikModul>();
 
   // Bereits eingeplante Module übernehmen
   for (const modul of this.alleGeplantenModule) {
@@ -246,7 +350,7 @@ get studienfortschritt(): Studienfortschritt | null {
 }
 
  // Gibt die Module dem ausgewählten Filter zurück
-get angezeigteModule(): Modul[] {
+get angezeigteModule(): StatistikModul[] {
   return this.activeFilter === 'bestanden'
     ? this.bestandeneModule
     : this.offeneModule;
