@@ -11,6 +11,26 @@
       </p>
     </header>
 
+    <!-- Ladeanzeige -->
+    <p *ngIf="istAmLaden"
+    class="lade-meldung"
+    role="status"> Dein Studienfortschritt wird geladen ...
+    </p>
+
+    <!-- Fehlermeldung -->
+    <p *ngIf="!istAmLaden && ladeFehler()"
+     class="fehler-meldung"
+     role="alert"> Dein Studienfortschritt konnte nicht geladen werden.
+            Bitte versuche es erneut.
+    </p>
+
+    <!-- Erfolgsmeldung -->
+  <p *ngIf="erfolgreichGeladen"
+    class="erfolgs-meldung"
+    role="status"> Deine Studienfortschrittsdaten wurden erfolgreich geladen.
+  </p>
+
+  <ng-container *ngIf="erfolgreichGeladen">
     <!-- Hinweis zur verwendeten StuPO -->
 <p class="stupo-hinweis" role="status">
   {{ stupoHinweis() }}
@@ -279,4 +299,5 @@ role="status">
 </p>
 
 </section> -->
+</ng-container>
   </div>
