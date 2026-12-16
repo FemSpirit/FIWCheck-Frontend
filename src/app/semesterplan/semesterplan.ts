@@ -20,6 +20,7 @@ export interface Modul {
   statusText?: string;
   note?: number;
   versuchsnummer?: number | null;
+  gesamtnotenrelevant?: boolean;
 }
 
 export interface SemesterInfo {
@@ -41,7 +42,7 @@ export class Semesterplan implements OnInit {
   private belegungService = inject(BelegungService);
   private modulService = inject(ModulService);
   private cdr = inject(ChangeDetectorRef);
-  activeTab: 'vorschlag' | 'personal' = 'personal';
+  activeTab: 'vorschlag' | 'personal'| 'noten' = 'personal';
   selectedSemester: number | null = null;
 
   get alleModuleBasis(): Modul[] {
@@ -159,16 +160,18 @@ export class Semesterplan implements OnInit {
     );
   }
 
-  setTab(tab: 'vorschlag' | 'personal'): void {
-    this.activeTab = tab;
-    if (tab === 'vorschlag') {
-      this.selectedSemester = 1;
-    } else {
-      this.selectedSemester =
-        this.personalSemesterListe.length > 0
-          ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
-          : null;
-    }
+  setTab(tab: 'vorschlag' | 'personal' | 'noten'): void {
+  this.activeTab = tab;
+
+  if (tab === 'vorschlag') {
+    this.selectedSemester = 1;
+  } else if (tab === 'personal') {
+    this.selectedSemester =
+      this.personalSemesterListe.length > 0
+        ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
+        : null;
+  }
+
   }
 
   selectSemester(nummer: number): void {

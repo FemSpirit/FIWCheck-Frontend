@@ -15,6 +15,7 @@ export interface BelegungResponse {
   status: string;
   teilnote: number | null;
   versuchsnummer: number | null;
+  gesamtnotenrelevant: boolean;
 }
 
 export interface SemesterplanResponse {
@@ -482,6 +483,7 @@ export class SemesterplanService {
       statusText: this.mapStatus(belegung.status),
       note: belegung.teilnote ?? undefined,
       versuchsnummer: belegung.versuchsnummer,
+      gesamtnotenrelevant: belegung.gesamtnotenrelevant,
     };
   }
 

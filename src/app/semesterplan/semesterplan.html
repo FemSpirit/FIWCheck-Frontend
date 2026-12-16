@@ -8,42 +8,27 @@
 
   <!-- Tab-Steuerung als lange Buttons | personal/vorschlag -->
   <div class="tab-bar">
-    <button
-      type="button"
-      class="tab-btn"
-      [class.active]="activeTab === 'personal'"
-      (click)="setTab('personal')"
-    >
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'personal'" (click)="setTab('personal')">
       Deine persönliche Planung
     </button>
-    <button
-      type="button"
-      class="tab-btn"
-      [class.active]="activeTab === 'vorschlag'"
-      (click)="setTab('vorschlag')"
-    >
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'vorschlag'" (click)="setTab('vorschlag')">
       Algorithmischer Vorschlag für die Semesterplanung
+    </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'noten'" (click)="setTab('noten')">
+      Noten
     </button>
   </div>
 
   <!-- Semester-Karten Grid -->
-  <section class="semester-grid">
-    <div
-      *ngFor="let sem of aktuelleSemesterListe; let isLast = last"
-      class="semester-card"
-      [class.selected]="selectedSemester === sem.nummer"
-      (click)="selectSemester(sem.nummer)"
-    >
+  <section class="semester-grid" *ngIf="activeTab !== 'noten'">
+    <div *ngFor="let sem of aktuelleSemesterListe; let isLast = last" class="semester-card"
+      [class.selected]="selectedSemester === sem.nummer" (click)="selectSemester(sem.nummer)">
+
       <div class="card-header">
         <div class="card-header-top">
           <span class="sem-title">{{ sem.nummer }}. Semester</span>
-          <button
-            *ngIf="activeTab === 'personal' && isLast"
-            type="button"
-            class="btn-delete-semester"
-            title="Letztes Semester entfernen"
-            (click)="letztesSemesterEntfernen($event)"
-          >
+          <button *ngIf="activeTab === 'personal' && isLast" type="button" class="btn-delete-semester"
+            title="Letztes Semester entfernen" (click)="letztesSemesterEntfernen($event)">
             ×
           </button>
         </div>
@@ -63,92 +48,59 @@
     </div>
 
     <!-- Kasten: neues Semester hinzufügen + -->
-    <button
-      *ngIf="activeTab === 'personal'"
-      type="button"
-      class="add-semester-card"
-      (click)="neuesSemesterHinzufuegen()"
-    >
+    <button *ngIf="activeTab === 'personal'" type="button" class="add-semester-card"
+      (click)="neuesSemesterHinzufuegen()">
       <span class="add-semester-text">neues Semester<br />hinzufügen</span>
       <span class="add-semester-plus">+</span>
     </button>
   </section>
 
   <!-- Banner für ausgewähltes Semester -->
-  <section
-    class="selected-semester-banner"
-    *ngIf="selectedSemester !== null; else keinSemesterBanner"
-  >
+  <section class="selected-semester-banner"
+    *ngIf="activeTab !== 'noten' && selectedSemester !== null; else keinSemesterBanner">
     <h2>{{ selectedSemester }}. Semester</h2>
     <p>Hier planst du deine Module für dieses Semester.</p>
   </section>
 
   <ng-template #keinSemesterBanner>
-    <section class="selected-semester-banner">
+    <section class="selected-semester-banner" *ngIf="activeTab !== 'noten'">
       <h2>Noch kein Semester angelegt</h2>
       <p>Klicke oben auf „neues Semester hinzufügen +“, um mit dem 1. Semester zu starten.</p>
 
       <!-- Falls alle Semester entfernt wurden, trotzdem Speichern/Verwerfen ermöglichen -->
-      <div
-        class="card-actions-footer"
-        *ngIf="activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)"
-      >
+      <div class="card-actions-footer"
+        *ngIf="activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)">
         <div class="card-feedback">
           <span *ngIf="hatUngespeicherteAenderungen && !statusMeldung" class="unsaved-hint">
             Ungespeicherte Änderungen
           </span>
 
-          <div
-            *ngIf="statusMeldung"
-            class="inline-feedback"
-            [ngClass]="'feedback-' + statusTyp"
-            [attr.role]="statusTyp === 'error' ? 'alert' : 'status'"
-            aria-live="polite"
-          >
+          <div *ngIf="statusMeldung" class="inline-feedback" [ngClass]="'feedback-' + statusTyp"
+            [attr.role]="statusTyp === 'error' ? 'alert' : 'status'" aria-live="polite">
             <span>{{ statusMeldung }}</span>
-            <button
-              type="button"
-              class="feedback-close-btn"
-              aria-label="Meldung schließen"
-              (click)="meldungSchliessen()"
-            >
+            <button type="button" class="feedback-close-btn" aria-label="Meldung schließen"
+              (click)="meldungSchliessen()">
               ×
             </button>
           </div>
         </div>
 
         <div class="card-action-buttons" *ngIf="hatUngespeicherteAenderungen">
-          <button
-            type="button"
-            class="btn-discard"
-            [disabled]="istAmSpeichern"
-            (click)="aenderungenVerwerfen()"
-          >
+          <button type="button" class="btn-discard" [disabled]="istAmSpeichern" (click)="aenderungenVerwerfen()">
             Änderungen verwerfen
           </button>
 
-          <button
-            type="button"
-            class="btn-save"
-            [disabled]="istAmSpeichern"
-            (click)="aenderungenSpeichern()"
-          >
+          <button type="button" class="btn-save" [disabled]="istAmSpeichern" (click)="aenderungenSpeichern()">
             {{ istAmSpeichern ? 'Speichert…' : 'Änderungen speichern' }}
           </button>
         </div>
       </div>
     </section>
   </ng-template>
-
   <!-- Geplante Module für das ausgewählte Semester -->
-  <section
-    class="module-section card-box"
-    *ngIf="
-      selectedSemester !== null &&
-      (getGeplanteModule(selectedSemester).length > 0 ||
-        (activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)))
-    "
-  >
+  <section class="module-section card-box"
+    *ngIf="activeTab !== 'noten' && selectedSemester !== null &&
+      (getGeplanteModule(selectedSemester).length > 0 || (activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)))">
     <div class="section-header">
       <h3>Deine geplanten Module für dieses Semester</h3>
       <p *ngIf="activeTab === 'personal'">
@@ -159,41 +111,26 @@
       </p>
     </div>
 
-    <div
-      class="module-list"
-      *ngIf="getGeplanteModule(selectedSemester).length > 0; else keineGeplantenModule"
-    >
+    <div class="module-list" *ngIf="getGeplanteModule(selectedSemester).length > 0; else keineGeplantenModule">
       <div class="module-row" *ngFor="let mod of getGeplanteModule(selectedSemester)">
         <div class="module-info">
           <span class="module-name">
             {{ mod.modulBezeichnung }}
             @if (mod.modulId) {
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="lucide lucide-info info-icon"
-                role="button"
-                tabindex="0"
-                (click)="ModulDetailoeffnen(mod.modulId, $event)"
-                (keydown.enter)="ModulDetailoeffnen(mod.modulId, $event)"
-              >
-                <title>Moduldetails anzeigen</title>
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 16v-4" />
-                <path d="M12 8h.01" />
-              </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              class="lucide lucide-info info-icon" role="button" tabindex="0"
+              (click)="ModulDetailoeffnen(mod.modulId, $event)"
+              (keydown.enter)="ModulDetailoeffnen(mod.modulId, $event)">
+              <title>Moduldetails anzeigen</title>
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
             }
           </span>
 
-          <span class="module-meta"
-            >{{ mod.ects }} ECTS · {{ mod.statusText || 'belegt / geplant' }}
+          <span class="module-meta">{{ mod.ects }} ECTS · {{ mod.statusText || 'belegt / geplant' }}
             <ng-container *ngIf="mod.note !== undefined">
               · Note: {{ mod.note | number: '1.1-1' }}
             </ng-container>
@@ -203,43 +140,26 @@
         <div class="module-actions" *ngIf="activeTab === 'personal'">
           <!-- Wrapper für Button + aufklappendes Dropdown -->
           <div class="note-dropdown-wrapper">
-            <button
-              type="button"
-              class="btn-add-note"
-              (click)="toggleNotenDropdown(mod.modulnummer)"
-            >
+            <button type="button" class="btn-add-note" (click)="toggleNotenDropdown(mod.modulnummer)">
               {{
-                mod.note !== undefined || mod.statusText === 'nicht bestanden'
-                  ? 'Note ändern'
-                  : 'Note eintragen'
+              mod.note !== undefined || mod.statusText === 'nicht bestanden'
+              ? 'Note ändern'
+              : 'Note eintragen'
               }}
             </button>
 
             <!-- Dropdown-Liste -->
             <div class="note-dropdown-menu" *ngIf="offenesNotenModul === mod.modulnummer">
-              <button
-                type="button"
-                class="note-option"
-                *ngFor="let n of notenOptionen"
-                (click)="noteSetzen(mod, n)"
-              >
+              <button type="button" class="note-option" *ngFor="let n of notenOptionen" (click)="noteSetzen(mod, n)">
                 {{ n | number: '1.1-1' }}
               </button>
 
-              <button
-                type="button"
-                class="note-option note-option-clear"
-                (click)="noteSetzen(mod, 5.0)"
-              >
+              <button type="button" class="note-option note-option-clear" (click)="noteSetzen(mod, 5.0)">
                 Nicht bestanden
               </button>
 
-              <button
-                *ngIf="mod.note !== undefined || mod.statusText === 'nicht bestanden'"
-                type="button"
-                class="note-option note-option-clear-red"
-                (click)="noteSetzen(mod, undefined)"
-              >
+              <button *ngIf="mod.note !== undefined || mod.statusText === 'nicht bestanden'" type="button"
+                class="note-option note-option-clear-red" (click)="noteSetzen(mod, undefined)">
                 Note löschen
               </button>
             </div>
@@ -255,50 +175,28 @@
     </ng-template>
 
     <!-- Footer in der Karte: Rückmeldung + Verwerfen / Speichern (nur in persönlicher Planung) -->
-    <div
-      class="card-actions-footer"
-      *ngIf="activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)"
-    >
+    <div class="card-actions-footer"
+      *ngIf="activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)">
       <div class="card-feedback">
         <span *ngIf="hatUngespeicherteAenderungen && !statusMeldung" class="unsaved-hint">
           Ungespeicherte Änderungen
         </span>
 
-        <div
-          *ngIf="statusMeldung"
-          class="inline-feedback"
-          [ngClass]="'feedback-' + statusTyp"
-          [attr.role]="statusTyp === 'error' ? 'alert' : 'status'"
-          aria-live="polite"
-        >
+        <div *ngIf="statusMeldung" class="inline-feedback" [ngClass]="'feedback-' + statusTyp"
+          [attr.role]="statusTyp === 'error' ? 'alert' : 'status'" aria-live="polite">
           <span>{{ statusMeldung }}</span>
-          <button
-            type="button"
-            class="feedback-close-btn"
-            aria-label="Meldung schließen"
-            (click)="meldungSchliessen()"
-          >
+          <button type="button" class="feedback-close-btn" aria-label="Meldung schließen" (click)="meldungSchliessen()">
             ×
           </button>
         </div>
       </div>
 
       <div class="card-action-buttons" *ngIf="hatUngespeicherteAenderungen">
-        <button
-          type="button"
-          class="btn-discard"
-          [disabled]="istAmSpeichern"
-          (click)="aenderungenVerwerfen()"
-        >
+        <button type="button" class="btn-discard" [disabled]="istAmSpeichern" (click)="aenderungenVerwerfen()">
           Änderungen verwerfen
         </button>
 
-        <button
-          type="button"
-          class="btn-save"
-          [disabled]="istAmSpeichern"
-          (click)="aenderungenSpeichern()"
-        >
+        <button type="button" class="btn-save" [disabled]="istAmSpeichern" (click)="aenderungenSpeichern()">
           {{ istAmSpeichern ? 'Speichert…' : 'Änderungen speichern' }}
         </button>
       </div>
@@ -306,52 +204,33 @@
   </section>
 
   <!-- Module hinzufügen Liste (nur in persönlicher Planung wenn ein Semester ausgewählt ist) -->
-  <section
-    class="module-section card-box"
-    *ngIf="activeTab === 'personal' && selectedSemester !== null"
-  >
+  <section class="module-section card-box" *ngIf="activeTab === 'personal' && selectedSemester !== null">
     <div class="section-header">
       <h3>Module hinzufügen</h3>
       <p>Verfügbare Module für das {{ selectedSemester }}. Semester</p>
     </div>
 
-    <div
-      class="module-list"
-      *ngIf="gefilterteVerfuegbareModule.length > 0; else keineVerfuegbarenModule"
-    >
+    <div class="module-list" *ngIf="gefilterteVerfuegbareModule.length > 0; else keineVerfuegbarenModule">
       <div class="module-row" *ngFor="let mod of gefilterteVerfuegbareModule">
         <div class="module-info">
           <span class="module-name">
             {{ mod.modulBezeichnung }}
             @if (mod.modulId) {
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="lucide lucide-info info-icon"
-                role="button"
-                tabindex="0"
-                (click)="ModulDetailoeffnen(mod.modulId, $event)"
-                (keydown.enter)="ModulDetailoeffnen(mod.modulId, $event)"
-              >
-                <title>Moduldetails anzeigen</title>
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 16v-4" />
-                <path d="M12 8h.01" />
-              </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              class="lucide lucide-info info-icon" role="button" tabindex="0"
+              (click)="ModulDetailoeffnen(mod.modulId, $event)"
+              (keydown.enter)="ModulDetailoeffnen(mod.modulId, $event)">
+              <title>Moduldetails anzeigen</title>
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
             }
           </span>
 
-          <span class="module-meta"
-            >{{ mod.ects }} ECTS · laut StuPO im {{ mod.empfohlenesSemester }}. Semester des
-            Vollzeitstudiums</span
-          >
+          <span class="module-meta">{{ mod.ects }} ECTS · laut StuPO im {{ mod.empfohlenesSemester }}. Semester des
+            Vollzeitstudiums</span>
         </div>
         <button type="button" class="btn-add" (click)="modulHinzufuegen(mod)">+ Hinzufügen</button>
       </div>
@@ -364,28 +243,107 @@
 
   <!-- Bestätigungsmodal zum Entfernen eines Semesters -->
   @if (loeschModalOffen) {
-    <div class="modal-overlay" (click)="loeschenAbbrechen()" (keydown.escape)="loeschenAbbrechen()">
-      <div
-        class="delete-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="delete-modal-title"
-        (click)="$event.stopPropagation()"
-      >
-        <h2 id="delete-modal-title">Semester entfernen?</h2>
+  <div class="modal-overlay" (click)="loeschenAbbrechen()" (keydown.escape)="loeschenAbbrechen()">
+    <div class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title"
+      (click)="$event.stopPropagation()">
+      <h2 id="delete-modal-title">Semester entfernen?</h2>
 
-        <p>Möchtest du das letzte Semester und alle zugehörigen Belegungen wirklich entfernen?</p>
+      <p>Möchtest du das letzte Semester und alle zugehörigen Belegungen wirklich entfernen?</p>
 
-        <p>Dieser Vorgang kann nicht rückgängig gemacht werden.</p>
+      <p>Dieser Vorgang kann nicht rückgängig gemacht werden.</p>
 
-        <div class="modal-actions">
-          <button type="button" class="btn-discard" (click)="loeschenAbbrechen()">Abbrechen</button>
+      <div class="modal-actions">
+        <button type="button" class="btn-discard" (click)="loeschenAbbrechen()">Abbrechen</button>
 
-          <button type="button" class="btn-confirm-delete" (click)="loeschenBestaetigen()">
-            Semester entfernen
-          </button>
-        </div>
+        <button type="button" class="btn-confirm-delete" (click)="loeschenBestaetigen()">
+          Semester entfernen
+        </button>
       </div>
     </div>
+  </div>
   }
+
+  <!-- Notentab -->
+
+  <section class="selected-semester-banner" *ngIf="activeTab == 'noten'">
+    <h2>Vorhersage der Endnote</h2>
+    <p>Mit deinen angenommenen Schnitt in den restlichen Modulen liegt deine Endnote voraussichtlich bei: </p>
+    <div class="noten-wert">2,3</div>
+    <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
+  </section>
+
+  <section class="selected-semester-banner" *ngIf="activeTab == 'noten'">
+    <h2>bisher Gewichteter Notendurchnitt</h2>
+    <p>Mit deinen eingetragenen Noten liegt nach der Berechnung dein Schnitt bei: </p>
+    <div class="noten-wert">2,0</div>
+    <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
+  </section>
+  <!-- Notenübersicht -->
+  <section class="module-section card-box" *ngIf="activeTab === 'noten'">
+
+    <div class="section-header">
+      <h3>Eingetragene Ergebnisse</h3>
+    </div>
+
+    <div class="module-list">
+      <ng-container *ngFor="let sem of aktuelleSemesterListe">
+        <ng-container *ngFor="let mod of getGeplanteModule(sem.nummer)">
+
+          <div class="module-row">
+            <div class="module-info">
+              <span class="module-name">
+                {{ mod.modulBezeichnung }}
+              </span>
+
+              <span class="module-meta">
+                {{ mod.ects }} LP · {{ sem.nummer }}. Semester
+              </span>
+            </div>
+
+            <div class="grade-container">
+
+              <!-- Note anzeigen, wenn vorhanden -->
+              <strong class="grade-value" *ngIf="mod.note !== undefined">
+                {{ mod.note | number:'1.1-1' }}
+              </strong>
+
+              <!-- Hinweis nur bei vorhandener Note -->
+              <span class="grade-hint" *ngIf="mod.note !== undefined && mod.gesamtnotenrelevant === false">
+                - wird nicht mit in die Bachelor-Endnote eingerechnet
+              </span>
+
+              <!-- Note eintragen, wenn noch keine vorhanden -->
+              <div class="module-actions" *ngIf="mod.note === undefined">
+  <div class="note-dropdown-wrapper">
+
+    <button type="button" class="btn-add-note note-select-button"
+      (click)="toggleNotenDropdown(mod.modulnummer)">
+      <span>Note eintragen</span>
+      <span class="dropdown-arrow">▾</span>
+    </button>
+
+    <div class="note-dropdown-menu"
+      *ngIf="offenesNotenModul === mod.modulnummer">
+
+      <button type="button" class="note-option"
+        *ngFor="let n of notenOptionen"
+        (click)="noteSetzen(mod, n)">
+        {{ n | number:'1.1-1' }}
+      </button>
+
+      <button type="button" class="note-option note-option-clear"
+        (click)="noteSetzen(mod, 5.0)">
+        Nicht bestanden
+      </button>
+    </div>
+
+  </div>
 </div>
+
+            </div>
+          </div>
+
+        </ng-container>
+      </ng-container>
+    </div>
+  </section>
