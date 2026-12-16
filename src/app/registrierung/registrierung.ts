@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { ReactiveFormsModule, Validators, FormControl, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { User } from '../shared/user';
@@ -39,13 +39,63 @@ export class Registrierung {
       Validators.email,
       Validators.pattern('^[a-zA-Z0-9._%+-]+@(student\\.)?htw-berlin\\.de$')
     ]),
-    role: new FormControl('', Validators.required)
+    role: new FormControl('', Validators.required),
+    stupoId: new FormControl<number | null>(null),
+    vollzeit: new FormControl<boolean | null>(null),
+    startsemester: new FormControl<string | null>(null)
   });
 
   roles = ['lecturer', 'student'];
+
+  // Auswahllisten für die Studieninformationen
+  stupoOptionen = [
+    { id: 1, label: 'StuPO 2024' },
+    { id: 2, label: 'StuPO 2014' }
+  ];
+  vollzeitOptionen = [
+    { value: true, label: 'Vollzeit' },
+    { value: false, label: 'Teilzeit' }
+  ];
+  semesterOptionen = [
+    'WiSe 2026/27', 'WiSe 2025/26', 'WiSe 2024/25', 'WiSe 2023/24', 'WiSe 2022/23',
+    'WiSe 2021/22', 'WiSe 2020/21', 'WiSe 2019/20', 'WiSe 2018/19', 'WiSe 2017/18',
+    'WiSe 2016/17', 'WiSe 2015/16', 'WiSe 2014/15'
+  ];
+
   hide = true;
   hide2 = true;
   user!: User;
+
+  constructor() {
+    // Bei jedem Wechsel der Rolle werden die Pflichtfelder neu festgelegt
+    this.registerForm.controls.role.valueChanges.subscribe((rolle) => {
+      this.aktualisiereStudieninformationen(rolle === 'student');
+    });
+  }
+
+  // Zeigt die Studieninformationen nur bei der Rolle student
+  isStudent(): boolean {
+    return this.registerForm.controls.role.value === 'student';
+  }
+
+  // Macht die drei Felder für Studierende zu Pflichtfeldern, für alle anderen nicht
+  private aktualisiereStudieninformationen(istStudent: boolean): void {
+    const felder: AbstractControl[] = [
+      this.registerForm.controls.stupoId,
+      this.registerForm.controls.vollzeit,
+      this.registerForm.controls.startsemester
+    ];
+
+    for (const feld of felder) {
+      if (istStudent) {
+        feld.setValidators(Validators.required);
+      } else {
+        feld.clearValidators();
+        feld.reset();
+      }
+      feld.updateValueAndValidity();
+    }
+  }
 
   valid(): boolean {
     const check =
@@ -56,6 +106,9 @@ export class Registrierung {
       !this.registerForm.controls['password2'].hasError('minlength') &&
       !this.registerForm.controls['email'].hasError('required') &&
       !this.registerForm.controls['email'].hasError('email') &&
+      !this.registerForm.controls['stupoId'].hasError('required') &&
+      !this.registerForm.controls['vollzeit'].hasError('required') &&
+      !this.registerForm.controls['startsemester'].hasError('required') &&
       this.registerForm.value.password == this.registerForm.value.password2;
     console.log('valid : ', check);
     return check;
