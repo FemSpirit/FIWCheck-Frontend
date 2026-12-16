@@ -69,6 +69,25 @@ export class Statistikstudi implements OnInit {
   // Hinweis zur Verfügbarkeit der StuPO
    readonly stupoHinweis = signal('Die individuelle StuPO wird geladen.');
 
+  // Ladezustände der Profil und Belegungsanfragen
+   readonly profilWirdGeladen = signal(false);
+   readonly belegungenWerdenGeladen = signal(false);
+
+  // Fehlerzustand beim Laden der Statistik
+   readonly ladeFehler = signal(false);
+
+  // Prüft ob noch Daten aus dem Backend geladen werden
+  get istAmLaden(): boolean {
+  return this.profilWirdGeladen() ||
+         this.belegungenWerdenGeladen();
+} 
+   // Prüft, ob alle Statistikdaten erfolgreich geladen wurden
+    get erfolgreichGeladen(): boolean {
+    return this.authService.getRole() === 'student' &&
+         !this.istAmLaden &&
+         !this.ladeFehler();
+} 
+
   // Steuert die Anzeige der bestandenen oder offenen Module
    activeFilter: 'bestanden' | 'offen' = 'bestanden';
 
@@ -97,6 +116,9 @@ private ladeDatenDerStudentin(): void {
   if (this.authService.getRole() !== 'student') {
     return;
   }
+  this.ladeFehler.set(false);
+  this.profilWirdGeladen.set(true);
+  this.belegungenWerdenGeladen.set(true);
 
   this.stupoHinweis.set('Die individuelle StuPO wird geladen.');
 
@@ -105,6 +127,8 @@ private ladeDatenDerStudentin(): void {
     .pipe( takeUntil(this.authService.loggedInChange),takeUntilDestroyed(this.destroyRef))
     .subscribe({
       next: profil => {
+
+          this.profilWirdGeladen.set(false);
        
         const treffer = String(profil.stupoGueltigAb ?? '')
           .match(/\b(2014|2024)\b/);
@@ -125,6 +149,9 @@ private ladeDatenDerStudentin(): void {
       },
 
       error: (error) => {
+
+        this.profilWirdGeladen.set(false);
+        this.ladeFehler.set(true);
         console.error('Fehler beim Laden der StuPO:', error);
       
         this.stupoHinweis.set(
@@ -141,10 +168,13 @@ private ladeGespeicherteBelegungen(): void {
     .subscribe({
       next: semesterplaene => {
         this.gespeicherteSemesterplaene.set(semesterplaene);
+        this.belegungenWerdenGeladen.set(false);
       },
-      error: () => {
+      error: (error) => {
         this.gespeicherteSemesterplaene.set([]);
-        console.error('Fehler beim Laden der Belegungen.');
+        this.belegungenWerdenGeladen.set(false);
+        this.ladeFehler.set(true);
+        console.error('Fehler beim Laden der Belegungen.', error);
       }
     });
 }
@@ -152,6 +182,9 @@ private ladeGespeicherteBelegungen(): void {
 private statistikZuruecksetzen(): void {
   this.gespeicherteSemesterplaene.set([]);
   this.stupoJahr.set(null);
+  this.profilWirdGeladen.set(false);
+  this.belegungenWerdenGeladen.set(false);
+  this.ladeFehler.set(false);
   this.stupoHinweis.set('Bitte melde dich an.');
   this.activeFilter = 'bestanden';
 }
