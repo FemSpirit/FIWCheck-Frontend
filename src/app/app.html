@@ -1,7 +1,14 @@
 <div class="app-layout">
+  <a
+  class="skip-link"
+    href="#main-content"
+    (click)="$event.preventDefault(); mainContent.focus()"
+  >
+    Zum Hauptinhalt springen
+  </a>
   <app-sidebar></app-sidebar>
 
-  <main class="main-content">
+  <main class="main-content" id="main-content" tabindex="-1" #mainContent >
     <router-outlet></router-outlet>
   </main>
 
