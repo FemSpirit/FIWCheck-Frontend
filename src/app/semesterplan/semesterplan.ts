@@ -6,6 +6,7 @@ import { BelegungService, BelegungRequest } from '../services/belegung.service';
 import { ModulService } from '../modul.service';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { A11yModule } from '@angular/cdk/a11y';
 
 export interface Modul {
   modulId: number;
@@ -32,7 +33,7 @@ export interface SemesterInfo {
 @Component({
   selector: 'app-semesterplan',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, A11yModule],
   templateUrl: './semesterplan.html',
   styleUrls: ['./semesterplan.css'],
 })
