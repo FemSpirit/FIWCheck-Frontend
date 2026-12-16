@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, Validators, FormControl, FormGroup, AbstractControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { User } from '../shared/user';
+import { RegisterRequest } from '../shared/user';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../shared/auth.service';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -64,7 +64,7 @@ export class Registrierung {
 
   hide = true;
   hide2 = true;
-  user!: User;
+  user!: RegisterRequest;
 
   constructor() {
     // Bei jedem Wechsel der Rolle werden die Pflichtfelder neu festgelegt
@@ -125,7 +125,7 @@ export class Registrierung {
     return check;
   }
 
-  onSubmit(): void {
+   onSubmit(): void {
     const values = this.registerForm.value;
     this.user = {
       username: values.username!,
@@ -133,6 +133,14 @@ export class Registrierung {
       email: values.email!,
       role: values.role!
     };
+
+    if (this.isStudent()) 
+    {
+      this.user.stupoId = values.stupoId!;
+      this.user.startsemester = values.startsemester!;
+      this.user.vollzeit = values.vollzeit!;
+    }
+
     console.log(this.user);
     if (this.valid()) {
       console.log('eingaben gueltig! Registrierung wird vorgenommen');
