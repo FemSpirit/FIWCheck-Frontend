@@ -20,6 +20,7 @@ export interface Modul {
   statusText?: string;
   note?: number;
   versuchsnummer?: number | null;
+  gesamtnotenrelevant?: boolean;
 }
 
 export interface SemesterInfo {

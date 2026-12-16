@@ -278,7 +278,6 @@
     <div class="noten-wert">2,0</div>
     <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
   </section>
-
   <!-- Notenübersicht -->
   <section class="module-section card-box" *ngIf="activeTab === 'noten'">
 
@@ -288,28 +287,63 @@
 
     <div class="module-list">
       <ng-container *ngFor="let sem of aktuelleSemesterListe">
+        <ng-container *ngFor="let mod of getGeplanteModule(sem.nummer)">
 
-        <div *ngFor="let mod of getGeplanteModule(sem.nummer)">
-
-          <div class="module-row" *ngIf="mod.note !== undefined">
+          <div class="module-row">
             <div class="module-info">
               <span class="module-name">
                 {{ mod.modulBezeichnung }}
               </span>
 
               <span class="module-meta">
-                {{ sem.nummer }}. Semester · {{ mod.ects }} ECTS
+                {{ mod.ects }} LP · {{ sem.nummer }}. Semester
               </span>
             </div>
 
-            <strong>
-              {{ mod.note | number:'1.1-1' }}
-            </strong>
-          </div>
+            <div class="grade-container">
 
-        </div>
-      </ng-container>
+              <!-- Note anzeigen, wenn vorhanden -->
+              <strong class="grade-value" *ngIf="mod.note !== undefined">
+                {{ mod.note | number:'1.1-1' }}
+              </strong>
+
+              <!-- Hinweis nur bei vorhandener Note -->
+              <span class="grade-hint" *ngIf="mod.note !== undefined && mod.gesamtnotenrelevant === false">
+                - wird nicht mit in die Bachelor-Endnote eingerechnet
+              </span>
+
+              <!-- Note eintragen, wenn noch keine vorhanden -->
+              <div class="module-actions" *ngIf="mod.note === undefined">
+  <div class="note-dropdown-wrapper">
+
+    <button type="button" class="btn-add-note note-select-button"
+      (click)="toggleNotenDropdown(mod.modulnummer)">
+      <span>Note eintragen</span>
+      <span class="dropdown-arrow">▾</span>
+    </button>
+
+    <div class="note-dropdown-menu"
+      *ngIf="offenesNotenModul === mod.modulnummer">
+
+      <button type="button" class="note-option"
+        *ngFor="let n of notenOptionen"
+        (click)="noteSetzen(mod, n)">
+        {{ n | number:'1.1-1' }}
+      </button>
+
+      <button type="button" class="note-option note-option-clear"
+        (click)="noteSetzen(mod, 5.0)">
+        Nicht bestanden
+      </button>
     </div>
 
-  </section>
+  </div>
 </div>
+
+            </div>
+          </div>
+
+        </ng-container>
+      </ng-container>
+    </div>
+  </section>
