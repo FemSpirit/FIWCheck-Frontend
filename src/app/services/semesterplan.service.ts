@@ -24,20 +24,17 @@ export interface SemesterplanResponse {
   belegungen: BelegungResponse[];
 }
 
-export interface SemesterplanRequest {
-  semester: number;
-}
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SemesterplanService {
   private http = inject(HttpClient);
   private baseUrl = `${environment.apiUrl}/api/semesterplan`;
 
- // Vollständige Modulliste
+  // Vollständige Modulliste
   // Diese Liste enthält alle Module, die in der StuPO definiert sind, und dient als Basis für die persönliche Planung, solange die DB nicht befüllt ist
-  readonly alleModuleBasis: Modul[] = [ //solange DB noch nicht läuft //readonly verhindert, dass die Daten während der Laufzeit versehentlich verändert werden
+  readonly alleModuleBasis: Modul[] = [
+    //solange DB noch nicht läuft //readonly verhindert, dass die Daten während der Laufzeit versehentlich verändert werden
     {
       modulId: 1,
       modulnummer: 'b11',
@@ -290,7 +287,7 @@ export class SemesterplanService {
       ects: 5,
       angebotsSemester: 'wise',
       empfohlenesSemester: 5,
-      empfohlenesSemester_tz : 7,
+      empfohlenesSemester_tz: 7,
     },
     {
       modulId: 22,
@@ -416,7 +413,6 @@ export class SemesterplanService {
     },
   ];
 
- 
   personalSemesterListe: SemesterInfo[] = [];
   personalGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
@@ -424,31 +420,29 @@ export class SemesterplanService {
   private savedGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
   constructor(authService: AuthService) {
-    authService.loggedInChange
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.resetSemesterplan();
-      });
+    authService.loggedInChange.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.resetSemesterplan();
+    });
   }
 
   private getAuthHeaders(): HttpHeaders {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
     return new HttpHeaders({
-      Authorization: `Bearer ${token ?? ''}`
+      Authorization: `Bearer ${token ?? ''}`,
     });
   }
 
   // GET /api/semesterplan - Alle Semesterpläne des Studenten abrufen
   getSemesterplan(): Observable<SemesterplanResponse[]> {
     return this.http.get<SemesterplanResponse[]>(this.baseUrl, {
-      headers: this.getAuthHeaders()
+      headers: this.getAuthHeaders(),
     });
   }
 
   // GET /api/semesterplan/:semesterplanId - Einzelnen Semesterplan abrufen
   getSemesterplanById(semesterplanId: number): Observable<SemesterplanResponse> {
     return this.http.get<SemesterplanResponse>(`${this.baseUrl}/${semesterplanId}`, {
-      headers: this.getAuthHeaders()
+      headers: this.getAuthHeaders(),
     });
   }
   // Wandelt den Backend-Status in die bestehende Frontend-Bezeichnung um
@@ -471,15 +465,11 @@ export class SemesterplanService {
   // Wandelt eine gespeicherte Belegung in das Frontend-Modell um
   private mapBelegungZuModul(belegung: BelegungResponse): Modul {
     const basisModul = this.alleModuleBasis.find(
-      (modul) =>
-        modul.modulnummer.toLowerCase() ===
-        belegung.modulnummer.toLowerCase()
+      (modul) => modul.modulnummer.toLowerCase() === belegung.modulnummer.toLowerCase(),
     );
 
     if (!basisModul) {
-      throw new Error(
-        `Modul ${belegung.modulnummer} wurde nicht gefunden.`
-      );
+      throw new Error(`Modul ${belegung.modulnummer} wurde nicht gefunden.`);
     }
 
     return {
@@ -496,12 +486,8 @@ export class SemesterplanService {
   }
 
   // Überträgt die gespeicherten Semesterpläne in den Frontend-Zustand
-  semesterplaeneUebernehmen(
-    semesterplaene: SemesterplanResponse[]
-  ): void {
-    const sortierteSemesterplaene = [...semesterplaene].sort(
-      (a, b) => a.semester - b.semester
-    );
+  semesterplaeneUebernehmen(semesterplaene: SemesterplanResponse[]): void {
+    const sortierteSemesterplaene = [...semesterplaene].sort((a, b) => a.semester - b.semester);
 
     const semesterListe: SemesterInfo[] = [];
     const geplanteModuleMap: { [semester: number]: Modul[] } = {};
@@ -510,17 +496,13 @@ export class SemesterplanService {
       semesterListe.push({
         semesterplanId: semesterplan.semesterplanId,
         nummer: semesterplan.semester,
-        status:
-          semesterplan.semester % 2 === 1
-            ? 'Wintersemester'
-            : 'Sommersemester',
+        status: semesterplan.semester % 2 === 1 ? 'Wintersemester' : 'Sommersemester',
         richtwert_ects: 30,
       });
 
-      geplanteModuleMap[semesterplan.semester] =
-        semesterplan.belegungen.map(
-          (belegung) => this.mapBelegungZuModul(belegung)
-        );
+      geplanteModuleMap[semesterplan.semester] = semesterplan.belegungen.map((belegung) =>
+        this.mapBelegungZuModul(belegung),
+      );
     }
 
     this.personalSemesterListe = semesterListe;
@@ -530,17 +512,44 @@ export class SemesterplanService {
   }
 
   // POST /api/semesterplan - Neuen Semesterplan anlegen
-  createSemesterplan(daten: SemesterplanRequest): Observable<SemesterplanResponse> {
-    return this.http.post<SemesterplanResponse>(this.baseUrl, daten, {
-      headers: this.getAuthHeaders()
+  // automatische Vergabe des Semesters in chronologischer Reheinfolge - keine Request nötig
+  createSemesterplan(): Observable<SemesterplanResponse> {
+    return this.http.post<SemesterplanResponse>(this.baseUrl, null, {
+      headers: this.getAuthHeaders(),
     });
   }
 
-  // DELETE /api/semesterplan/:semesterplanId - Semesterplan löschen
-  deleteSemesterplan(semesterplanId: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${semesterplanId}`, {
-      headers: this.getAuthHeaders()
+  // DELETE /api/semesterplan - Semesterplan löschen
+  // automatische Löschung des zuletzt erstellten Semesterplan - keine ID Angabe benötigt
+  deleteSemesterplan(): Observable<void> {
+    return this.http.delete<void>(this.baseUrl, {
+      headers: this.getAuthHeaders(),
     });
+  }
+
+  // Gibt eine Kopie der zuletzt gespeicherten Semester zurück
+  getGespeicherteSemesterListe(): SemesterInfo[] {
+    return JSON.parse(JSON.stringify(this.savedSemesterListe));
+  }
+
+  // Gibt eine Kopie der zuletzt gespeicherten Modulbelegungen zurück
+  getGespeicherteModuleMap(): { [semester: number]: Modul[] } {
+    return JSON.parse(JSON.stringify(this.savedGeplanteModuleMap));
+  }
+
+  // Entfernt einen gelöschten Semesterplan aus dem Snapshot
+  entferntesSemesterAusSnapshotLoeschen(semesterNummer: number): void {
+    this.savedSemesterListe = this.savedSemesterListe.filter(
+      (semester) => semester.nummer !== semesterNummer,
+    );
+
+    delete this.savedGeplanteModuleMap[semesterNummer];
+  }
+  // Fügt einen neu gespeicherten Semesterplan zum Snapshot hinzu
+  neuesSemesterZumSnapshotHinzufuegen(semester: SemesterInfo): void {
+    this.savedSemesterListe.push({ ...semester });
+
+    this.savedGeplanteModuleMap[semester.nummer] = [];
   }
 
   // Speichert den aktuellen Stand als zuletzt gespeicherten Zustand (Snapshot)
@@ -569,5 +578,4 @@ export class SemesterplanService {
     this.savedSemesterListe = [];
     this.savedGeplanteModuleMap = {};
   }
-  
 }
