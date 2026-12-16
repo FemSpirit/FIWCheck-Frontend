@@ -1,15 +1,15 @@
 <div class="login-container">
   <div class="login-wrapper">
     <!-- Titel & Claim über der weißen Karte -->
-    <header class="brand-header">
-      <div class="brand-title-row">
+    <header class="brand-header fiw-brand-header">
+      <div class="brand-title-row fiw-brand-title-row">
         <h1>FIWCheck</h1>
       </div>
-      <p class="brand-subtitle">Dein Studium. Dein Plan.</p>
+      <p class="brand-subtitle fiw-brand-subtitle">Dein Studium. Dein Plan.</p>
     </header>
 
     <!-- Weiße Login-Karte -->
-    <div class="card">
+    <div class="card fiw-card">
       <!-- Rollen-Umschalter: Studentin / Professor_in -->
       <div class="role-tabs">
         <button type="button" class="role-tab" [class.active]="selectedRole === 'student'" (click)="setRole('student')">
@@ -21,13 +21,13 @@
         </button>
       </div>
 
-      <h2 class="welcome-title">
+      <h2 class="welcome-title fiw-card-title">
         @if (selectedRole === 'professor') {
         Schön, dass Sie da sind!
         } @else {
         Schön, dass du da bist!
         }</h2>
-      <p class="welcome-subtitle">
+      <p class="welcome-subtitle fiw-card-subtitle">
         @if (selectedRole === 'professor') {
         Melden Sie sich an und behalten Sie die Statistiken im Blick
         } @else {
@@ -38,65 +38,65 @@
       <!-- Login Formular -->
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <!-- HTW-Mail Feld -->
-        <div class="form-group">
+        <div class="form-group fiw-form-group">
           <label for="email">HTW-Mail</label>
-          <input type="email" id="email" formControlName="email" class="form-control"
+          <input type="email" id="email" formControlName="email" class="form-control fiw-form-control"
             [ngClass]="{ 'is-invalid': isSubmitted && f['email'].errors }"
             [placeholder]="selectedRole === 'student' ? 'vorname.nachname@student.htw-berlin.de' : 'vorname.nachname@htw-berlin.de'" />
-          <div *ngIf="isSubmitted && f['email'].errors" class="error-message">
+          <div *ngIf="isSubmitted && f['email'].errors" class="error-message fiw-error-message">
             <small *ngIf="f['email'].errors['required']">Bitte gib deine HTW E-Mail-Adresse ein.</small>
             <small *ngIf="f['email'].errors['email']">Bitte gib eine gültige E-Mail-Adresse ein.</small>
           </div>
         </div>
 
 <!-- Passwort Feld -->
-<div class="form-group">
+<div class="form-group fiw-form-group">
   <label for="password">Passwort</label>
-  <div class="input-wrapper">
+  <div class="input-wrapper fiw-input-wrapper">
     <input
       [type]="hide ? 'password' : 'text'"
       id="password"
       formControlName="password"
-      class="form-control has-icon"
+      class="form-control has-icon fiw-form-control"
       [ngClass]="{ 'is-invalid': isSubmitted && f['password'].errors }"
       placeholder="••••••••"
     />
     <button
       type="button"
-      class="icon-toggle-btn"
+      class="icon-toggle-btn fiw-icon-toggle-btn"
       (click)="hide = !hide"
       [attr.aria-label]="'Passwort anzeigen oder verbergen'"
       [attr.aria-pressed]="!hide">
       <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
     </button>
   </div>
-  <div *ngIf="isSubmitted && f['password'].errors" class="error-message">
+  <div *ngIf="isSubmitted && f['password'].errors" class="error-message fiw-error-message">
     <small *ngIf="f['password'].errors['required']">Bitte gib dein Passwort ein.</small>
   </div>
 </div>
 
 <!-- Passwort wiederholen (nur bei Professor_in -> Registrieren und Anmelden) -->
 @if (selectedRole === 'professor' && profMode === 'setup') {
-  <div class="form-group">
+  <div class="form-group fiw-form-group">
     <label for="confirmPassword">Passwort wiederholen</label>
-    <div class="input-wrapper">
+    <div class="input-wrapper fiw-input-wrapper">
       <input
         [type]="hideConfirm ? 'password' : 'text'"
         id="confirmPassword"
         formControlName="confirmPassword"
-        class="form-control has-icon"
+        class="form-control  fiw-form-control has-icon"
         [ngClass]="{ 'is-invalid': isSubmitted && f['confirmPassword'].errors }"
       />
       <button
         type="button"
-        class="icon-toggle-btn"
+        class="icon-toggle-btn fiw-icon-toggle-btn"
         (click)="hideConfirm = !hideConfirm"
         [attr.aria-label]="'Passwort wiederholen anzeigen oder verbergen'"
         [attr.aria-pressed]="!hideConfirm">
         <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
     </div>
-    <div *ngIf="isSubmitted && f['confirmPassword'].errors" class="error-message">
+    <div *ngIf="isSubmitted && f['confirmPassword'].errors" class="error-message fiw-error-message">
       <small *ngIf="f['confirmPassword'].errors['required']">Bitte wiederhole dein Passwort.</small>
     </div>
   </div>
@@ -108,7 +108,7 @@
         </div>
         }
 
-        <button type="submit" class="btn-submit">
+        <button type="submit" class="btn-submit fiw-btn-primary">
           @if (selectedRole === 'professor' && profMode === 'setup') {
           Registrieren und Anmelden
           } @else {
@@ -119,7 +119,7 @@
 
       <!-- Unterer Bereich je nach Rolle -->
       @if (selectedRole === 'student') {
-      <a routerLink="/registrierungsformular" class="btn-register">
+      <a routerLink="/registrierungsformular" class="btn-register fiw-btn-secondary">
         Noch kein Konto? Registrieren
       </a>
       } @else if (profMode === 'login') {

@@ -1,5 +1,4 @@
 <div class="semesterplan-container">
-
   <!-- Header & Breadcrumb "FIWCHECK / DEIN STUDIUM" -->
   <header class="page-header">
     <nav class="breadcrumb">FIWCHECK / DEIN STUDIUM</nav>
@@ -43,8 +42,7 @@
       <div class="card-footer">
         <span class="ects-meta">ECTS geplant · Richtwert {{ sem.richtwert_ects }} ECTS</span>
         <div class="progress-track">
-          <div class="progress-fill" [style.width.%]="getFortschrittProzent(sem.nummer)">
-          </div>
+          <div class="progress-fill" [style.width.%]="getFortschrittProzent(sem.nummer)"></div>
         </div>
       </div>
     </div>
@@ -52,7 +50,7 @@
     <!-- Kasten: neues Semester hinzufügen + -->
     <button *ngIf="activeTab === 'personal'" type="button" class="add-semester-card"
       (click)="neuesSemesterHinzufuegen()">
-      <span class="add-semester-text">neues Semester<br>hinzufügen</span>
+      <span class="add-semester-text">neues Semester<br />hinzufügen</span>
       <span class="add-semester-plus">+</span>
     </button>
   </section>
@@ -99,20 +97,23 @@
       </div>
     </section>
   </ng-template>
-
   <!-- Geplante Module für das ausgewählte Semester -->
   <section class="module-section card-box"
-    *ngIf="activeTab !== 'noten' && selectedSemester !== null && (getGeplanteModule(selectedSemester).length > 0 || (activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)))">
+    *ngIf="activeTab !== 'noten' && selectedSemester !== null &&
+      (getGeplanteModule(selectedSemester).length > 0 || (activeTab === 'personal' && (hatUngespeicherteAenderungen || statusMeldung)))">
     <div class="section-header">
       <h3>Deine geplanten Module für dieses Semester</h3>
-      <p *ngIf="activeTab === 'personal'">Entferne ein Modul, um es in einem anderen Semester einzuplanen</p>
-      <p *ngIf="activeTab === 'vorschlag'">Empfohlener Studienverlauf laut Studien- und Prüfungsordnung</p>
+      <p *ngIf="activeTab === 'personal'">
+        Entferne ein Modul, um es in einem anderen Semester einzuplanen
+      </p>
+      <p *ngIf="activeTab === 'vorschlag'">
+        Empfohlener Studienverlauf laut Studien- und Prüfungsordnung
+      </p>
     </div>
 
     <div class="module-list" *ngIf="getGeplanteModule(selectedSemester).length > 0; else keineGeplantenModule">
       <div class="module-row" *ngFor="let mod of getGeplanteModule(selectedSemester)">
         <div class="module-info">
-
           <span class="module-name">
             {{ mod.modulBezeichnung }}
             @if (mod.modulId) {
@@ -130,7 +131,9 @@
           </span>
 
           <span class="module-meta">{{ mod.ects }} ECTS · {{ mod.statusText || 'belegt / geplant' }}
-            <ng-container *ngIf="mod.note !== undefined"> · Note: {{ mod.note | number:'1.1-1' }} </ng-container>
+            <ng-container *ngIf="mod.note !== undefined">
+              · Note: {{ mod.note | number: '1.1-1' }}
+            </ng-container>
           </span>
         </div>
 
@@ -138,13 +141,17 @@
           <!-- Wrapper für Button + aufklappendes Dropdown -->
           <div class="note-dropdown-wrapper">
             <button type="button" class="btn-add-note" (click)="toggleNotenDropdown(mod.modulnummer)">
-              {{ (mod.note !== undefined || mod.statusText === 'nicht bestanden') ? 'Note ändern' : 'Note eintragen' }}
+              {{
+              mod.note !== undefined || mod.statusText === 'nicht bestanden'
+              ? 'Note ändern'
+              : 'Note eintragen'
+              }}
             </button>
 
             <!-- Dropdown-Liste -->
             <div class="note-dropdown-menu" *ngIf="offenesNotenModul === mod.modulnummer">
               <button type="button" class="note-option" *ngFor="let n of notenOptionen" (click)="noteSetzen(mod, n)">
-                {{ n | number:'1.1-1' }}
+                {{ n | number: '1.1-1' }}
               </button>
 
               <button type="button" class="note-option note-option-clear" (click)="noteSetzen(mod, 5.0)">
@@ -158,9 +165,7 @@
             </div>
           </div>
 
-          <button type="button" class="btn-remove" (click)="modulEntfernen(mod)">
-            Entfernen
-          </button>
+          <button type="button" class="btn-remove" (click)="modulEntfernen(mod)">Entfernen</button>
         </div>
       </div>
     </div>
@@ -202,15 +207,12 @@
   <section class="module-section card-box" *ngIf="activeTab === 'personal' && selectedSemester !== null">
     <div class="section-header">
       <h3>Module hinzufügen</h3>
-      <p>
-        Verfügbare Module für das {{ selectedSemester }}. Semester
-      </p>
+      <p>Verfügbare Module für das {{ selectedSemester }}. Semester</p>
     </div>
 
     <div class="module-list" *ngIf="gefilterteVerfuegbareModule.length > 0; else keineVerfuegbarenModule">
       <div class="module-row" *ngFor="let mod of gefilterteVerfuegbareModule">
         <div class="module-info">
-
           <span class="module-name">
             {{ mod.modulBezeichnung }}
             @if (mod.modulId) {
@@ -230,9 +232,7 @@
           <span class="module-meta">{{ mod.ects }} ECTS · laut StuPO im {{ mod.empfohlenesSemester }}. Semester des
             Vollzeitstudiums</span>
         </div>
-        <button type="button" class="btn-add" (click)="modulHinzufuegen(mod)">
-          + Hinzufügen
-        </button>
+        <button type="button" class="btn-add" (click)="modulHinzufuegen(mod)">+ Hinzufügen</button>
       </div>
     </div>
 
@@ -241,18 +241,38 @@
     </ng-template>
   </section>
 
+  <!-- Bestätigungsmodal zum Entfernen eines Semesters -->
+  @if (loeschModalOffen) {
+  <div class="modal-overlay" (click)="loeschenAbbrechen()" (keydown.escape)="loeschenAbbrechen()">
+    <div class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title"
+      (click)="$event.stopPropagation()">
+      <h2 id="delete-modal-title">Semester entfernen?</h2>
+
+      <p>Möchtest du das letzte Semester und alle zugehörigen Belegungen wirklich entfernen?</p>
+
+      <p>Dieser Vorgang kann nicht rückgängig gemacht werden.</p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-discard" (click)="loeschenAbbrechen()">Abbrechen</button>
+
+        <button type="button" class="btn-confirm-delete" (click)="loeschenBestaetigen()">
+          Semester entfernen
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
   <!-- Notentab -->
-  
-    <section class="selected-semester-banner"
-    *ngIf="activeTab == 'noten'">
+
+  <section class="selected-semester-banner" *ngIf="activeTab == 'noten'">
     <h2>Vorhersage der Endnote</h2>
     <p>Mit deinen angenommenen Schnitt in den restlichen Modulen liegt deine Endnote voraussichtlich bei: </p>
-     <div class="noten-wert">2,3</div>
+    <div class="noten-wert">2,3</div>
     <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
   </section>
 
-   <section class="selected-semester-banner"
-    *ngIf="activeTab == 'noten'">
+  <section class="selected-semester-banner" *ngIf="activeTab == 'noten'">
     <h2>bisher Gewichteter Notendurchnitt</h2>
     <p>Mit deinen eingetragenen Noten liegt nach der Berechnung dein Schnitt bei: </p>
     <div class="noten-wert">2,0</div>
@@ -292,5 +312,4 @@
     </div>
 
   </section>
-
 </div>

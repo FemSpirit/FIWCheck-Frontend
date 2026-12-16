@@ -495,4 +495,37 @@
   .semester-prozent {
     font-size: 16px;
   }
+
+  /* Allgemeines Design für Statusmeldungen */
+.lade-meldung,
+.fehler-meldung,
+.erfolgs-meldung {
+  padding: 14px 18px;
+  margin: 16px 0;
+  border-radius: 8px;
+  border: 1px solid;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Ladezustand */
+.lade-meldung {
+  background-color: #eef2ff;
+  color: #1e3a8a;
+  border-color: #93c5fd;
+}
+
+/* Fehlerzustand */
+.fehler-meldung {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border-color: #f87171;
+}
+
+/* Erfolgszustand */
+.erfolgs-meldung {
+  background-color: #f0fdf4;
+  color: #166534;
+  border-color: #86c987;
+}
 }

@@ -567,3 +567,69 @@
   outline-offset: 2px;
 }
 
+/* Bestätigungsmodal zum Entfernen eines Semesters */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(31, 41, 28, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.delete-modal {
+  background-color: #ffffff;
+  border: 1px solid #e3ecd6;
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  box-shadow: 0 8px 24px rgba(31, 41, 28, 0.15);
+}
+
+.delete-modal h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #172114;
+  margin: 0 0 14px;
+}
+
+.delete-modal p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #55664e;
+  margin: 0 0 12px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-confirm-delete {
+  background-color: #b91c1c;
+  border: 1px solid #b91c1c;
+  color: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-confirm-delete:hover {
+  background-color: #991b1b;
+  border-color: #991b1b;
+}
+
+.btn-confirm-delete:focus-visible {
+  outline: 2px solid #172114;
+  outline-offset: 2px;
+}
