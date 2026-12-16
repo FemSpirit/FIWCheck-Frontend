@@ -435,6 +435,16 @@
   border-color: #699e00;
 }
 
+.noten-wert {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin: 20px 0;
+  text-align: center;
+}
+
 /* =========================================================
    Footer innerhalb der weißen Modul-Karte (Speichern & Verwerfen)
    ========================================================= */
@@ -556,3 +566,4 @@
   outline: 2px solid #172114;
   outline-offset: 2px;
 }
+

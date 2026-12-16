@@ -241,6 +241,24 @@
     </ng-template>
   </section>
 
+  <!-- Notentab -->
+  
+    <section class="selected-semester-banner"
+    *ngIf="activeTab == 'noten'">
+    <h2>Vorhersage der Endnote</h2>
+    <p>Mit deinen angenommenen Schnitt in den restlichen Modulen liegt deine Endnote voraussichtlich bei: </p>
+     <div class="noten-wert">2,3</div>
+    <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
+  </section>
+
+   <section class="selected-semester-banner"
+    *ngIf="activeTab == 'noten'">
+    <h2>bisher Gewichteter Notendurchnitt</h2>
+    <p>Mit deinen eingetragenen Noten liegt nach der Berechnung dein Schnitt bei: </p>
+    <div class="noten-wert">2,0</div>
+    <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
+  </section>
+
   <!-- Notenübersicht -->
   <section class="module-section card-box" *ngIf="activeTab === 'noten'">
 
