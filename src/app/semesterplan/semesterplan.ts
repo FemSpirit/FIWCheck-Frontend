@@ -754,4 +754,54 @@ export class Semesterplan implements OnInit {
       'info',
     );
   }
+
+  // Notendurchnittbrerechnung 
+
+  getGewichtungsfaktor(modul: any): number {
+  if (!modul.gesamtnotenrelevant) {
+    return 0;
+  }
+
+  return modul.ects;
+}
+
+/**
+ * Berechnet X1 gemäß § 15 der StO 2024
+ * X1 ist der gewichtete Durchschnitt aller gesamtnotenrelevanten Module
+ * auf Grundlage ihrer Leistungspunkte (ECTS).
+ * Bachelorarbeit (X2) und Kolloquium (X3) werden separat berücksichtigt.
+ */ 
+berechneModulNotendurchschnitt(): number | null {
+  let gewichteteNotensumme = 0;
+  let gewichtungssumme = 0;
+
+  for (const sem of this.aktuelleSemesterListe) {
+    const module = this.getGeplanteModule(sem.nummer);
+
+    for (const modul of module) {
+      // Nur Module mit eingetragener Note berücksichtigen
+      if (modul.note === undefined || modul.note === null) {
+        continue;
+      }
+
+      const gewicht = this.getGewichtungsfaktor(modul);
+
+      // Nicht gesamtnotenrelevante Module ausschließen
+      if (gewicht === 0) {
+        continue;
+      }
+
+      gewichteteNotensumme += modul.note * gewicht;
+      gewichtungssumme += gewicht;
+    }
+  }
+
+  // Division durch 0 verhindern
+  if (gewichtungssumme === 0) {
+    return null;
+  }
+
+  // Nach zwei Nachkommastellen abschneiden
+  return Math.floor((gewichteteNotensumme / gewichtungssumme) * 100) / 100;
+}
 }
