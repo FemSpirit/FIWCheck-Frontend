@@ -1,6 +1,6 @@
 :host {
   display: block;
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-family-base);
 }
 
 .login-container {
@@ -10,7 +10,7 @@
   min-height: 100vh;
   padding: 2rem 1rem;
   background-color: #f9fae6;
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-family-base);
   color: #172114;
   box-sizing: border-box;
 }
@@ -20,50 +20,12 @@
   max-width: 440px;
 }
 
-/* Header über der Karte */
-.brand-header {
-  text-align: left;
-  margin-bottom: 1.25rem;
-}
-
-.brand-title-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 0.25rem;
-}
-
 .logo-img {
   width: 42px;
   height: 42px;
   border-radius: 50%;
   object-fit: cover;
   background-color: #ffffff;
-}
-
-.brand-header h1 {
-  font-family: 'Nunito', sans-serif;
-  font-size: 32px;
-  font-weight: 800;
-  margin: 0;
-  color: #172114;
-}
-
-.brand-subtitle {
-  font-size: 16px;
-  font-weight: 600;
-  color: #3f4b37;
-  margin: 0;
-}
-
-/* Weiße Login-Karte */
-.card {
-  background-color: #ffffff;
-  border-radius: 20px;
-  padding: 28px;
-  box-shadow: 0 4px 20px rgba(31, 41, 24, 0.05);
-  text-align: left;
-  box-sizing: border-box;
 }
 
 /* Rollen-Tabs (Studentin / Professor_in) */
@@ -77,12 +39,12 @@
   flex: 1;
   height: 42px;
   padding: 0 14px;
-  border-radius: 12px;
-  border: 1.5px solid #e2e8d5;
-  background-color: #ffffff;
-  color: #172114;
-  font-family: 'Nunito', sans-serif;
-  font-size: 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-family:var(--font-family-base );
+  font-size: var(--font-size-base);
   font-weight: 700;
   text-align: left;
   cursor: pointer;
@@ -99,70 +61,6 @@
   color: #172114;
 }
 
-/* Begrüßung in der Karte */
-.welcome-title {
-  font-family: 'Nunito', sans-serif;
-  font-size: 20px;
-  font-weight: 800;
-  margin: 0 0 0.35rem 0;
-  color: #172114;
-}
-
-.welcome-subtitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: #55664e;
-  margin: 0 0 1.4rem 0;
-}
-
-/* Formularfelder */
-.form-group {
-  margin-bottom: 1.1rem;
-}
-
-.form-group label {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  margin-bottom: 0.4rem;
-  color: #2c3824;
-}
-
-.form-control {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1.5px solid #e2e8d5;
-  border-radius: 12px;
-  background-color: #ffffff;
-  color: #172114;
-  font-family: 'Nunito', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  box-sizing: border-box;
-  transition: border-color 0.2s ease;
-}
-
-.form-control::placeholder {
-  color: #8a9682;
-  font-weight: 600;
-}
-
-.form-control:focus {
-  outline: none;
-  border: 2px solid #3c5424;
-}
-
-.form-control.is-invalid {
-  border-color: #d9534f;
-}
-
-.error-message {
-  color: #b91c1c;
-  font-size: 12px;
-  font-weight: 600;
-  margin-top: 4px;
-}
-
 .error-banner {
   background-color: #fbe3dc;
   color: #5a1b10;
@@ -176,48 +74,14 @@
 /* Anmelden-Button (grün, volle Breite) */
 .btn-submit {
   width: 100%;
-  height: 46px;
-  padding: 0 16px;
   margin-top: 0.5rem;
-  border: none;
-  border-radius: 12px;
-  background-color: #9bc344;
-  color: #172114;
-  font-family: 'Nunito', sans-serif;
-  font-size: 15px;
-  font-weight: 800;
   text-align: left;
-  cursor: pointer;
-  transition: filter 0.2s ease;
-}
-
-.btn-submit:hover {
-  filter: brightness(0.94);
 }
 
 /* Registrieren-Button darunter */
 .btn-register {
-  display: flex;
-  align-items: center;
   width: 100%;
-  height: 46px;
-  padding: 0 16px;
   margin-top: 0.75rem;
-  border: 1.5px solid #e2e8d5;
-  border-radius: 12px;
-  background-color: #ffffff;
-  color: #172114;
-  font-family: 'Nunito', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  box-sizing: border-box;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.btn-register:hover {
-  border-color: #9bc344;
-  background-color: #f9fcf5;
 }
 
 /* Hinweistext ganz unten */
@@ -247,39 +111,6 @@
 /* .admin-hint-btn:hover {
   text-decoration: underline;
 } */
-
-.input-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.form-control.has-icon {
-  padding-right: 42px;
-}
-
-.icon-toggle-btn {
-  position: absolute;
-  right: 10px;
-  background: none;
-  border: none;
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #5c7052;
-  cursor: pointer;
-}
-
-.icon-toggle-btn:hover {
-  color: #172114;
-}
-
-.icon-toggle-btn mat-icon {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
-}
 
 /* Kontraststarke Platzhalter & Hinweise (WCAG AA >= 4.5:1) */
 .form-control::placeholder {
