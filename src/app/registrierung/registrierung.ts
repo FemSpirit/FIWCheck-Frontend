@@ -37,8 +37,7 @@ export class Registrierung {
     email: new FormControl('', [
       Validators.required,
       Validators.email,
-      Validators.pattern('^[a-zA-Z0-9._%+-]+@(student\\.)?htw-berlin\\.de$')
-    ]),
+      Validators.pattern(/^[a-zA-Z0-9._%+-]+@(student[.])?htw-berlin[.]de$/i)]),
     role: new FormControl('', Validators.required),
     stupoId: new FormControl<number | null>(null),
     vollzeit: new FormControl<boolean | null>(null),
