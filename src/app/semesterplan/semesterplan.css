@@ -190,6 +190,15 @@
   color: #172114;
 }
 
+.semester-select {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .sem-status {
   font-size: 11px;
   color: #5c7052;
@@ -560,13 +569,6 @@
   cursor: not-allowed;
 }
 
-.btn-save:focus-visible,
-.btn-discard:focus-visible,
-.feedback-close-btn:focus-visible {
-  outline: 2px solid #172114;
-  outline-offset: 2px;
-}
-
 /* Bestätigungsmodal zum Entfernen eines Semesters */
 .modal-overlay {
   position: fixed;
@@ -627,11 +629,6 @@
 .btn-confirm-delete:hover {
   background-color: #991b1b;
   border-color: #991b1b;
-}
-
-.btn-confirm-delete:focus-visible {
-  outline: 2px solid #172114;
-  outline-offset: 2px;
 }
 
 .module-row {

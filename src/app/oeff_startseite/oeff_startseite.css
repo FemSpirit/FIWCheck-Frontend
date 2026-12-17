@@ -13,11 +13,6 @@ a {
   text-decoration: none;
 }
 
-:focus-visible {
-  outline: 3px solid #23301A;
-  outline-offset: 2px;
-}
-
 
 /* Hauptbereich */
 .main {
