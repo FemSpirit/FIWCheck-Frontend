@@ -275,7 +275,9 @@
   <section class="selected-semester-banner" *ngIf="activeTab == 'noten'">
     <h2>bisher Gewichteter Notendurchnitt</h2>
     <p>Mit deinen eingetragenen Noten liegt nach der Berechnung dein Schnitt bei: </p>
-    <div class="noten-wert">2,0</div>
+    <div *ngIf="berechneAktuelleNote() !== null" class="noten-wert">
+       {{ berechneAktuelleNote() | number:'1.1-2' }}
+    </div>
     <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
   </section>
   <!-- Notenübersicht -->
@@ -314,31 +316,28 @@
 
               <!-- Note eintragen, wenn noch keine vorhanden -->
               <div class="module-actions" *ngIf="mod.note === undefined">
-  <div class="note-dropdown-wrapper">
+                <div class="note-dropdown-wrapper">
 
-    <button type="button" class="btn-add-note note-select-button"
-      (click)="toggleNotenDropdown(mod.modulnummer)">
-      <span>Note eintragen</span>
-      <span class="dropdown-arrow">▾</span>
-    </button>
+                  <button type="button" class="btn-add-note note-select-button"
+                    (click)="toggleNotenDropdown(mod.modulnummer)">
+                    <span>Note eintragen</span>
+                    <span class="dropdown-arrow">▾</span>
+                  </button>
 
-    <div class="note-dropdown-menu"
-      *ngIf="offenesNotenModul === mod.modulnummer">
+                  <div class="note-dropdown-menu" *ngIf="offenesNotenModul === mod.modulnummer">
 
-      <button type="button" class="note-option"
-        *ngFor="let n of notenOptionen"
-        (click)="noteSetzen(mod, n)">
-        {{ n | number:'1.1-1' }}
-      </button>
+                    <button type="button" class="note-option" *ngFor="let n of notenOptionen"
+                      (click)="noteSetzen(mod, n)">
+                      {{ n | number:'1.1-1' }}
+                    </button>
 
-      <button type="button" class="note-option note-option-clear"
-        (click)="noteSetzen(mod, 5.0)">
-        Nicht bestanden
-      </button>
-    </div>
+                    <button type="button" class="note-option note-option-clear" (click)="noteSetzen(mod, 5.0)">
+                      Nicht bestanden
+                    </button>
+                  </div>
 
-  </div>
-</div>
+                </div>
+              </div>
 
             </div>
           </div>
