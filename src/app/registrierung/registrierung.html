@@ -42,7 +42,7 @@
           <div class="input-wrapper fiw-input-wrapper">
             <input id="email" type="email" formControlName="email" class="form-control  fiw-form-control has-icon"
               [ngClass]="{ 'is-invalid': registerForm.get('email')?.touched && registerForm.get('email')?.invalid }"
-              placeholder="vorname.nachname@student.htw-berlin.de" />
+              [placeholder]="emailPlaceholder()" />
             <mat-icon class="input-icon">email</mat-icon>
           </div>
           <div class="error-message fiw-error-message"

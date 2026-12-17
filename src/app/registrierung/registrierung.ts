@@ -78,6 +78,14 @@ export class Registrierung {
     return this.registerForm.controls.role.value === 'student';
   }
 
+  // Liefert den Platzhalter für das E-Mail-Feld passend zur gewählten Rolle
+  emailPlaceholder(): string {
+    if (this.registerForm.controls.role.value === 'lecturer') {
+      return 'vorname.nachname@htw-berlin.de';
+    }
+    return 'vorname.nachname@student.htw-berlin.de';
+  }
+
   // Macht die drei Felder für Studierende zu Pflichtfeldern, für alle anderen nicht
   private aktualisiereStudieninformationen(istStudent: boolean): void {
     const felder: AbstractControl[] = [
