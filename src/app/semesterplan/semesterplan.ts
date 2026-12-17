@@ -42,7 +42,7 @@ export class Semesterplan implements OnInit {
   private belegungService = inject(BelegungService);
   private modulService = inject(ModulService);
   private cdr = inject(ChangeDetectorRef);
-  activeTab: 'vorschlag' | 'personal'| 'noten' = 'personal';
+  activeTab: 'vorschlag' | 'personal' | 'noten' = 'personal';
   selectedSemester: number | null = null;
 
   get alleModuleBasis(): Modul[] {
@@ -77,7 +77,7 @@ export class Semesterplan implements OnInit {
   ];
   vorschlagGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) { }
 
   ngOnInit(): void {
     for (let sem = 1; sem <= 6; sem++) {
@@ -161,16 +161,16 @@ export class Semesterplan implements OnInit {
   }
 
   setTab(tab: 'vorschlag' | 'personal' | 'noten'): void {
-  this.activeTab = tab;
+    this.activeTab = tab;
 
-  if (tab === 'vorschlag') {
-    this.selectedSemester = 1;
-  } else if (tab === 'personal') {
-    this.selectedSemester =
-      this.personalSemesterListe.length > 0
-        ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
-        : null;
-  }
+    if (tab === 'vorschlag') {
+      this.selectedSemester = 1;
+    } else if (tab === 'personal') {
+      this.selectedSemester =
+        this.personalSemesterListe.length > 0
+          ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
+          : null;
+    }
 
   }
 
@@ -754,4 +754,108 @@ export class Semesterplan implements OnInit {
       'info',
     );
   }
+
+  // Notendurchnittbrerechnung 
+
+  getGewichtungsfaktor(modul: any): number {
+    if (!modul.gesamtnotenrelevant) {
+      return 0;
+    }
+
+    return modul.ects;
+  }
+
+  /**
+   * Berechnet X1 gemäß § 15 der StO 2024
+   * X1 ist der gewichtete Durchschnitt aller gesamtnotenrelevanten Module
+   * auf Grundlage ihrer Leistungspunkte (ECTS).
+   */
+  berechneModulNotendurchschnitt(): number | null {
+    let gewichteteNotensumme = 0;
+    let gewichtungssumme = 0;
+
+    for (const sem of this.aktuelleSemesterListe) {
+      const module = this.getGeplanteModule(sem.nummer);
+
+      for (const modul of module) {
+        // Nur Module mit eingetragener Note berücksichtigen
+        if (modul.note === undefined || modul.note === null) {
+          continue;
+        }
+
+        const gewicht = this.getGewichtungsfaktor(modul);
+
+        if (gewicht === 0) {
+          continue;
+        }
+
+        gewichteteNotensumme += modul.note * gewicht;
+        gewichtungssumme += gewicht;
+      }
+    }
+    if (gewichtungssumme === 0) {
+      return null;
+    }
+    return Math.floor((gewichteteNotensumme / gewichtungssumme) * 100) / 100;
+  }
+
+  /**
+   * Berechnet die Gesamtnote X gemäß § 15 Abs. 1 der StO 2024.
+   * X1 = Modulnotendurchschnitt (75 %)
+   * X2 = Bachelorarbeitsnote (15 %)
+   * X3 = Kolloquiumsnote (10 %)
+   */
+  berechneGesamtnote(): number | null {
+    const x1 = this.berechneModulNotendurchschnitt();
+
+    if (x1 === null) {
+      return null;
+    }
+
+    let x2: number | undefined;
+    let x3: number | undefined;
+
+    for (const sem of this.aktuelleSemesterListe) {
+      const module = this.getGeplanteModule(sem.nummer);
+
+      for (const modul of module) {
+        if (modul.note === undefined || modul.note === null) {
+          continue;
+        }
+        // B66= Bachelorarbeit 
+        if (modul.modulnummer === 'B66') {
+          x2 = modul.note;
+        }
+        // B65= Bachelorseminar und AbschlussKolloqium 
+        if (modul.modulnummer === 'B65') {
+          x3 = modul.note;
+        }
+      }
+    }
+
+    if (x2 === undefined || x3 === undefined) {
+      return null;
+    }
+
+    const gesamtnote = 0.75 * x1 + 0.15 * x2 + 0.10 * x3;
+
+    const abgeschnitten = Math.floor(gesamtnote * 100) / 100;
+
+    return Math.round(abgeschnitten * 10) / 10;
+  }
+
+/**
+ * Gibt die aktuell verfügbare Note zurück.
+ * Solange Bachelorarbeit oder Kolloquium fehlen, wird X1 angezeigt.
+ * Sobald beide Noten vorhanden sind, wird die Gesamtnote X angezeigt.
+ */
+berechneAktuelleNote(): number | null {
+  const gesamtnote = this.berechneGesamtnote();
+
+  if (gesamtnote !== null) {
+    return gesamtnote;
+  }
+
+  return this.berechneModulNotendurchschnitt();
+}
 }
