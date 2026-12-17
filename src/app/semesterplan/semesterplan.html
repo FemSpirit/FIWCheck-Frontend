@@ -33,18 +33,10 @@
       class="semester-card"
       [class.selected]="selectedSemester === sem.nummer"
       (click)="selectSemester(sem.nummer)"
-
     >
       <div class="card-header">
         <div class="card-header-top">
-          <button
-          type="button"
-          class="sem-title semester-select"
-          [attr.aria-pressed]="selectedSemester === sem.nummer"
-          (click)="$event.stopPropagation(); selectSemester(sem.nummer)"
-        >
-          {{ sem.nummer }}. Semester
-        </button>
+          <span class="sem-title">{{ sem.nummer }}. Semester</span>
           <button
             *ngIf="activeTab === 'personal' && isLast"
             type="button"
@@ -67,14 +59,8 @@
         <div class="progress-track">
           <div class="progress-fill" [style.width.%]="getFortschrittProzent(sem.nummer)"></div>
         </div>
-
-      <span class="screenreader">
-        Planungsfortschritt: {{ getFortschrittProzent(sem.nummer) | number:'1.0-0' }} Prozent
-      </span>
+      </div>
     </div>
-  </div>
-
-
 
     <!-- Kasten: neues Semester hinzufügen + -->
     <button
@@ -384,8 +370,6 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-modal-title"
-        cdkTrapFocus
-        [cdkTrapFocusAutoCapture]="true"
         (click)="$event.stopPropagation()"
       >
         <h2 id="delete-modal-title">Semester entfernen?</h2>

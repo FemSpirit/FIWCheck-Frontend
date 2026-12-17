@@ -112,8 +112,22 @@
   text-decoration: underline;
 } */
 
-
+/* Kontraststarke Platzhalter & Hinweise (WCAG AA >= 4.5:1) */
+.form-control::placeholder {
+  color: #596652;
+  font-weight: 600;
+}
 
 .privacy-note {
   color: #4e5946;
+}
+
+/* Deutlicher Tastatur-Fokus für alle interaktiven Elemente */
+.role-tab:focus-visible,
+.btn-submit:focus-visible,
+.btn-register:focus-visible,
+.icon-toggle-btn:focus-visible,
+.admin-hint-btn:focus-visible {
+  outline: 2.5px solid #172114;
+  outline-offset: 2px;
 }

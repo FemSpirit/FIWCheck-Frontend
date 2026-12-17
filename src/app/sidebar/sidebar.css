@@ -183,8 +183,8 @@
   pointer-events: none;
 }
 
-.nav-item:hover:not(.active) {
-  background-color: #b4d65c;
+.nav-item:hover {
+  background-color: #9CCA44;
 }
 
 .nav-item.active {
