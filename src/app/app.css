@@ -9,10 +9,11 @@
   --color-dark-green: #3b4a27;
   --color-light-green: #e3ecd6;
   --color-border: #e2e8d5;
+  --color-input-border: #7d8b70;
   --color-hover-light: #f9fcf5;
   --color-input-focus: #3c5424;
   --color-input-invalid: #d9534f;
-  --color-placeholder: #8a9682;
+  --color-placeholder: #596652;
   --color-error: #b91c1c;
   --color-label: #2c3824;
   --color-brand-subtitle: #3f4b37;
@@ -59,6 +60,43 @@
    textarea {
    font-family: inherit;
  } 
+ /* Barrierefreiheit - sichtbarer Tastaturfokus */
+:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+/* Visuell versteckte Texte für Screenreader */
+.screenreader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* Navigation überspringen */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2000;
+  padding: var(--spacing-md) var(--spacing-lg);
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  transform: translateY(calc(-100% - 24px));
+  font-size: var(--font-size-base);
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(23, 33, 20, 0.15);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
 
  /* Globale Button-Styles */
 .fiw-btn-primary {
@@ -103,7 +141,9 @@
 }
 
 .fiw-btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 1;
+  background-color: var(--color-light-green);
+  color: var(--color-dark-green);
   cursor: not-allowed;
 }
 
@@ -111,7 +151,7 @@
 .fiw-form-control {
   width: 100%;
   padding: var(--spacing-md) 14px;
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-input-border);
   border-radius: var(--radius-md);
   background-color: var(--color-white);
   color: var(--color-text);
@@ -128,7 +168,6 @@
 }
 
 .fiw-form-control:focus {
-  outline: none;
   border: 2px solid var(--color-input-focus);
 }
 

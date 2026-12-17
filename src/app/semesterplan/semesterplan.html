@@ -21,14 +21,30 @@
 
   <!-- Semester-Karten Grid -->
   <section class="semester-grid" *ngIf="activeTab !== 'noten'">
-    <div *ngFor="let sem of aktuelleSemesterListe; let isLast = last" class="semester-card"
-      [class.selected]="selectedSemester === sem.nummer" (click)="selectSemester(sem.nummer)">
+    <div
+      *ngFor="let sem of aktuelleSemesterListe; let isLast = last"
+      class="semester-card"
+      [class.selected]="selectedSemester === sem.nummer"
+      (click)="selectSemester(sem.nummer)"
 
+    >
       <div class="card-header">
         <div class="card-header-top">
-          <span class="sem-title">{{ sem.nummer }}. Semester</span>
-          <button *ngIf="activeTab === 'personal' && isLast" type="button" class="btn-delete-semester"
-            title="Letztes Semester entfernen" (click)="letztesSemesterEntfernen($event)">
+          <button
+          type="button"
+          class="sem-title semester-select"
+          [attr.aria-pressed]="selectedSemester === sem.nummer"
+          (click)="$event.stopPropagation(); selectSemester(sem.nummer)"
+        >
+          {{ sem.nummer }}. Semester
+        </button>
+          <button
+            *ngIf="activeTab === 'personal' && isLast"
+            type="button"
+            class="btn-delete-semester"
+            title="Letztes Semester entfernen"
+            (click)="letztesSemesterEntfernen($event)"
+          >
             ×
           </button>
         </div>
@@ -41,11 +57,17 @@
 
       <div class="card-footer">
         <span class="ects-meta">ECTS geplant · Richtwert {{ sem.richtwert_ects }} ECTS</span>
-        <div class="progress-track">
+        <div class="progress-track" aria-hidden="true" >
           <div class="progress-fill" [style.width.%]="getFortschrittProzent(sem.nummer)"></div>
         </div>
-      </div>
+
+      <span class="screenreader">
+        Planungsfortschritt: {{ getFortschrittProzent(sem.nummer) | number:'1.0-0' }} Prozent
+      </span>
     </div>
+  </div>
+
+
 
     <!-- Kasten: neues Semester hinzufügen + -->
     <button *ngIf="activeTab === 'personal'" type="button" class="add-semester-card"
@@ -243,10 +265,17 @@
 
   <!-- Bestätigungsmodal zum Entfernen eines Semesters -->
   @if (loeschModalOffen) {
-  <div class="modal-overlay" (click)="loeschenAbbrechen()" (keydown.escape)="loeschenAbbrechen()">
-    <div class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title"
-      (click)="$event.stopPropagation()">
-      <h2 id="delete-modal-title">Semester entfernen?</h2>
+    <div class="modal-overlay" (click)="loeschenAbbrechen()" (keydown.escape)="loeschenAbbrechen()">
+      <div
+        class="delete-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-modal-title"
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="delete-modal-title">Semester entfernen?</h2>
 
       <p>Möchtest du das letzte Semester und alle zugehörigen Belegungen wirklich entfernen?</p>
 

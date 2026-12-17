@@ -118,7 +118,6 @@
 }
 
 .input-field:focus {
-  outline: none;
   border-color: #7cb32b;
 }
 
