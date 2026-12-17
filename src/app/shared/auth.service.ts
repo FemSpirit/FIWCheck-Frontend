@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, Subject, BehaviorSubject} from 'rxjs';
-import { User, LoginResponse } from './user';
+import { User, RegisterRequest, LoginResponse } from './user';
 import { jwtDecode } from 'jwt-decode';
 import { environment } from '../../environments/environment';
 
@@ -60,7 +60,7 @@ constructor(private http: HttpClient) {
     return this.http.get<User>(this.baseUrl + '/users/' + username);
   }
 
-  registerUser(user: User): Observable<any> 
+  registerUser(user: RegisterRequest): Observable<any> 
   {
     return this.http.post(this.baseUrl + '/user/register', user);
   }

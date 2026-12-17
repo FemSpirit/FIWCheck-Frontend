@@ -42,7 +42,7 @@
           <div class="input-wrapper fiw-input-wrapper">
             <input id="email" type="email" formControlName="email" class="form-control  fiw-form-control has-icon"
               [ngClass]="{ 'is-invalid': registerForm.get('email')?.touched && registerForm.get('email')?.invalid }"
-              placeholder="vorname.nachname@student.htw-berlin.de" />
+              [placeholder]="emailPlaceholder()" />
             <mat-icon class="input-icon">email</mat-icon>
           </div>
           <div class="error-message fiw-error-message"
@@ -120,6 +120,53 @@
             Bitte wähle eine Rolle aus.
           </div>
         </div>
+
+         <!-- Studieninformationen, nur für Studierende -->
+        <ng-container *ngIf="isStudent()">
+
+          <!-- StuPO -->
+          <div class="form-group fiw-form-group">
+            <label for="stupoId">StuPO*</label>
+            <select id="stupoId" formControlName="stupoId" class="form-control fiw-form-control select-control"
+              [ngClass]="{ 'is-invalid': registerForm.get('stupoId')?.touched && registerForm.get('stupoId')?.invalid }">
+              <option [ngValue]="null" disabled>Bitte StuPO auswählen</option>
+              <option *ngFor="let stupo of stupoOptionen" [ngValue]="stupo.id">{{ stupo.label }}</option>
+            </select>
+            <div class="error-message fiw-error-message"
+              *ngIf="registerForm.get('stupoId')?.touched && registerForm.get('stupoId')?.hasError('required')">
+              Bitte wähle eine StuPO aus.
+            </div>
+          </div>
+
+          <!-- Startsemester -->
+          <div class="form-group fiw-form-group">
+            <label for="startsemester">Startsemester*</label>
+            <select id="startsemester" formControlName="startsemester" class="form-control fiw-form-control select-control"
+              [ngClass]="{ 'is-invalid': registerForm.get('startsemester')?.touched && registerForm.get('startsemester')?.invalid }">
+              <option [ngValue]="null" disabled>Bitte Startsemester auswählen</option>
+              <option *ngFor="let semester of semesterOptionen" [ngValue]="semester">{{ semester }}</option>
+            </select>
+            <div class="error-message fiw-error-message"
+              *ngIf="registerForm.get('startsemester')?.touched && registerForm.get('startsemester')?.hasError('required')">
+              Bitte wähle ein Startsemester aus.
+            </div>
+          </div>
+
+          <!-- Studienform -->
+          <div class="form-group fiw-form-group">
+            <label for="vollzeit">Studienform*</label>
+            <select id="vollzeit" formControlName="vollzeit" class="form-control fiw-form-control select-control"
+              [ngClass]="{ 'is-invalid': registerForm.get('vollzeit')?.touched && registerForm.get('vollzeit')?.invalid }">
+              <option [ngValue]="null" disabled>Bitte Studienform auswählen</option>
+              <option *ngFor="let form of vollzeitOptionen" [ngValue]="form.value">{{ form.label }}</option>
+            </select>
+            <div class="error-message fiw-error-message"
+              *ngIf="registerForm.get('vollzeit')?.touched && registerForm.get('vollzeit')?.hasError('required')">
+              Bitte wähle eine Studienform aus.
+            </div>
+          </div>
+
+        </ng-container>
 
         <!-- Absende-Button -->
         <button type="submit" class="btn-submit fiw-btn-primary" [disabled]="!registerForm.valid">
