@@ -2,47 +2,112 @@
 
 <div class="moduldetails-inhalt">
     @if (kommtVonSemesterplan) {
-      <a class="zurueck-button" routerLink="/semesterplan"> ← Zurück zum Semesterplan</a>
+      <a class="zurueck-button" routerLink="/semesterplan">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>
+        Zurück zum Semesterplan
+      </a>
     } @else {
-      <a class="zurueck-button" routerLink="/moduluebersicht"> ← Zurück zur Modulübersicht</a>
+      <a class="zurueck-button" routerLink="/moduluebersicht">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>
+        Zurück zur Modulübersicht
+      </a>
     }
 
 @if (modul) 
 {
-    <h1>{{ modul.modulBezeichnung }}</h1>
-    <div class="modul-rand">
-    <h3><strong>Modulnummer: </strong> <strong>{{ modul.modulnummer }}</strong></h3>
-    <p style="white-space: pre-line">{{ modul.modulBeschreibung }}</p>
+    <!-- Kopfbereich: Name des Moduls und die wichtigsten Angaben auf einen Blick -->
+    <header class="modul-karte modul-kopf">
+      <div class="modul-kopf-label">MODULDETAILS</div>
+      <h1>{{ anzeigeTitel }}</h1>
 
-    <h2>Eckdaten</h2>
-    <ul>
-      <li><strong>ECTS:</strong> {{ modul.ects }}</li>
-      <li><strong>Lehrform:</strong> {{ modul.form }}</li>
-      <li><strong>SWS:</strong> {{ modul.sws }}</li>
-      <li><strong>Angebotssemester:</strong> {{ modul.angebotssemester }}</li>
-      <li><strong>Empfohlenes Semester:</strong> {{ modul.empfohlenesSemester }}</li>
-      <li><strong>Fachgruppe:</strong> {{ modul.fachgruppeBezeichnung ?? '–' }}</li>
-      <li><strong>Pflichtmodul:</strong> {{ modul.pflichtart ? 'Ja' : 'Nein' }}</li>
-      <li><strong>Zeugnisrelevant:</strong> {{ modul.zeugnisrelevant ? 'Ja' : 'Nein' }}</li>
-      <li><strong>Gesamtnotenrelevant:</strong> {{ modul.gesamtnotenrelevant ? 'Ja' : 'Nein' }}</li>
-    </ul>
+      <ul class="modul-kurzinfo" aria-label="Kurzinfo">
+        <li class="kurzinfo-plakette kurzinfo-dunkel">Modulnummer {{ modul.modulnummer }}</li>
+        @if (modul.fachgruppeBezeichnung) {
+          <li class="kurzinfo-plakette fachgruppe-plakette {{ fachgruppeKlasse }}">{{ modul.fachgruppeBezeichnung }}</li>
+        }
+        <li class="kurzinfo-plakette">{{ modul.ects }} ECTS</li>
+        <li class="kurzinfo-plakette">{{ modul.empfohlenesSemester }}. Semester empfohlen</li>
+        <li class="kurzinfo-plakette">{{ modul.pflichtart ? 'Pflichtmodul' : 'Wahlpflichtmodul' }}</li>
+      </ul>
 
-    <h2>Anrechnung &amp; Zuordnung</h2>
-    <ul>
-      <li><strong>Fließt in Modulgruppe-Note:</strong> {{ modul.fliesstInModulgruppennote ?? '–' }}</li>
-      <li><strong>Modulgruppe:</strong> {{ modul.modulgruppeBezeichnung ?? '–' }}</li>
-      <li><strong>Gültig ab (StuPO):</strong> {{ modul.gueltigAb ?? '–' }}</li>
-    </ul>
-    </div>
-    } 
-    @else if (fehlerMeldung) 
-    {
-    <p>{{ fehlerMeldung }}</p>
-    } 
-    @else 
-    {
-    <p>Modul wird geladen...</p>
+      @if (einleitung) {
+        <p class="modul-einleitung">{{ einleitung }}</p>
+      }
+    </header>
+
+    <!-- Lernergebnis und Kompetenzen: jeder ###-Abschnitt aus der Markdown-Datei wird eine eigene Karte -->
+    @if (abschnitte.length > 0) {
+      <section class="modul-karte" aria-labelledby="titel-lernergebnis">
+        <h2 id="titel-lernergebnis">{{ hauptTitel || 'Lernergebnis und Kompetenzen' }}</h2>
+
+        <div class="kompetenz-raster" [class.drei-spalten]="abschnitte.length >= 3">
+          @for (abschnitt of abschnitte; track $index) {
+            <section class="kompetenz-karte" [attr.aria-labelledby]="abschnitt.titel ? 'abschnitt-' + $index : null">
+              @if (abschnitt.titel) {
+                <h3 [id]="'abschnitt-' + $index">{{ abschnitt.titel }}</h3>
+              }
+              @if (abschnitt.einleitung) {
+                <p class="kompetenz-einleitung">{{ abschnitt.einleitung }}</p>
+              }
+              @if (abschnitt.punkte.length > 0) {
+                <ul class="kompetenz-liste">
+                  @for (punkt of abschnitt.punkte; track $index) {
+                    <li>{{ punkt }}</li>
+                  }
+                </ul>
+              }
+            </section>
+          }
+        </div>
+      </section>
     }
+
+    <!-- Eckdaten -->
+    <section class="modul-karte" aria-labelledby="titel-eckdaten">
+      <h2 id="titel-eckdaten">Eckdaten</h2>
+      <dl class="daten-raster">
+        @for (eintrag of eckdaten; track eintrag.bezeichnung) {
+          <div class="daten-eintrag">
+            <dt>{{ eintrag.bezeichnung }}</dt>
+            <dd [class]="'wert-' + eintrag.art">
+              @if (eintrag.art === 'ja') {
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"></path></svg>
+              }
+              @if (eintrag.art === 'nein') {
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
+              }
+              {{ eintrag.wert }}
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <!-- Anrechnung und Zuordnung -->
+    <section class="modul-karte" aria-labelledby="titel-anrechnung">
+      <h2 id="titel-anrechnung">Anrechnung und Zuordnung</h2>
+      <dl class="daten-raster">
+        @for (eintrag of anrechnung; track eintrag.bezeichnung) {
+          <div class="daten-eintrag">
+            <dt>{{ eintrag.bezeichnung }}</dt>
+            <dd [class]="'wert-' + eintrag.art">{{ eintrag.wert }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+} 
+@else if (fehlerMeldung) 
+{
+    <p class="modul-karte modul-meldung" role="alert">{{ fehlerMeldung }}</p>
+} 
+@else 
+{
+    <p class="modul-karte modul-meldung" role="status">Modul wird geladen...</p>
+}
     
 </div>
 </div>

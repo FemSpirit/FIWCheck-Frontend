@@ -15,6 +15,14 @@ export interface Module
 }
 
 type ReiterTyp = 'moduleGeneral' | 'moduleEigene' | 'stupo';
+
+// Eine Zeile im Semesterraster: die Nummer des Semesters und die Module darin
+interface SemesterZeile<T>
+{
+  nummer: number;
+  module: T[];
+}
+
 @Component({
   imports: [RouterLink],
   selector: 'app-moduluebersicht',
@@ -63,10 +71,27 @@ export class Moduluebersicht implements OnInit
   waehleReiter(reiter: ReiterTyp): void 
   {
   this.aktiverReiter = reiter;
+
+  // Beim Wechsel des Reiters alle Hervorhebungen zurücksetzen
+  this.fixierteFachgruppe = null;
+  this.hervorgehobeneFachgruppe = null;
+  this.fixierterStatus = null;
+  this.hervorgehobeneStatus = null;
   }
 
 //------------so lasse ich die fachgruppen hervorheben---------------
   hervorgehobeneFachgruppe: Module['fachgruppe'] | null = null;
+
+  // Fachgruppe, die per Klick oder Enter festgehalten wurde
+  fixierteFachgruppe: Module['fachgruppe'] | null = null;
+
+  // Daten für die Legende: Wert aus der Datenbank und Name zum Anzeigen
+  fachgruppenLegende: { wert: Module['fachgruppe']; name: string }[] = [
+    { wert: 'Informatik', name: 'Informatik' },
+    { wert: 'Wirtschaft', name: 'Wirtschaft' },
+    { wert: 'Fachuebergreifend', name: 'Fachübergreifend' },
+    { wert: 'Praxis', name: 'Praxis' }
+  ];
 
   setzeHervorgehobeneFachgruppe(fachgruppe: Module['fachgruppe']): void 
   {
@@ -75,7 +100,22 @@ export class Moduluebersicht implements OnInit
 
   leereHervorgehobeneFachgruppe(): void 
   {
-  this.hervorgehobeneFachgruppe = null;
+  // Beim Verlassen bleibt eine festgehaltene Fachgruppe weiter hervorgehoben
+  this.hervorgehobeneFachgruppe = this.fixierteFachgruppe;
+  }
+
+  // Klick oder Enter: Fachgruppe festhalten oder wieder lösen
+  waehleFachgruppe(fachgruppe: Module['fachgruppe']): void
+  {
+    if (this.fixierteFachgruppe === fachgruppe)
+    {
+      this.fixierteFachgruppe = null;
+    }
+    else
+    {
+      this.fixierteFachgruppe = fachgruppe;
+    }
+    this.hervorgehobeneFachgruppe = this.fixierteFachgruppe;
   }
 //-------------- Meine schönen Semesterzeilen---------->
   
@@ -95,21 +135,41 @@ export class Moduluebersicht implements OnInit
     this.semester5 = this.modulListe.filter(m => m.empfohlenesSemester === 5);
     this.semester6 = this.modulListe.filter(m => m.empfohlenesSemester === 6);
   }
+
+  // Alle Semesterzeilen für "Alle Module", von oben (6.) nach unten (1.)
+  get semesterZeilenAlle(): SemesterZeile<ModulUebersicht>[]
+  {
+    return [
+      { nummer: 6, module: this.semester6 },
+      { nummer: 5, module: this.semester5 },
+      { nummer: 4, module: this.semester4 },
+      { nummer: 3, module: this.semester3 },
+      { nummer: 2, module: this.semester2 },
+      { nummer: 1, module: this.semester1 }
+    ];
+  }
   
  
 
 //-------toll so kann ich die Größe der Kacheln anpassen!--------
-  getModuleWidth(rasterGroesseVz?: number): string 
+  // Das Raster hat 12 Spalten: ein normales Modul belegt 2, ein halbes 1, ein doppeltes 4
+  getModuleSpan(rasterGroesseVz?: number): string 
   {
   if (rasterGroesseVz==undefined)
   {
-    return '131px';
+    return 'span 2';
   }
   else
   {
-    return (rasterGroesseVz * 131) + (rasterGroesseVz - 1) * 15 + 'px';
+    return 'span ' + (rasterGroesseVz * 2);
   }
 }
+
+  // Fügt nach "/" und "-)" ein Leerzeichen ein, damit lange Namen sauber umbrechen
+  anzeigeName(name: string): string
+  {
+    return name.replace('/', '/ ').replace('-)', '-) ');
+  }
 //--------------------------------------------------Mochdaten------------------------------->
 //--------------Zweiter Reiter "Meine Module"----------------->
 
@@ -282,6 +342,21 @@ meineModule: Module[] = [
   eigeneSemester7 = this.meineModule.filter(m => m.semester === 7);
   eigeneSemester8 = this.meineModule.filter(m => m.semester === 8);
 
+  // Alle Semesterzeilen für "Dein persönlicher Modulplan", von oben (8.) nach unten (1.)
+  get semesterZeilenEigene(): SemesterZeile<Module>[]
+  {
+    return [
+      { nummer: 8, module: this.eigeneSemester8 },
+      { nummer: 7, module: this.eigeneSemester7 },
+      { nummer: 6, module: this.eigeneSemester6 },
+      { nummer: 5, module: this.eigeneSemester5 },
+      { nummer: 4, module: this.eigeneSemester4 },
+      { nummer: 3, module: this.eigeneSemester3 },
+      { nummer: 2, module: this.eigeneSemester2 },
+      { nummer: 1, module: this.eigeneSemester1 }
+    ];
+  }
+
   //--------hier sage ich meinem code, dass sollte das gewählte modul kein status haben "offen" gilt ----->
   statusOderOffen(modul: Module) 
   {
@@ -291,6 +366,18 @@ meineModule: Module[] = [
   //------------------Hier möchte ich wieder meinen code schön hervorheben-------->
   hervorgehobeneStatus: Module['status'] | null = null;
 
+  // Status, der per Klick oder Enter festgehalten wurde
+  fixierterStatus: Module['status'] | null = null;
+
+  // Daten für die Status-Legende: Wert und Name zum Anzeigen
+  statusLegende: { wert: Module['status']; name: string }[] = [
+    { wert: 'offen', name: 'offen' },
+    { wert: 'belegt', name: 'belegt' },
+    { wert: 'bestanden', name: 'bestanden' },
+    { wert: 'nicht_bestanden', name: 'nicht bestanden' },
+    { wert: 'vorgemerkt', name: 'vorgemerkt' }
+  ];
+
   setzeHervorgehobeneStatus(status: Module['status']): void 
   {
   this.hervorgehobeneStatus = status;
@@ -298,7 +385,28 @@ meineModule: Module[] = [
 
   leereHervorgehobeneStatus(): void 
   {
-  this.hervorgehobeneStatus = null;
+  // Beim Verlassen bleibt ein festgehaltener Status weiter hervorgehoben
+  this.hervorgehobeneStatus = this.fixierterStatus;
+  }
+
+  // Klick oder Enter: Status festhalten oder wieder lösen
+  waehleStatus(status: Module['status']): void
+  {
+    if (this.fixierterStatus === status)
+    {
+      this.fixierterStatus = null;
+    }
+    else
+    {
+      this.fixierterStatus = status;
+    }
+    this.hervorgehobeneStatus = this.fixierterStatus;
+  }
+
+  // Macht aus "nicht_bestanden" den lesbaren Namen "nicht bestanden"
+  statusName(status: string): string
+  {
+    return status.replace('_', ' ');
   }
     // Macht aus dem Namen der Datenbank (z. B. "Fachübergreifend")
   // den Namen für die CSS-Klasse (z. B. "fachuebergreifend")
@@ -313,5 +421,58 @@ meineModule: Module[] = [
       return false;
     }
     return this.fachgruppeKlasse(fachgruppe) === this.hervorgehobeneFachgruppe.toLowerCase();
+  }
+
+  // Lesbarer Name der Fachgruppe, z. B. für den Screenreader
+  fachgruppeName(fachgruppe: string | null): string
+  {
+    if (fachgruppe === null)
+    {
+      return 'ohne Fachgruppe';
+    }
+    if (fachgruppe === 'Fachuebergreifend')
+    {
+      return 'Fachübergreifend';
+    }
+    return fachgruppe;
+  }
+
+  // Text unter der Legende: sagt an, was gerade hervorgehoben ist
+  get hervorhebungsText(): string
+  {
+    if (this.hervorgehobeneFachgruppe !== null)
+    {
+      let anzahl = 0;
+      if (this.aktiverReiter === 'moduleGeneral')
+      {
+        anzahl = this.modulListe.filter(m => this.istHervorgehoben(m.fachgruppeBezeichnung)).length;
+      }
+      else
+      {
+        anzahl = this.meineModule.filter(m => m.fachgruppe === this.hervorgehobeneFachgruppe).length;
+      }
+      return 'Hervorgehoben: Module ' + this.fachgruppeName(this.hervorgehobeneFachgruppe) + ' (' + anzahl + ' Module)';
+    }
+
+    if (this.hervorgehobeneStatus)
+    {
+      const anzahl = this.meineModule.filter(m => this.statusOderOffen(m) === this.hervorgehobeneStatus).length;
+      return 'Hervorgehoben: Status „' + this.statusName(this.hervorgehobeneStatus) + '“ (' + anzahl + ' Module)';
+    }
+
+    return '';
+  }
+
+//------------------StuPo: Sprunglinks im Inhaltsverzeichnis-------->
+  // Springt zu einem Abschnitt, ohne dass Angular die Seite neu lädt
+  springeZu(event: Event, id: string): void
+  {
+    event.preventDefault();
+    const ziel = document.getElementById(id);
+    if (ziel)
+    {
+      ziel.scrollIntoView();
+      ziel.focus();
+    }
   }
 }

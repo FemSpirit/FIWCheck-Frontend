@@ -1,131 +1,336 @@
+/* Seite: hier liegen auch alle Farben der Detailansicht */
 .moduldetails-seite 
 {
-  display: flex; /* Flex-Container */
-  justify-content: center; /* horizontal mittig */
-  align-items: flex-start; /* oben ausrichten */
-  flex: 1; /* füllt freien Platz */
-  min-width: 0; /* darf schrumpfen */
-  width: 100%; /* volle Breite */
-  padding: 28px 32px; /* Innenabstand */
-  background-color: #f9fae6; /* Hintergrundfarbe */
-  min-height: 100%; /* volle Mindesthöhe */
-  box-sizing: border-box; /* Padding/Border in Breite/Höhe */
-  font-family: 'Nunito', sans-serif; /* Schriftart */
-  color: #1f2910; /* Textfarbe */
+  --farbe-text: #23301c;
+  --farbe-text-leise: #3d4a31;
+  --farbe-text-hinweis: #55624a;
+  --farbe-hintergrund: #f9fbda;
+  --farbe-karte: #ffffff;
+  --farbe-karte-hell: #f9fbda;
+  --farbe-rand: #e1e9b5;
+  --farbe-plakette: #f1f6d6;
+  --farbe-informatik: #a5c54b;
+  --farbe-wirtschaft: #e4efc4;
+  --farbe-fachuebergreifend: #cae187;
+  --farbe-praxis: #ffffff;
+  --farbe-praxis-rand: #b9c97c;
+  --farbe-ja: #1f5a34;
+  --farbe-nein: #7a2a20;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 28px 32px 56px;
+  background-color: var(--farbe-hintergrund);
+  min-height: 100%;
+  box-sizing: border-box;
+  font-family: 'Nunito', sans-serif;
+  color: var(--farbe-text);
 }
 
 .moduldetails-inhalt 
 {
-  width: 100%; /* volle Breite */
-  max-width: 900px; /* max. 900px breit */
-  min-width: 0; /* darf schrumpfen */
-  box-sizing: border-box; /* Padding/Border in Breite */
+  width: 100%;
+  max-width: 920px;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
+/*-----------------------Fokusrahmen für die Tastatur----------------------- */
+.moduldetails-seite a:focus-visible
+{
+  outline: 3px solid var(--farbe-text);
+  outline-offset: 2px;
+}
+
+/*-----------------------Zurück-Button----------------------- */
 .zurueck-button 
 {
-  display: inline-flex; /* inline Flex-Box */
-  align-items: center; /* vertikal mittig */
-  justify-content: center; /* horizontal mittig */
-  gap: 8px; /* Abstand zwischen Inhalten */
-  padding: 10px 18px; /* Innenabstand */
-  margin-bottom: 64px; /* Abstand nach unten */
-  border-radius: 12px; /* abgerundete Ecken */
-  border: 2px solid #9bc344; /* grüner Rahmen */
-  background-color: #c7e298; /* hellgrüne Füllung */
-  color: #1f2b14; /* Schriftfarbe */
-  font-family: 'Nunito', sans-serif; /* Schriftart */
-  font-size: 14px; /* Schriftgröße */
-  font-weight: 800; /* fette Schrift */
-  text-decoration: none; /* keine Unterstreichung */
-  cursor: pointer; /* Zeiger-Cursor */
-  box-sizing: border-box; /* Padding/Border in Größe */
-  transition: transform 0.15s ease, filter 0.15s ease, background-color 0.15s ease; /* weicher Übergang */
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid var(--farbe-praxis-rand);
+  background-color: var(--farbe-karte);
+  color: var(--farbe-text);
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 .zurueck-button:hover 
 {
-  background-color: #9bc344; /* dunkleres Grün bei Hover */
-  filter: brightness(0.96); /* etwas abdunkeln */
-  transform: translateY(-1px); /* leicht nach oben */
+  background-color: var(--farbe-plakette);
+  transform: translateY(-1px);
 }
 
-.moduldetails-inhalt h1 
+/*-----------------------Weiße Karten----------------------- */
+.modul-karte
 {
-  margin-top: 0; /* kein Abstand oben */
-  margin-bottom: 14px; /* Abstand unten */
-  font-size: 32px; /* Titelgröße */
-  font-weight: 800; /* fette Schrift */
-  color: #1f2b14; /* Schriftfarbe */
-  overflow-wrap: break-word; /* lange Wörter umbrechen */
+  background-color: var(--farbe-karte);
+  border: 1px solid var(--farbe-rand);
+  border-radius: 18px;
+  padding: 28px 32px;
+  box-sizing: border-box;
 }
 
-.moduldetails-inhalt h2 
+.modul-karte h2
 {
-  margin-top: 28px; /* Abstand oben */
-  margin-bottom: 12px; /* Abstand unten */
-  font-size: 20px; /* Zwischenüberschrift-Größe */
-  font-weight: 800; /* fette Schrift */
-  color: #1f2b14; /* Schriftfarbe */
+  margin: 0 0 16px 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--farbe-text);
 }
 
-.moduldetails-inhalt p 
+/*-----------------------Kopfbereich----------------------- */
+.modul-kopf-label
 {
-  margin-top: 0; /* kein Abstand oben */
-  margin-bottom: 12px; /* Abstand unten */
-  line-height: 1.6; /* Zeilenhöhe */
-  overflow-wrap: break-word; /* lange Wörter umbrechen */
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--farbe-text-leise);
 }
 
-/*<!------------------------------Kompetenz Block der Mockdaten----------------------> */
-
-.kompetenzen-block 
+.modul-kopf h1
 {
-  border: 1.5px solid #d7e4b8; /* dünner grüner Rand */
-  border-radius: 12px; /* abgerundete Ecken */
-  padding: 18px 22px; /* Innenabstand */
-  margin-top: 12px; /* Abstand oben */
-  margin-bottom: 24px; /* Abstand unten */
+  margin: 0 0 16px 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--farbe-text);
+  overflow-wrap: break-word;
 }
 
-.kompetenzen-block h3 
+.modul-kurzinfo
 {
-  margin-top: 0; /* kein Abstand oben */
-  margin-bottom: 6px; /* Abstand unten */
-  font-size: 16px; /* Schriftgröße */
-  font-weight: 800; /* fette Schrift */
-  color: #1f2b14; /* Schriftfarbe */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.kompetenzen-block h3 + p 
+.kurzinfo-plakette
 {
-  margin-bottom: 8px; /* Abstand nach h3-Absatz */
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--farbe-rand);
+  background-color: var(--farbe-plakette);
+  font-size: 14px;
+  font-weight: 800;
 }
 
-.kompetenzen-block ul 
+.kurzinfo-dunkel
 {
-  margin-top: 0; /* kein Abstand oben */
-  margin-bottom: 18px; /* Abstand unten */
-  padding-left: 22px; /* Einrückung links */
+  background-color: var(--farbe-text);
+  border-color: var(--farbe-text);
+  color: #ffffff;
 }
 
-.kompetenzen-block ul:last-child 
+.fachgruppe-plakette.informatik
 {
-  margin-bottom: 0; /* kein Abstand am Ende */
+  background-color: var(--farbe-informatik);
+  border-color: var(--farbe-informatik);
 }
 
-.kompetenzen-block li 
+.fachgruppe-plakette.wirtschaft
 {
-  margin-bottom: 6px; /* Abstand zwischen Punkten */
-  line-height: 1.55; /* Zeilenhöhe */
+  background-color: var(--farbe-wirtschaft);
+  border-color: var(--farbe-wirtschaft);
 }
 
-/*<!----------------Rand für die gesamte Zusammenfassung----------------->*/
-
-.modul-rand 
+.fachgruppe-plakette.fachuebergreifend
 {
-  border: 1.5px solid #9bc344; /* grüner Rand */
-  border-radius: 12px; /* abgerundete Ecken */
-  padding: 20px 24px; /* Innenabstand */
-  box-sizing: border-box; /* Padding/Border in Breite */
+  background-color: var(--farbe-fachuebergreifend);
+  border-color: var(--farbe-fachuebergreifend);
+}
+
+.fachgruppe-plakette.praxis
+{
+  background-color: var(--farbe-praxis);
+  border-color: var(--farbe-praxis-rand);
+}
+
+.modul-einleitung
+{
+  margin: 18px 0 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/*-----------------------Lernergebnis und Kompetenzen----------------------- */
+.kompetenz-raster
+{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Sprachmodule (B16, B26) haben drei Abschnitte und bekommen drei Spalten */
+.kompetenz-raster.drei-spalten
+{
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Nur ein Abschnitt: die Karte nutzt die volle Breite */
+.kompetenz-raster .kompetenz-karte:only-child
+{
+  grid-column: 1 / -1;
+}
+
+.kompetenz-karte
+{
+  background-color: var(--farbe-karte-hell);
+  border: 1px solid var(--farbe-rand);
+  border-radius: 14px;
+  padding: 20px 22px;
+}
+
+.kompetenz-karte h3
+{
+  margin: 0 0 6px 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.kompetenz-einleitung
+{
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--farbe-text-leise);
+}
+
+.kompetenz-liste
+{
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/*-----------------------Eckdaten und Anrechnung----------------------- */
+.daten-raster
+{
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.daten-eintrag
+{
+  background-color: var(--farbe-karte-hell);
+  border: 1px solid var(--farbe-rand);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.daten-eintrag dt
+{
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--farbe-text-hinweis);
+}
+
+.daten-eintrag dd
+{
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.wert-ja
+{
+  color: var(--farbe-ja);
+}
+
+.wert-nein
+{
+  color: var(--farbe-nein);
+}
+
+.wert-leer
+{
+  color: var(--farbe-text-hinweis);
+  font-weight: 700 !important;
+  font-style: italic;
+}
+
+/*-----------------------Lade- und Fehlermeldung----------------------- */
+.modul-meldung
+{
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/*-----------------------Kleine Bildschirme und starker Zoom----------------------- */
+@media (max-width: 800px)
+{
+  .moduldetails-seite
+  {
+    padding: 20px 16px 40px;
+  }
+
+  .modul-karte
+  {
+    padding: 22px 20px;
+  }
+
+  .modul-kopf h1
+  {
+    font-size: 28px;
+  }
+
+  .kompetenz-raster,
+  .kompetenz-raster.drei-spalten
+  {
+    grid-template-columns: 1fr;
+  }
+
+  .daten-raster
+  {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/*-----------------------Bewegung reduzieren----------------------- */
+@media (prefers-reduced-motion: reduce)
+{
+  .zurueck-button
+  {
+    transition: none;
+  }
+
+  .zurueck-button:hover
+  {
+    transform: none;
+  }
 }
