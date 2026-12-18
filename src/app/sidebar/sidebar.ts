@@ -42,14 +42,23 @@ export class SidebarComponent {
     private router: Router,
   ) {}
 
+  /**
+   * Klappt die Desktop-Sidebar zwischen ein- und ausgeklapptem Zustand um.
+   */
   toggleSidebar(): void {
     this.isCollapsed.update((val) => !val);
   }
 
+  /**
+   * Klappt das mobile Menü zwischen ein- und ausgeklapptem Zustand um.
+   */
   toggleMobileMenu(): void {
     this.mobileMenuOpen.update((val) => !val);
   }
 
+  /**
+   * Schließt das mobile Menü.
+   */
   closeMobileMenu(): void {
     this.mobileMenuOpen.set(false);
   }
@@ -90,18 +99,40 @@ export class SidebarComponent {
     { label: 'Einstellungen', icon: 'settings', route: '/einstellungen' },
   ];
 
+  /**
+   * Prüft, ob aktuell eine Benutzerin oder ein Benutzer angemeldet ist.
+   *
+   * @returns `true`, wenn eingeloggt, sonst `false`.
+   */
   isLoggedIn(): boolean {
     return this.authService.isLoggedin();
   }
 
+  /**
+   * Prüft, ob die angemeldete Person die Rolle Studierende hat (nicht `lecturer`).
+   *
+   * @returns `true`, wenn eingeloggt und kein `lecturer`, sonst `false`.
+   */
   isStudent(): boolean {
     return this.isLoggedIn() && this.authService.getRole() !== 'lecturer';
   }
 
+  /**
+   * Prüft, ob eine Route für Studierende in der mobilen Hauptansicht ausgeblendet werden soll.
+   *
+   * @param route Die zu prüfende Route.
+   * @returns `true`, wenn die Route mobil im Burger-Menü statt in der Bottom Bar liegt.
+   */
   isHiddenOnMobile(route: string): boolean {
     return this.authService.isStudent() && !this.mobileBottomRoutes.includes(route);
   }
 
+  /**
+   * Liefert die sichtbaren Hauptnavigationspunkte für die mobile Ansicht.
+   * Für Studierende wird auf die in `mobileBottomRoutes` definierten Routen gefiltert.
+   *
+   * @returns Gefilterte Liste der mobilen Navigationspunkte.
+   */
   getVisibleMobileMainItems(): NavItem[] {
     const items = this.getNavItems();
     if (!this.isStudent()) {
@@ -110,6 +141,12 @@ export class SidebarComponent {
     return items.filter((item) => this.mobileBottomRoutes.includes(item.route));
   }
 
+  /**
+   * Stellt die Navigationspunkte für die mobile Bottom Bar abhängig vom Login-Status
+   * und der Rolle zusammen. Nicht eingeloggte Nutzer sehen statt „Registrierung“ den „Login“-Link.
+   *
+   * @returns Liste der Einträge für die mobile Bottom Bar.
+   */
   getMobileBottomNavItems(): NavItem[] {
     if (!this.isLoggedIn()) {
       return this.publicNavItems.map((item) =>
@@ -132,12 +169,21 @@ export class SidebarComponent {
     return this.bottomNavItems.filter((item) => this.mobileBottomDrawerRoutes.includes(item.route));
   }
 
+  /**
+   * Schließt das mobile Menü, führt den Logout über den `AuthService` durch
+   * und leitet zur Login-Seite weiter.
+   */
   onLogout(): void {
     this.closeMobileMenu();
     this.authService.logout();
     this.router.navigate(['/login']);
   }
 
+  /**
+   * Liefert die Hauptnavigationspunkte für den Desktop-Bereich abhängig von der Rolle.
+   *
+   * @returns Navigationspunkte für Lehrende (`lecturer`) oder Studierende.
+   */
   getNavItems(): NavItem[] {
     return this.authService.getRole() === 'lecturer' ? this.professorNavItems : this.mainNavItems;
   }
