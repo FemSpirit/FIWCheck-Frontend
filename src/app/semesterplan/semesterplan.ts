@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { SemesterplanService } from '../services/semesterplan.service';
 import { Router } from '@angular/router';
 import { BelegungService, BelegungRequest } from '../services/belegung.service';
-import { ModulService } from '../modul.service';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { A11yModule } from '@angular/cdk/a11y';
@@ -31,6 +30,8 @@ export interface SemesterInfo {
   richtwert_ects: number;
 }
 
+export type BelegungsStatus = 'offen' | 'vorgemerkt' | 'belegt' | 'bestanden' | 'nicht_bestanden';
+
 @Component({
   selector: 'app-semesterplan',
   standalone: true,
@@ -41,9 +42,8 @@ export interface SemesterInfo {
 export class Semesterplan implements OnInit {
   private semesterplanService = inject(SemesterplanService);
   private belegungService = inject(BelegungService);
-  private modulService = inject(ModulService);
   private cdr = inject(ChangeDetectorRef);
-  activeTab: 'vorschlag' | 'personal' | 'noten' = 'personal';
+  activeTab: 'personal' | 'vorschlag' | 'noten' = 'personal'; //
   selectedSemester: number | null = null;
 
   get alleModuleBasis(): Modul[] {
@@ -78,15 +78,24 @@ export class Semesterplan implements OnInit {
   ];
   vorschlagGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
-  constructor(private router: Router) { }
+  constructor(private router: Router) {}
 
   ngOnInit(): void {
-    for (let sem = 1; sem <= 6; sem++) {
-      this.vorschlagGeplanteModuleMap[sem] = this.alleModuleBasis
-        .filter((m) => m.modulnummer.startsWith(`b${sem}`))
-        .map((m) => ({ ...m, statusText: 'laut StuPO' }));
-    }
-    this.semesterplaeneLaden();
+    this.semesterplanService.loadAllModules().subscribe({
+      next: () => {
+        for (let sem = 1; sem <= 6; sem++) {
+          this.vorschlagGeplanteModuleMap[sem] = this.alleModuleBasis
+            .filter((m) => m.modulnummer.startsWith(`b${sem}`))
+            .map((m) => ({ ...m, statusText: 'laut StuPO' }));
+        }
+        this.semesterplaeneLaden();
+      },
+      error: (error) => {
+        console.error('Fehler beim Laden der Module:', error);
+        this.zeigeFeedback('Module konnten nicht aus der Datenbank geladen werden.', 'error');
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   // Lädt die gespeicherten Semesterpläne der angemeldeten Studentin
@@ -161,7 +170,7 @@ export class Semesterplan implements OnInit {
     );
   }
 
-  setTab(tab: 'vorschlag' | 'personal' | 'noten'): void {
+  setTab(tab: 'personal' | 'vorschlag' | 'noten'): void {
     this.activeTab = tab;
 
     if (tab === 'vorschlag') {
@@ -172,7 +181,6 @@ export class Semesterplan implements OnInit {
           ? this.personalSemesterListe[this.personalSemesterListe.length - 1].nummer
           : null;
     }
-
   }
 
   selectSemester(nummer: number): void {
@@ -312,6 +320,12 @@ export class Semesterplan implements OnInit {
     }
   }
 
+  /**
+   * Liefert alle Module, die für das angegebene Semester eingeplant sind.
+   *
+   * @param semesterNummer Nummer des Semesters oder `null`, falls keines ausgewählt ist.
+   * @returns Liste der eingeplanten Module (oder leeres Array).
+   */
   getGeplanteModule(semesterNummer: number | null): Modul[] {
     if (semesterNummer === null) {
       return [];
@@ -319,6 +333,14 @@ export class Semesterplan implements OnInit {
     return this.aktuelleModuleMap[semesterNummer] || [];
   }
 
+  /**
+   * Berechnet die ECTS-Summe für ein Semester.
+   * Im Vorschlag-Tab werden alle empfohlenen Module gezählt,
+   * in der persönlichen Planung nur Module mit dem Status `'bestanden'`.
+   *
+   * @param semesterNummer Nummer des Semesters.
+   * @returns Summe der angerechneten bzw. geplanten ECTS.
+   */
   getGeplante_ects(semesterNummer: number): number {
     const module = this.getGeplanteModule(semesterNummer);
 
@@ -331,6 +353,12 @@ export class Semesterplan implements OnInit {
       .reduce((summe, mod) => summe + mod.ects, 0);
   }
 
+  /**
+   * Berechnet den prozentualen Fortschritt eines Semesters im Verhältnis zum ECTS-Richtwert.
+   *
+   * @param semesterNummer Nummer des Semesters.
+   * @returns Prozentwert zwischen 0 und 100.
+   */
   getFortschrittProzent(semesterNummer: number): number {
     const sem = this.aktuelleSemesterListe.find((s) => s.nummer === semesterNummer);
     const richtwert = sem ? sem.richtwert_ects : 30;
@@ -338,6 +366,12 @@ export class Semesterplan implements OnInit {
     return Math.min(100, (aktuell / richtwert) * 100);
   }
 
+  /**
+   * Fügt ein verfügbares Modul zum aktuell ausgewählten Semester hinzu.
+   * Neu hinzugefügte Module erhalten initial den Status `'vorgemerkt'`.
+   *
+   * @param modul Das Modul, das eingeplant werden soll.
+   */
   modulHinzufuegen(modul: Modul): void {
     if (
       this.bearbeitungGesperrt ||
@@ -354,7 +388,7 @@ export class Semesterplan implements OnInit {
 
     this.personalGeplanteModuleMap[this.selectedSemester].push({
       ...modul,
-      statusText: 'belegt / geplant',
+      statusText: 'vorgemerkt',
     });
   }
 
@@ -365,6 +399,15 @@ export class Semesterplan implements OnInit {
     this.offenesNotenModul = this.offenesNotenModul === modulNummer ? null : modulNummer;
   }
 
+  /**
+   * Setzt, ändert oder löscht die Note eines Moduls und aktualisiert dessen Belegungsstatus.
+   * - `note === undefined`: Note wird gelöscht, Status wechselt auf `'belegt'`.
+   * - `note > 4.0`: Status wechselt auf `'nicht_bestanden'`, keine Note gespeichert.
+   * - `note <= 4.0`: Note wird gespeichert, Status wechselt auf `'bestanden'`.
+   *
+   * @param modul Das betroffene Modul.
+   * @param note Die gewählte Note, ein Wert > 4.0 für nicht bestanden oder `undefined` zum Löschen.
+   */
   noteSetzen(modul: Modul, note: number | undefined): void {
     if (this.bearbeitungGesperrt) {
       return;
@@ -372,10 +415,10 @@ export class Semesterplan implements OnInit {
     this.meldungSchliessen();
     if (note === undefined) {
       modul.note = undefined;
-      modul.statusText = 'belegt / geplant';
+      modul.statusText = 'belegt';
     } else if (note > 4.0) {
       modul.note = undefined;
-      modul.statusText = 'nicht bestanden';
+      modul.statusText = 'nicht_bestanden';
     } else {
       modul.note = note;
       modul.statusText = 'bestanden';
@@ -384,6 +427,42 @@ export class Semesterplan implements OnInit {
     this.offenesNotenModul = null;
   }
 
+  /**
+   * Formatiert einen technischen Belegungsstatus für die Anzeige im UI
+   * (z. B. `'nicht_bestanden'` zu `'nicht bestanden'`).
+   *
+   * @param status Der technische Statuswert aus dem Backend.
+   * @returns Lesbarer Statustext; `'offen'`, falls kein Status gesetzt ist.
+   */
+  statusName(status?: string): string {
+    if (!status) {
+      return 'offen';
+    }
+    return status.replace('_', ' ');
+  }
+
+  /**
+   * Schaltet den Status eines eingeplanten Moduls zwischen `'vorgemerkt'` und `'belegt'` um.
+   *
+   * @param modul Das Modul, dessen Status gewechselt werden soll.
+   */
+  statusWechseln(modul: Modul): void {
+    if (this.bearbeitungGesperrt) {
+      return;
+    }
+    this.meldungSchliessen();
+    if (modul.statusText === 'vorgemerkt') {
+      modul.statusText = 'belegt';
+    } else if (modul.statusText === 'belegt') {
+      modul.statusText = 'vorgemerkt';
+    }
+  }
+
+  /**
+   * Entfernt ein Modul aus dem aktuell ausgewählten Semester.
+   *
+   * @param modul Das zu entfernende Modul.
+   */
   modulEntfernen(modul: Modul): void {
     if (
       this.bearbeitungGesperrt ||
@@ -471,38 +550,61 @@ export class Semesterplan implements OnInit {
     return 'Ein unbekannter Fehler ist aufgetreten.';
   }
 
-  // Ermittelt die tatsächlichen Modul-IDs aus dem Backend
-  private async modulIdsLaden(): Promise<Map<string, number>> {
-    const module = await firstValueFrom(this.modulService.getAllModules());
+  /**
+   * Erstellt neue Belegungen für ein Semester direkt mit der aus der DB
+   * geladenen `modulId` im Backend.
+   *
+   * @param semester Das Semester, für das neue Belegungen gespeichert werden.
+   */
+  private async neueBelegungenSpeichern(semester: SemesterInfo): Promise<void> {
+    const semesterplanId = semester.semesterplanId;
 
-    return new Map(module.map((modul) => [modul.modulnummer.toLowerCase(), modul.modulId]));
-  }
+    if (semesterplanId === undefined) {
+      throw new Error(`Für Semester ${semester.nummer} fehlt die Semesterplan-ID.`);
+    }
 
-  // Wandelt den Frontend-Status in den Backend-Status um
-  private mapStatusZumBackend(status?: string): string {
-    switch (status) {
-      case 'belegt / geplant':
-        return 'belegt';
+    const module = this.personalGeplanteModuleMap[semester.nummer] ?? [];
 
-      case 'bestanden':
-        return 'bestanden';
+    for (const modul of module) {
+      // Bereits gespeicherte Belegungen überspringen
+      if (modul.belegungId !== undefined) {
+        continue;
+      }
 
-      case 'nicht bestanden':
-        return 'durchgefallen';
+      const request = this.belegungRequestErstellen(
+        modul,
+        semesterplanId,
+        modul.modulId,
+        modul.versuchsnummer ?? 1,
+      );
 
-      default:
-        throw new Error(`Ungültiger Belegungsstatus: ${status}`);
+      // Neue Belegung im Backend erstellen (mit dem aktuellen Status, z. B. "vorgemerkt")
+      const response = await firstValueFrom(this.belegungService.createBelegung(request));
+
+      // IDs der gespeicherten Belegung übernehmen
+      modul.belegungId = response.belegungId;
+      modul.modulId = response.modulId;
+      modul.versuchsnummer = response.versuchsnummer;
     }
   }
 
-  // Erstellt die Request-Daten für eine Belegung
+  /**
+   * Erstellt das Request-Objekt für das Anlegen oder Aktualisieren einer Belegung im Backend.
+   * Die `teilnote` wird nur beim Status `'bestanden'` mitgesendet.
+   *
+   * @param modul Das Modul mit aktuellem Status und ggf. Note.
+   * @param semesterplanId ID des zugehörigen Semesterplans.
+   * @param modulId Backend-ID des Moduls.
+   * @param versuchsnummer Aktuelle Versuchsnummer.
+   * @returns Fertiges `BelegungRequest`-Objekt für die API.
+   */
   private belegungRequestErstellen(
     modul: Modul,
     semesterplanId: number,
     modulId: number,
     versuchsnummer: number,
   ): BelegungRequest {
-    const status = this.mapStatusZumBackend(modul.statusText);
+    const status = modul.statusText ?? 'offen';
 
     return {
       semesterplanId: semesterplanId,
@@ -533,59 +635,6 @@ export class Semesterplan implements OnInit {
     }
   }
 
-  // Erstellt neue Belegungen im Backend
-  private async neueBelegungenSpeichern(
-    semester: SemesterInfo,
-    modulIds: Map<string, number>,
-  ): Promise<void> {
-    const semesterplanId = semester.semesterplanId;
-
-    if (semesterplanId === undefined) {
-      throw new Error(`Für Semester ${semester.nummer} fehlt die Semesterplan-ID.`);
-    }
-
-    const module = this.personalGeplanteModuleMap[semester.nummer] ?? [];
-
-    for (const modul of module) {
-      // Bereits gespeicherte Belegungen überspringen
-      if (modul.belegungId !== undefined) {
-        continue;
-      }
-
-      // Tatsächliche Modul-ID aus dem Backend ermitteln
-      const modulId = modulIds.get(modul.modulnummer.toLowerCase());
-
-      if (modulId === undefined) {
-        throw new Error(`Modul ${modul.modulnummer} wurde nicht gefunden.`);
-      }
-
-      const request = this.belegungRequestErstellen(
-        modul,
-        semesterplanId,
-        modulId,
-        modul.versuchsnummer ?? 1,
-      );
-
-      // Neue Belegung im Backend erstellen
-      const response = await firstValueFrom(
-        this.belegungService.createBelegung({
-          ...request,
-          status: 'belegt',
-          teilnote: null,
-        }),
-      );
-
-      // IDs der gespeicherten Belegung übernehmen
-      modul.belegungId = response.belegungId;
-      modul.modulId = response.modulId;
-      modul.versuchsnummer = response.versuchsnummer;
-
-      // Bereits eingetragene Note oder Status speichern
-      if (request.status !== 'belegt') {
-        await firstValueFrom(this.belegungService.updateBelegung(response.belegungId, request));
-      }
-    }
-  }
   // Aktualisiert bestehende Belegungen im Backend
   private async bestehendeBelegungenAktualisieren(semester: SemesterInfo): Promise<void> {
     const semesterplanId = semester.semesterplanId;
@@ -655,7 +704,11 @@ export class Semesterplan implements OnInit {
       throw new Error('Die Semesterpläne wurden zwischenzeitlich verändert.');
     }
   }
-  // Speichert die Änderungen am persönlichen Semesterplan
+
+  /**
+   * Speichert alle ungespeicherten Änderungen (Löschungen, Aktualisierungen und neue Belegungen)
+   * im Backend und synchronisiert anschließend den Frontend-Zustand neu.
+   */
   async aenderungenSpeichern(): Promise<void> {
     if (this.bearbeitungGesperrt || !this.hatUngespeicherteAenderungen) {
       return;
@@ -668,9 +721,6 @@ export class Semesterplan implements OnInit {
       // Aktuellen Datenbankstand überprüfen
       await this.datenbankstandPruefen();
 
-      // Tatsächliche Modul-IDs aus dem Backend laden
-      const modulIds = await this.modulIdsLaden();
-
       // Entfernte Belegungen löschen
       await this.entfernteBelegungenLoeschen();
 
@@ -682,7 +732,7 @@ export class Semesterplan implements OnInit {
         await this.bestehendeBelegungenAktualisieren(semester);
 
         // Neue Belegungen erstellen
-        await this.neueBelegungenSpeichern(semester, modulIds);
+        await this.neueBelegungenSpeichern(semester);
       }
 
       // Aktuellen Stand aus dem Backend laden
@@ -732,6 +782,10 @@ export class Semesterplan implements OnInit {
     }
   }
 
+  /**
+   * Verwirft alle lokalen, ungespeicherten Änderungen und stellt den zuletzt gespeicherten
+   * Snapshot aus dem `SemesterplanService` wieder her.
+   */
   aenderungenVerwerfen(): void {
     if (this.bearbeitungGesperrt) {
       return;
@@ -756,7 +810,7 @@ export class Semesterplan implements OnInit {
     );
   }
 
-  // Notendurchnittbrerechnung 
+  // ------------- Notendurchnittberechnung --------------------
 
   getGewichtungsfaktor(modul: any): number {
     if (!modul.gesamtnotenrelevant) {
@@ -823,12 +877,12 @@ export class Semesterplan implements OnInit {
         if (modul.note === undefined || modul.note === null) {
           continue;
         }
-        // B66= Bachelorarbeit 
-        if (modul.modulnummer === 'B66') {
+        // B66 = Bachelorarbeit
+        if (modul.modulnummer.toLowerCase() === 'b66') {
           x2 = modul.note;
         }
-        // B65= Bachelorseminar und AbschlussKolloqium 
-        if (modul.modulnummer === 'B65') {
+        // B65 = Bachelorseminar und Abschlusskolloquium
+        if (modul.modulnummer.toLowerCase() === 'b65') {
           x3 = modul.note;
         }
       }
@@ -838,25 +892,25 @@ export class Semesterplan implements OnInit {
       return null;
     }
 
-    const gesamtnote = 0.75 * x1 + 0.15 * x2 + 0.10 * x3;
+    const gesamtnote = 0.75 * x1 + 0.15 * x2 + 0.1 * x3;
 
     const abgeschnitten = Math.floor(gesamtnote * 100) / 100;
 
     return Math.round(abgeschnitten * 10) / 10;
   }
 
-/**
- * Gibt die aktuell verfügbare Note zurück.
- * Solange Bachelorarbeit oder Kolloquium fehlen, wird X1 angezeigt.
- * Sobald beide Noten vorhanden sind, wird die Gesamtnote X angezeigt.
- */
-berechneAktuelleNote(): number | null {
-  const gesamtnote = this.berechneGesamtnote();
+  /**
+   * Gibt die aktuell verfügbare Note zurück.
+   * Solange Bachelorarbeit oder Kolloquium fehlen, wird X1 angezeigt.
+   * Sobald beide Noten vorhanden sind, wird die Gesamtnote X angezeigt.
+   */
+  berechneAktuelleNote(): number | null {
+    const gesamtnote = this.berechneGesamtnote();
 
-  if (gesamtnote !== null) {
-    return gesamtnote;
+    if (gesamtnote !== null) {
+      return gesamtnote;
+    }
+
+    return this.berechneModulNotendurchschnitt();
   }
-
-  return this.berechneModulNotendurchschnitt();
-}
 }

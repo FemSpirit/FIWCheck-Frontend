@@ -150,7 +150,7 @@ ladeProfilName(): void {
   // passende Dashboard-Route anhand der Benutzerrolle
   getRoute(): string {
     if (this.getRole() === 'student') {
-      return '/statistikstudi';
+      return '/gesch-startseite';
     }
   
     if (this.getRole() === 'lecturer') {
