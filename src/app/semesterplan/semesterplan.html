@@ -6,7 +6,6 @@
     <p class="page-subtitle">Hier planst du deine Module für die kommenden Semester.</p>
   </header>
 
-  <!-- Tab-Steuerung als lange Buttons | personal/vorschlag -->
   <!-- Tab-Steuerung als lange Buttons | personal/vorschlag/noten -->
   <div class="tab-bar" role="group" aria-label="Ansicht wählen">
     <button type="button" class="tab-btn" [class.active]="activeTab === 'personal'"
@@ -43,10 +42,14 @@
 
       <div class="card-ects">
         <span class="ects-number">{{ getGeplante_ects(sem.nummer) }}</span>
+        <span class="ects-target"> ECTS</span>
       </div>
 
       <div class="card-footer">
-        <span class="ects-meta">ECTS geplant · Richtwert {{ sem.richtwert_ects }} ECTS</span>
+        <!-- <span class="ects-meta"
+          [title]="'In Regelstudienzeit sind ca. ' + sem.richtwert_ects + ' ECTS pro Semester üblich.'">
+          geplant
+        </span> -->
         <div class="progress-track" aria-hidden="true">
           <div class="progress-fill" [style.width.%]="getFortschrittProzent(sem.nummer)"></div>
         </div>
@@ -107,6 +110,7 @@
       </div>
     </section>
   </ng-template>
+
   <!-- Geplante Module für das ausgewählte Semester -->
   <section class="module-section card-box"
     *ngIf="activeTab !== 'noten' && selectedSemester !== null &&
@@ -246,8 +250,7 @@
           </span>
 
           <span class="module-meta">{{ mod.ects }} ECTS · offen · laut StuPO im {{ mod.empfohlenesSemester }}. Semester
-            des
-            Vollzeitstudiums</span>
+            des Vollzeitstudiums</span>
         </div>
         <button type="button" class="btn-add" (click)="modulHinzufuegen(mod)">+ Hinzufügen</button>
       </div>
@@ -281,25 +284,24 @@
   }
 
   <!-- Notentab -->
-
-  <section class="selected-semester-banner" *ngIf="activeTab == 'noten'">
+  <section class="selected-semester-banner" *ngIf="activeTab === 'noten'">
     <h2>Vorhersage der Endnote</h2>
-    <p>Mit deinen angenommenen Schnitt in den restlichen Modulen liegt deine Endnote voraussichtlich bei: </p>
+    <p>Mit deinem angenommenen Schnitt in den restlichen Modulen liegt deine Endnote voraussichtlich bei:</p>
     <div class="noten-wert">2,3</div>
-    <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
+    <p>Hochrechnung nach LP-Gewichtung: keine verbindliche Abschlussnote.</p>
   </section>
 
-  <section class="selected-semester-banner" *ngIf="activeTab == 'noten'">
-    <h2>bisher Gewichteter Notendurchnitt</h2>
-    <p>Mit deinen eingetragenen Noten liegt nach der Berechnung dein Schnitt bei: </p>
+  <section class="selected-semester-banner" *ngIf="activeTab === 'noten'">
+    <h2>Bisher gewichteter Notendurchschnitt</h2>
+    <p>Mit deinen eingetragenen Noten liegt nach der Berechnung dein Schnitt bei:</p>
     <div *ngIf="berechneAktuelleNote() !== null" class="noten-wert">
       {{ berechneAktuelleNote() | number:'1.1-2' }}
     </div>
-    <p>Hochrechnung nach LP-Gewichtung: keine verbindlichen Abschlussnote. </p>
+    <p>Hochrechnung nach LP-Gewichtung: keine verbindlicher Notendurchschnitt.</p>
   </section>
+
   <!-- Notenübersicht -->
   <section class="module-section card-box" *ngIf="activeTab === 'noten'">
-
     <div class="section-header">
       <h3>Eingetragene Ergebnisse</h3>
     </div>
@@ -307,7 +309,6 @@
     <div class="module-list">
       <ng-container *ngFor="let sem of aktuelleSemesterListe">
         <ng-container *ngFor="let mod of getGeplanteModule(sem.nummer)">
-
           <div class="module-row">
             <div class="module-info">
               <span class="module-name">
@@ -320,7 +321,6 @@
             </div>
 
             <div class="grade-container">
-
               <!-- Note anzeigen, wenn vorhanden -->
               <strong class="grade-value" *ngIf="mod.note !== undefined">
                 {{ mod.note | number:'1.1-1' }}
@@ -334,7 +334,6 @@
               <!-- Note eintragen, wenn noch keine vorhanden -->
               <div class="module-actions" *ngIf="mod.note === undefined">
                 <div class="note-dropdown-wrapper">
-
                   <button type="button" class="btn-add-note note-select-button"
                     (click)="toggleNotenDropdown(mod.modulnummer)">
                     <span>Note eintragen</span>
@@ -342,7 +341,6 @@
                   </button>
 
                   <div class="note-dropdown-menu" *ngIf="offenesNotenModul === mod.modulnummer">
-
                     <button type="button" class="note-option" *ngFor="let n of notenOptionen"
                       (click)="noteSetzen(mod, n)">
                       {{ n | number:'1.1-1' }}
@@ -352,14 +350,12 @@
                       Nicht bestanden
                     </button>
                   </div>
-
                 </div>
               </div>
-
             </div>
           </div>
-
         </ng-container>
       </ng-container>
     </div>
   </section>
+</div>
