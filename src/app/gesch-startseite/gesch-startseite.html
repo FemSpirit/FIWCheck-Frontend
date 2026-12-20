@@ -1,1 +1,73 @@
-<p>gesch-startseite works!</p>
+<div class="dashboard-wrapper">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-text">
+            <h1>Hallo {{ profilName || 'Student:in' }} !</h1>
+            <p class="subtitle">Hier siehst du, wo du in deinem Studium stehst.</p>
+        </div>
+        <div class="header-date">
+            {{ heutigesDatum }}
+        </div>
+    </header>
+
+    <!-- KPI-Karten -->
+    <section class="kpi-grid" aria-label="Studienfortschritt Übersicht">
+        <a class="fiw-card kpi-card" routerLink="/statistikstudi" title="Zur Leistungsübersicht">
+            <span class="kpi-label">ECTS bestanden von {{ ectsGesamt }}</span>
+            <span class="kpi-value">{{ ectsBestanden }} / {{ ectsGesamt }} ECTS</span>
+            <div class="progress-track" role="progressbar" [attr.aria-valuenow]="ectsBestanden" aria-valuemin="0"
+                [attr.aria-valuemax]="ectsGesamt">
+                <div class="progress-fill" [style.width.%]="fortschrittProzent"></div>
+            </div>
+        </a>
+
+        <a class="fiw-card kpi-card" routerLink="/semesterplan" [queryParams]="{ tab: 'noten' }" title="Zu deinen Noten">
+            <span class="kpi-label">Gewichteter Notenschnitt</span>
+            <span class="kpi-value kpi-value-center">{{ formatierterNotenschnitt }}</span>
+        </a>
+
+        <a class="fiw-card kpi-card" routerLink="/semesterplan" title="Zum aktuellen Semesterplan">
+            <span class="kpi-label">
+                @if (aktuellesSemester > 0) {
+                Belegte Module im {{ aktuellesSemester }}. Semester
+                } @else {
+                Belegte Module dieses Semester
+                }
+            </span>
+            <span class="kpi-value kpi-value-center">{{ anzahlBelegteModule }}</span>
+        </a>
+    </section>
+
+    <!-- Profil-Hinweis-Banner -->
+    <section class="fiw-card profile-banner" *ngIf="!isProfileComplete">
+        <h2 class="fiw-card-title">Ein kleiner Schritt fehlt noch</h2>
+        <p class="fiw-card-subtitle banner-subtitle">
+            Vervollständige dein Profil, damit deine Planung zu dir passt.
+        </p>
+        <a class="fiw-btn-secondary banner-cta" routerLink="/profil">
+            Profil vervollständigen →
+        </a>
+    </section>
+
+    <!-- Modulplan-Sektion (Platzhalter / TODO) -->
+    <section class="modulplan-section">
+        <h2>Dein Modulplan nach {{ stupoLabel }}</h2>
+
+        <div class="status-zeile" aria-label="Legende">
+            <span class="status-kachel offen">offen</span>
+            <span class="status-kachel vorgemerkt">vorgemerkt</span>
+            <span class="status-kachel belegt">belegt</span>
+            <span class="status-kachel bestanden">bestanden</span>
+            <span class="status-kachel nicht_bestanden">nicht bestanden</span>
+        </div>
+
+        <!-- TODO: Fertigen StuPO-Modulplan (Vollzeit/Teilzeit) hier einhängen -->
+        <div class="modulplan-placeholder">
+            <p class="placeholder-title">TODO: Modulplan-Komponente einfügen</p>
+            <p class="placeholder-subtitle">
+                Ansicht gemäß {{ stupoLabel }} ({{ istVollzeit ? 'Vollzeit' : 'Teilzeit' }}) –
+                wird hier ergänzt, sobald der Modulplan fertig ist.
+            </p>
+        </div>
+    </section>
+</div>

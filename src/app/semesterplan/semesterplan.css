@@ -225,6 +225,13 @@
   color: #5c7052;
 }
 
+.ects-target {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text-muted, #64748b);
+  margin-left: 0.25rem;
+}
+
 .progress-track {
   width: 100%;
   height: 5px;

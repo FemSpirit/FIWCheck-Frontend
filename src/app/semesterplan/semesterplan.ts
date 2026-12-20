@@ -1,11 +1,12 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SemesterplanService } from '../services/semesterplan.service';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { BelegungService, BelegungRequest } from '../services/belegung.service';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { A11yModule } from '@angular/cdk/a11y';
+
 
 export interface Modul {
   modulId: number;
@@ -78,9 +79,19 @@ export class Semesterplan implements OnInit {
   ];
   vorschlagGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
-  constructor(private router: Router) {}
+constructor(
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
 
-  ngOnInit(): void {
+ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const tab = params.get('tab');
+      if (tab === 'personal' || tab === 'vorschlag' || tab === 'noten') {
+        this.setTab(tab);
+      }
+    });
+
     this.semesterplanService.loadAllModules().subscribe({
       next: () => {
         for (let sem = 1; sem <= 6; sem++) {
@@ -156,7 +167,7 @@ export class Semesterplan implements OnInit {
       : this.personalGeplanteModuleMap;
   }
 
-  get gefilterteVerfuegbareModule(): Modul[] {
+get gefilterteVerfuegbareModule(): Modul[] {
     if (this.activeTab === 'vorschlag' || this.selectedSemester === null) {
       return [];
     }
@@ -164,10 +175,12 @@ export class Semesterplan implements OnInit {
     const zielSemester = this.selectedSemester;
     const zielTurnus: 'wise' | 'sose' = zielSemester % 2 === 1 ? 'wise' : 'sose';
 
-    return this.verfuegbareModule.filter(
-      (modul) =>
-        modul.empfohlenesSemester === zielSemester || modul.angebotsSemester === zielTurnus,
-    );
+    return this.verfuegbareModule
+      .filter(
+        (modul) =>
+          modul.empfohlenesSemester === zielSemester || modul.angebotsSemester === zielTurnus,
+      )
+      .sort((a, b) => (a.empfohlenesSemester ?? 99) - (b.empfohlenesSemester ?? 99));
   }
 
   setTab(tab: 'personal' | 'vorschlag' | 'noten'): void {
