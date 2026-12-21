@@ -6,6 +6,7 @@ import { BelegungService, BelegungRequest } from '../services/belegung.service';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { A11yModule } from '@angular/cdk/a11y';
+import { NotenService } from '../services/noten.service';
 
 
 export interface Modul {
@@ -44,6 +45,7 @@ export class Semesterplan implements OnInit {
   private semesterplanService = inject(SemesterplanService);
   private belegungService = inject(BelegungService);
   private cdr = inject(ChangeDetectorRef);
+  private notenService = inject(NotenService);
   activeTab: 'personal' | 'vorschlag' | 'noten' = 'personal'; //
   selectedSemester: number | null = null;
 
