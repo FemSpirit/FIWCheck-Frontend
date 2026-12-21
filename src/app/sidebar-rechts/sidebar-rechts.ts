@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../shared/auth.service';
+import { NotenService } from '../services/noten.service';
 
 @Component({
   selector: 'app-sidebar-rechts',
@@ -24,6 +25,8 @@ import { AuthService } from '../shared/auth.service';
 export class SidebarRechtsComponent implements OnInit {
   // Zugriff auf die Rolle der angemeldeten Person
   private authService = inject(AuthService);
+  // Notendurchnitt 
+  private notenService = inject(NotenService);
 
   isCollapsed = signal(false);
 
@@ -38,7 +41,7 @@ export class SidebarRechtsComponent implements OnInit {
   avatarUrl = 'assets/images/katzefiwilogo.png';
   lpBestanden = signal(55);
   lpGesamt = 180;
-  notenschnitt = signal<number | null>(2.03);
+  notenschnitt = this.notenService.notenschnitt;
   moduleDiesesSemester = signal(6);
 
   ngOnInit(): void {
