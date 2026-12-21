@@ -56,9 +56,10 @@
 }
 
 .role-tab.active {
-  background-color: #9bc344;
-  border-color: #9bc344;
-  color: #172114;
+  background-color:var(--color-primary);
+  border:2px solid var(--color-text) ;
+  color:  var(--color-text);
+  font-weight: 800;
 }
 
 .error-banner {
