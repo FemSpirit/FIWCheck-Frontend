@@ -57,10 +57,10 @@ describe('guestGuard', () => {
     expect(fuehreGuardAus()).toBe(true);
   });
 
-  it('leitet eine angemeldete studierende Person zur Studi-Statistik weiter', () => {
-    localStorage.setItem('token', erstelleToken('student', inEinerStunde));
-    expect(zielpfad(fuehreGuardAus())).toBe('/statistikstudi');
-  });
+  it('leitet eine angemeldete studierende Person zur geschützten Startseite weiter', () => {
+  localStorage.setItem('token', erstelleToken('student', inEinerStunde));
+  expect(zielpfad(fuehreGuardAus())).toBe('/gesch-startseite');
+});
 
   it('leitet eine angemeldete Lehrende zur Prof-Statistik weiter', () => {
     localStorage.setItem('token', erstelleToken('lecturer', inEinerStunde));
