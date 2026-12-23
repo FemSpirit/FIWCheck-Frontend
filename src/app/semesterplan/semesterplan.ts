@@ -6,6 +6,7 @@ import { BelegungService, BelegungRequest } from '../services/belegung.service';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { A11yModule } from '@angular/cdk/a11y';
+import type { ModulVoraussetzung, StupoVoraussetzung } from '../modul.service';
 
 
 export interface Modul {
@@ -22,6 +23,8 @@ export interface Modul {
   note?: number;
   versuchsnummer?: number | null;
   gesamtnotenrelevant?: boolean;
+  voraussetzungen: ModulVoraussetzung[];
+  stupoVoraussetzungen: StupoVoraussetzung | null;
 }
 
 export interface SemesterInfo {
