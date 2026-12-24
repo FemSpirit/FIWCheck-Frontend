@@ -569,10 +569,34 @@ export class Semesterplan implements OnInit {
     }
 
     this.meldungSchliessen();
+
     const aktuelleListe = this.personalGeplanteModuleMap[this.selectedSemester] || [];
-    this.personalGeplanteModuleMap[this.selectedSemester] = aktuelleListe.filter(
-      (m) => m.modulnummer !== modul.modulnummer,
-    );
+
+    // Modullöschung zunächst simulieren
+    const aktualisierteListe = aktuelleListe.filter((m) => m.modulnummer !== modul.modulnummer);
+
+    // Abhängigkeiten prüfen, wenn ein bestandenes Modul entfernt wird
+    if (modul.statusText === 'bestanden') {
+      const simulierterSemesterplan = {
+        ...this.personalGeplanteModuleMap,
+        [this.selectedSemester]: aktualisierteListe,
+      };
+
+      const konflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+        this.personalGeplanteModuleMap,
+        simulierterSemesterplan,
+        (modulId) => this.getModulBezeichnung(modulId),
+      );
+
+      // Modullöschung bei verletzten Abhängigkeiten ablehnen
+      if (konflikte.length > 0) {
+        this.zeigeFeedback(`Modul kann nicht entfernt werden. ${konflikte.join(' ')}`, 'error');
+        return;
+      }
+    }
+
+    // Modul erst nach erfolgreicher Prüfung entfernen
+    this.personalGeplanteModuleMap[this.selectedSemester] = aktualisierteListe;
   }
 
   // Status-Rückmeldungen für #197
