@@ -428,7 +428,7 @@ export class Semesterplan implements OnInit {
       return;
     }
 
-    // Hinzufügen bei fehlenden notwendigen Voraussetzungen verhindern 
+    // Hinzufügen bei fehlenden notwendigen Voraussetzungen verhindern
     const ergebnis = this.getVoraussetzungErgebnis(modul, this.selectedSemester);
 
     if (!ergebnis.belegbar) {
@@ -436,7 +436,7 @@ export class Semesterplan implements OnInit {
     }
 
     this.meldungSchliessen();
-    
+
     if (!this.personalGeplanteModuleMap[this.selectedSemester]) {
       this.personalGeplanteModuleMap[this.selectedSemester] = [];
     }
@@ -468,6 +468,47 @@ export class Semesterplan implements OnInit {
       return;
     }
     this.meldungSchliessen();
+
+    // Neuen Belegungsstatus ermitteln.
+    const neuerStatus =
+      note === undefined ? 'belegt' : note > 4.0 ? 'nicht_bestanden' : 'bestanden';
+
+    // Abhängigkeiten prüfen, wenn ein bestandener Status verloren geht.
+    if (modul.statusText === 'bestanden' && neuerStatus !== 'bestanden') {
+      const simulierterSemesterplan: {
+        [semester: number]: Modul[];
+      } = {};
+
+      // Änderung simulieren, ohne den aktuellen Semesterplan zu verändern.
+      for (const [semester, module] of Object.entries(this.personalGeplanteModuleMap)) {
+        simulierterSemesterplan[Number(semester)] = module.map((m) =>
+          m === modul
+            ? {
+                ...m,
+                note: undefined,
+                statusText: neuerStatus,
+              }
+            : { ...m },
+        );
+      }
+
+      // Auswirkungen auf bestehende Belegungen prüfen.
+      const konflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+        this.personalGeplanteModuleMap,
+        simulierterSemesterplan,
+        (modulId) => this.getModulBezeichnung(modulId),
+      );
+
+      // Änderung bei verletzten Abhängigkeiten ablehnen.
+      if (konflikte.length > 0) {
+        this.zeigeFeedback(`Notenänderung nicht möglich. ${konflikte.join(' ')}`, 'error');
+
+        this.offenesNotenModul = null;
+        return;
+      }
+    }
+
+    // Noten- und Statuslogik.
     if (note === undefined) {
       modul.note = undefined;
       modul.statusText = 'belegt';
