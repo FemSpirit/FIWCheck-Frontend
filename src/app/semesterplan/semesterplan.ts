@@ -289,9 +289,60 @@ export class Semesterplan implements OnInit {
 
     this.loeschModalOffen = false;
     this.meldungSchliessen();
-    this.istAmSpeichern = true;
 
     const letztesSemester = this.personalSemesterListe[this.personalSemesterListe.length - 1];
+
+    // 1. Semesterlöschung im aktuellen lokalen Semesterplan simulieren
+    const simulierterSemesterplan = {
+      ...this.personalGeplanteModuleMap,
+    };
+
+    delete simulierterSemesterplan[letztesSemester.nummer];
+
+    // Abhängigkeiten im aktuellen Semesterplan prüfen
+    const konflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+      this.personalGeplanteModuleMap,
+      simulierterSemesterplan,
+      (modulId) => this.getModulBezeichnung(modulId),
+    );
+
+    if (konflikte.length > 0) {
+      this.zeigeFeedback(
+        `Semester ${letztesSemester.nummer} kann nicht gelöscht werden. ` + konflikte.join(' '),
+        'error',
+      );
+      return;
+    }
+
+    // 2. Abhängigkeiten im gespeicherten Semesterplan prüfen
+    if (letztesSemester.semesterplanId !== undefined) {
+      const gespeicherterSemesterplan = this.semesterplanService.getGespeicherteModuleMap();
+
+      const simulierterGespeicherterSemesterplan = {
+        ...gespeicherterSemesterplan,
+      };
+
+      delete simulierterGespeicherterSemesterplan[letztesSemester.nummer];
+
+      const gespeicherteKonflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+        gespeicherterSemesterplan,
+        simulierterGespeicherterSemesterplan,
+        (modulId) => this.getModulBezeichnung(modulId),
+      );
+
+      if (gespeicherteKonflikte.length > 0) {
+        this.zeigeFeedback(
+          `Semester ${letztesSemester.nummer} kann aufgrund gespeicherter ` +
+            `Abhängigkeiten nicht gelöscht werden. ` +
+            gespeicherteKonflikte.join(' ') +
+            ' Entferne zuerst die betroffenen Abhängigkeiten und speichere deine Änderungen.',
+          'error',
+        );
+        return;
+      }
+    }
+    // Löschvorgang erst nach erfolgreicher Prüfung starten
+    this.istAmSpeichern = true;
 
     try {
       // Bereits gespeicherten Semesterplan direkt im Backend löschen
