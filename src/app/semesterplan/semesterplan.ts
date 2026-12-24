@@ -308,7 +308,7 @@ export class Semesterplan implements OnInit {
 
     if (konflikte.length > 0) {
       this.zeigeFeedback(
-        `Semester ${letztesSemester.nummer} kann nicht gelöscht werden. ` + konflikte.join(' '),
+        `Semester ${letztesSemester.nummer} kann nicht gelöscht werden.\n\n` + konflikte.join('\n\n'),
         'error',
       );
       return;
@@ -333,9 +333,9 @@ export class Semesterplan implements OnInit {
       if (gespeicherteKonflikte.length > 0) {
         this.zeigeFeedback(
           `Semester ${letztesSemester.nummer} kann aufgrund gespeicherter ` +
-            `Abhängigkeiten nicht gelöscht werden. ` +
-            gespeicherteKonflikte.join(' ') +
-            ' Entferne zuerst die betroffenen Abhängigkeiten und speichere deine Änderungen.',
+            `Abhängigkeiten nicht gelöscht werden.\n\n` +
+            gespeicherteKonflikte.join('\n\n') +
+            '\n\n Entferne zuerst die betroffenen Abhängigkeiten und speichere deine Änderungen.',
           'error',
         );
         return;
@@ -552,7 +552,7 @@ export class Semesterplan implements OnInit {
 
       // Änderung bei verletzten Abhängigkeiten ablehnen.
       if (konflikte.length > 0) {
-        this.zeigeFeedback(`Notenänderung nicht möglich. ${konflikte.join(' ')}`, 'error');
+        this.zeigeFeedback(`Notenänderung nicht möglich.\n\n ${konflikte.join('\n\n')}`, 'error');
 
         this.offenesNotenModul = null;
         return;
@@ -641,7 +641,7 @@ export class Semesterplan implements OnInit {
 
       // Modullöschung bei verletzten Abhängigkeiten ablehnen
       if (konflikte.length > 0) {
-        this.zeigeFeedback(`Modul kann nicht entfernt werden. ${konflikte.join(' ')}`, 'error');
+        this.zeigeFeedback(`Modul kann nicht entfernt werden.\n\n ${konflikte.join('\n\n')}`, 'error');
         return;
       }
     }

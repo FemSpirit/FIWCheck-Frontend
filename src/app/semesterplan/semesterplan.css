@@ -534,6 +534,7 @@
   background-color: #fdecea;
   border: 1px solid #d9534f;
   color: #7a1c1a;
+  white-space: pre-line;
 }
 
 .feedback-info {

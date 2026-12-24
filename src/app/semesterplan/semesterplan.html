@@ -560,6 +560,27 @@
         </ng-container>
       </ng-container>
     </div>
+    <!-- Rückmeldungen in der Notenübersicht -->
+    <div class="card-actions-footer" *ngIf="statusMeldung">
+      <div class="card-feedback">
+        <div
+          class="inline-feedback"
+          [ngClass]="'feedback-' + statusTyp"
+          [attr.role]="statusTyp === 'error' ? 'alert' : 'status'"
+          aria-live="polite"
+        >
+          <span>{{ statusMeldung }}</span>
+          <button
+            type="button"
+            class="feedback-close-btn"
+            aria-label="Meldung schließen"
+            (click)="meldungSchliessen()"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Anzeige der Modul- und StuPO-Voraussetzungen -->

@@ -128,14 +128,14 @@ export class VoraussetzungService {
           continue;
         }
 
-        // Voraussetzungen vor und nach der Änderung prüfen.
+        // Voraussetzungen vor und nach der Änderung prüfen
         const ergebnisVorher = this.pruefeVoraussetzungen(vorherigesModul, semesterNummer, vorher);
 
         const ergebnisNachher = this.pruefeVoraussetzungen(modul, semesterNummer, nachher);
 
         const betroffenesModul = `${modul.modulnummer.toUpperCase()} – ${modul.modulBezeichnung}`;
 
-        // Ungültige Voraussetzungsdaten berücksichtigen.
+        // Ungültige Voraussetzungsdaten berücksichtigen
         if (
           !ergebnisVorher.voraussetzungsdatenGueltig ||
           !ergebnisNachher.voraussetzungsdatenGueltig
@@ -147,7 +147,7 @@ export class VoraussetzungService {
           continue;
         }
 
-        // 1. Neu fehlende notwendige Voraussetzungen.
+        // 1. Neu fehlende notwendige Voraussetzungen
         const neuFehlendeNV = ergebnisNachher.fehlendeNV.filter(
           (nv) =>
             !ergebnisVorher.fehlendeNV.some((vorherigeNV) => vorherigeNV.modulId === nv.modulId),
@@ -161,19 +161,19 @@ export class VoraussetzungService {
           );
         }
 
-        // 2. Verschlechterung der ECTS-Voraussetzungen.
+        // 2. Verschlechterung der ECTS-Voraussetzungen
         if (ergebnisNachher.fehlendeEcts > ergebnisVorher.fehlendeEcts) {
           konflikte.push(
             `Die notwendigen ECTS-Voraussetzungen für ` +
-              `${betroffenesModul} werden unterschritten. ` +
-              `Benötigt: ${ergebnisNachher.erforderlicheEcts} ECTS. ` +
-              `Aktuell: ${ergebnisVorher.erreichteEcts} ECTS. ` +
-              `Nach der Änderung: ${ergebnisNachher.erreichteEcts} ECTS. ` +
+              `${betroffenesModul} werden unterschritten\n` +
+              `Benötigt: ${ergebnisNachher.erforderlicheEcts} ECTS\n ` +
+              `Aktuell: ${ergebnisVorher.erreichteEcts} ECTS\n ` +
+              `Nach der Änderung: ${ergebnisNachher.erreichteEcts} ECTS\n ` +
               `Fehlend: ${ergebnisNachher.fehlendeEcts} ECTS.`,
           );
         }
 
-        // 3. Weitere notwendige StuPO-Voraussetzungen.
+        // 3. Weitere notwendige StuPO-Voraussetzungen
         const neuFehlendeModulIds = ergebnisNachher.fehlendeBestandeneModulIds.filter(
           (modulId) => !ergebnisVorher.fehlendeBestandeneModulIds.includes(modulId),
         );
