@@ -375,7 +375,10 @@
     >
       <div class="module-row" *ngFor="let mod of gefilterteVerfuegbareModule">
         <div class="module-info">
-          <span class="module-name">
+          <span
+            class="module-name"
+            [class.modul-gesperrt]="!getVoraussetzungErgebnis(mod, selectedSemester!).belegbar"
+          >
             {{ mod.modulBezeichnung }}
             @if (mod.modulId) {
               <svg
@@ -421,7 +424,16 @@
             </ng-container>
           }
         </div>
-        <button type="button" class="btn-add" (click)="modulHinzufuegen(mod)">+ Hinzufügen</button>
+        <button
+          type="button"
+          class="btn-add"
+          [disabled]="
+            bearbeitungGesperrt || !getVoraussetzungErgebnis(mod, selectedSemester!).belegbar
+          "
+          (click)="modulHinzufuegen(mod)"
+        >
+          + Hinzufügen
+        </button>
       </div>
     </div>
 

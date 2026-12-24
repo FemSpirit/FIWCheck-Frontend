@@ -759,3 +759,17 @@
   font-weight: 600;
   margin-right: 4px;
 }
+
+/* Gesperrte Hinzufügen-Buttons */
+.btn-add:disabled,
+.btn-add:disabled:hover {
+  background-color: #e5e7eb;
+  border-color: #d1d5db;
+  color: #858585;
+  cursor: not-allowed;
+}
+
+/* Modulname bei fehlenden notwendigen Voraussetzungen */
+.module-name.modul-gesperrt {
+  color: #858585;
+}

@@ -9,7 +9,6 @@ import { A11yModule } from '@angular/cdk/a11y';
 import type { ModulVoraussetzung, StupoVoraussetzung } from '../modul.service';
 import { VoraussetzungService, VoraussetzungErgebnis } from '../services/voraussetzung.service';
 
-
 export interface Modul {
   modulId: number;
   belegungId?: number;
@@ -84,12 +83,12 @@ export class Semesterplan implements OnInit {
   ];
   vorschlagGeplanteModuleMap: { [semester: number]: Modul[] } = {};
 
-constructor(
+  constructor(
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
   ) {}
 
-ngOnInit(): void {
+  ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       const tab = params.get('tab');
       if (tab === 'personal' || tab === 'vorschlag' || tab === 'noten') {
@@ -172,7 +171,7 @@ ngOnInit(): void {
       : this.personalGeplanteModuleMap;
   }
 
-get gefilterteVerfuegbareModule(): Modul[] {
+  get gefilterteVerfuegbareModule(): Modul[] {
     if (this.activeTab === 'vorschlag' || this.selectedSemester === null) {
       return [];
     }
@@ -356,10 +355,7 @@ get gefilterteVerfuegbareModule(): Modul[] {
    * des aktuellen persönlichen Semesterplans.
    * Ungespeicherte Änderungen werden berücksichtigt.
    */
-  getVoraussetzungErgebnis(
-    modul: Modul,
-    semesterNummer: number,
-  ): VoraussetzungErgebnis {
+  getVoraussetzungErgebnis(modul: Modul, semesterNummer: number): VoraussetzungErgebnis {
     return this.voraussetzungService.pruefeVoraussetzungen(
       modul,
       semesterNummer,
@@ -368,26 +364,20 @@ get gefilterteVerfuegbareModule(): Modul[] {
   }
 
   modulHatNV(modul: Modul): boolean {
-  return modul.voraussetzungen.some(
-    (v) => v.voraussetzungstyp === 'NV',
-  );
-}
+    return modul.voraussetzungen.some((v) => v.voraussetzungstyp === 'NV');
+  }
 
-modulHatEV(modul: Modul): boolean {
-  return modul.voraussetzungen.some(
-    (v) => v.voraussetzungstyp === 'EV',
-  );
-}
+  modulHatEV(modul: Modul): boolean {
+    return modul.voraussetzungen.some((v) => v.voraussetzungstyp === 'EV');
+  }
 
-getModulBezeichnung(modulId: number): string {
-  const modul = this.alleModuleBasis.find(
-    (m) => m.modulId === modulId,
-  );
+  getModulBezeichnung(modulId: number): string {
+    const modul = this.alleModuleBasis.find((m) => m.modulId === modulId);
 
-  return modul
-    ? `${modul.modulnummer.toUpperCase()} – ${modul.modulBezeichnung}`
-    : `Modul-ID ${modulId}`;
-}
+    return modul
+      ? `${modul.modulnummer.toUpperCase()} – ${modul.modulBezeichnung}`
+      : `Modul-ID ${modulId}`;
+  }
 
   /**
    * Berechnet die ECTS-Summe für ein Semester.
@@ -425,6 +415,7 @@ getModulBezeichnung(modulId: number): string {
   /**
    * Fügt ein verfügbares Modul zum aktuell ausgewählten Semester hinzu.
    * Neu hinzugefügte Module erhalten initial den Status `'vorgemerkt'`.
+   *  Notwendige Modul- und StuPO-Voraussetzungen müssen erfüllt sein.
    *
    * @param modul Das Modul, das eingeplant werden soll.
    */
@@ -437,7 +428,15 @@ getModulBezeichnung(modulId: number): string {
       return;
     }
 
+    // Hinzufügen bei fehlenden notwendigen Voraussetzungen verhindern 
+    const ergebnis = this.getVoraussetzungErgebnis(modul, this.selectedSemester);
+
+    if (!ergebnis.belegbar) {
+      return;
+    }
+
     this.meldungSchliessen();
+    
     if (!this.personalGeplanteModuleMap[this.selectedSemester]) {
       this.personalGeplanteModuleMap[this.selectedSemester] = [];
     }
