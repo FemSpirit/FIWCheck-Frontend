@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { A11yModule } from '@angular/cdk/a11y';
 import type { ModulVoraussetzung, StupoVoraussetzung } from '../modul.service';
+import { VoraussetzungService, VoraussetzungErgebnis } from '../services/voraussetzung.service';
 
 
 export interface Modul {
@@ -46,8 +47,9 @@ export type BelegungsStatus = 'offen' | 'vorgemerkt' | 'belegt' | 'bestanden' | 
 export class Semesterplan implements OnInit {
   private semesterplanService = inject(SemesterplanService);
   private belegungService = inject(BelegungService);
+  private voraussetzungService = inject(VoraussetzungService);
   private cdr = inject(ChangeDetectorRef);
-  activeTab: 'personal' | 'vorschlag' | 'noten' = 'personal'; //
+  activeTab: 'personal' | 'vorschlag' | 'noten' = 'personal';
   selectedSemester: number | null = null;
 
   get alleModuleBasis(): Modul[] {
@@ -348,6 +350,44 @@ get gefilterteVerfuegbareModule(): Modul[] {
     }
     return this.aktuelleModuleMap[semesterNummer] || [];
   }
+
+  /**
+   * Prüft die Voraussetzungen eines Moduls anhand
+   * des aktuellen persönlichen Semesterplans.
+   * Ungespeicherte Änderungen werden berücksichtigt.
+   */
+  getVoraussetzungErgebnis(
+    modul: Modul,
+    semesterNummer: number,
+  ): VoraussetzungErgebnis {
+    return this.voraussetzungService.pruefeVoraussetzungen(
+      modul,
+      semesterNummer,
+      this.personalGeplanteModuleMap,
+    );
+  }
+
+  modulHatNV(modul: Modul): boolean {
+  return modul.voraussetzungen.some(
+    (v) => v.voraussetzungstyp === 'NV',
+  );
+}
+
+modulHatEV(modul: Modul): boolean {
+  return modul.voraussetzungen.some(
+    (v) => v.voraussetzungstyp === 'EV',
+  );
+}
+
+getModulBezeichnung(modulId: number): string {
+  const modul = this.alleModuleBasis.find(
+    (m) => m.modulId === modulId,
+  );
+
+  return modul
+    ? `${modul.modulnummer.toUpperCase()} – ${modul.modulBezeichnung}`
+    : `Modul-ID ${modulId}`;
+}
 
   /**
    * Berechnet die ECTS-Summe für ein Semester.
