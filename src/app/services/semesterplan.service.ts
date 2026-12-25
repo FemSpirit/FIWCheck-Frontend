@@ -56,6 +56,8 @@ export class SemesterplanService {
           empfohlenesSemester: m.empfohlenesSemester,
           empfohlenesSemester_tz: m.empfohlenesSemester,
           angebotsSemester: m.empfohlenesSemester % 2 === 1 ? 'wise' : 'sose',
+          voraussetzungen: m.voraussetzungen,
+          stupoVoraussetzungen: m.stupoVoraussetzungen,
         }));
       }),
     );

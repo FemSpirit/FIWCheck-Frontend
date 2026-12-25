@@ -534,6 +534,7 @@
   background-color: #fdecea;
   border: 1px solid #d9534f;
   color: #7a1c1a;
+  white-space: pre-line;
 }
 
 .feedback-info {
@@ -706,3 +707,70 @@
   margin-left: 10px;
 }
 
+/* Anzeige der Modul- und StuPO-Voraussetzungen */
+.voraussetzungs-hinweise {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+/* Kein zusätzlicher Abstand ohne Voraussetzungen */
+.voraussetzungs-hinweise:empty {
+  display: none;
+}
+
+/* Gemeinsame Darstellung der Hinweise */
+.voraussetzung-erfuellt,
+.voraussetzung-warnung,
+.voraussetzung-fehler {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+/* Erfüllte Voraussetzungen */
+.voraussetzung-erfuellt {
+  color: #34752b;
+}
+
+/* Fehlende empfohlene Voraussetzungen */
+.voraussetzung-warnung {
+  color: #9a6100;
+}
+
+/* Fehlende notwendige Voraussetzungen */
+.voraussetzung-fehler {
+  color: #b42318;
+}
+
+/* Einheitliche Größe der SVG-Symbole */
+.voraussetzungs-hinweise svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+/* Darstellung der Häkchen */
+.voraussetzungs-hinweise span[aria-hidden="true"] {
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+/* Gesperrte Hinzufügen-Buttons */
+.btn-add:disabled,
+.btn-add:disabled:hover {
+  background-color: #e5e7eb;
+  border-color: #d1d5db;
+  color: #858585;
+  cursor: not-allowed;
+}
+
+/* Modulname bei fehlenden notwendigen Voraussetzungen */
+.module-name.modul-gesperrt {
+  color: #858585;
+}

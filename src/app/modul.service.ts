@@ -3,6 +3,19 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 
+export interface ModulVoraussetzung {
+  modulId: number;
+  modulnummer: string;
+  modulBezeichnung: string;
+  voraussetzungstyp: 'NV' | 'EV';
+}
+
+export interface StupoVoraussetzung {
+  erforderlicheEcts: number | null;
+  erforderlicheStudienplansemester: number[];
+  erforderlicheBestandeneModulIds: number[];
+}
+
 export interface ModulUebersicht {
   modulId: number;
   modulnummer: string;
@@ -11,6 +24,8 @@ export interface ModulUebersicht {
   empfohlenesSemester: number;
   fachgruppeBezeichnung: string | null;
   rasterGroesse: number;
+  voraussetzungen: ModulVoraussetzung[];
+  stupoVoraussetzungen: StupoVoraussetzung | null;
 }
 export interface ModulDetails {
   modulnummer: string;
@@ -28,6 +43,8 @@ export interface ModulDetails {
   gueltigAb: number | null;
   fachgruppeBezeichnung: string | null;
   modulgruppeBezeichnung: string | null;
+  voraussetzungen: ModulVoraussetzung[];
+  stupoVoraussetzungen: StupoVoraussetzung | null;
 }
 
 @Injectable({
