@@ -53,20 +53,20 @@ constructor(private http: HttpClient) {
   }
 
   getAllUsers(): Observable<User[]>{
-    return this.http.get<User[]>(this.baseUrl + '/users');
+    return this.http.get<User[]>(this.baseUrl + '/api/user');
   }
 
   getOneUser(username: string): Observable<User>{
-    return this.http.get<User>(this.baseUrl + '/users/' + username);
+    return this.http.get<User>(this.baseUrl + '/api/user/' + username);
   }
 
   registerUser(user: RegisterRequest): Observable<any> 
   {
-    return this.http.post(this.baseUrl + '/user/register', user);
+    return this.http.post(this.baseUrl + '/api/user/register', user);
   }
 
   loginUser(email: string, password: string): Observable<any>{
-    return this.http.post<LoginResponse>(this.baseUrl + '/login', { email: email, password: password }, { observe: 'response' });
+    return this.http.post<LoginResponse>(this.baseUrl + '/api/login', { email: email, password: password }, { observe: 'response' });
   }
 
   
@@ -209,7 +209,7 @@ ladeProfilName(): void {
   }
   
   getStudentprofil(): Observable<any> {
-    return this.http.get(`${this.baseUrl}/studentprofil`, {
+    return this.http.get(`${this.baseUrl}/api/studentprofil`, {
       headers: this.getAuthHeaders()
     });
   }
@@ -220,7 +220,7 @@ ladeProfilName(): void {
     aweVariante: number;
     vollzeit: boolean;
   }): Observable<any> {
-    return this.http.put(`${this.baseUrl}/studentprofil/studieninformationen`, daten, {
+    return this.http.put(`${this.baseUrl}/api/studentprofil/studieninformationen`, daten, {
       headers: this.getAuthHeaders()
     });
   }

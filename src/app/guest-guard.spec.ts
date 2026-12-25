@@ -61,6 +61,10 @@ it('leitet eine angemeldete studierende Person zur geschützten Startseite weite
     localStorage.setItem('token', erstelleToken('student', inEinerStunde));
     expect(zielpfad(fuehreGuardAus())).toBe('/gesch-startseite');
   });
+  it('leitet eine angemeldete studierende Person zur geschützten Startseite weiter', () => {
+  localStorage.setItem('token', erstelleToken('student', inEinerStunde));
+  expect(zielpfad(fuehreGuardAus())).toBe('/gesch-startseite');
+});
 
   it('leitet eine angemeldete Lehrende zur Prof-Statistik weiter', () => {
     localStorage.setItem('token', erstelleToken('lecturer', inEinerStunde));
