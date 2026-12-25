@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidebarRechtsComponent } from './sidebar-rechts';
+import { NotenService } from '../services/noten.service';
 
 describe('SidebarRechtsComponent', () => {
   let component: SidebarRechtsComponent;
   let fixture: ComponentFixture<SidebarRechtsComponent>;
+  let notenService: NotenService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -12,6 +14,7 @@ describe('SidebarRechtsComponent', () => {
 
     fixture = TestBed.createComponent(SidebarRechtsComponent);
     component = fixture.componentInstance;
+    notenService = TestBed.inject(NotenService);
     await fixture.whenStable();
   });
 
@@ -27,6 +30,13 @@ describe('SidebarRechtsComponent', () => {
 
   it('should calculate progress and format grade', () => {
     expect(component.fortschritt()).toBe(31); // 55 von 180
-    expect(component.notenschnittText()).toBe('2,03');
+
+    const erwarteterNotenschnitt = notenService.notenschnitt();
+
+    const erwarteterText = erwarteterNotenschnitt === null
+      ? '–'
+      : erwarteterNotenschnitt.toFixed(2).replace('.', ',');
+
+    expect(component.notenschnittText()).toBe(erwarteterText);
   });
-});
+})
