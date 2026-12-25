@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject , signal} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -63,6 +63,7 @@ export class SemesterplanService {
 
   personalSemesterListe: SemesterInfo[] = [];
   personalGeplanteModuleMap: { [semester: number]: Modul[] } = {};
+  bestandeneEcts = signal(0);
 
   private savedSemesterListe: SemesterInfo[] = [];
   private savedGeplanteModuleMap: { [semester: number]: Modul[] } = {};
@@ -146,7 +147,24 @@ export class SemesterplanService {
     this.personalGeplanteModuleMap = geplanteModuleMap;
 
     this.snapshotSpeichern();
+    this.aktualisiereBestandeneEcts();
   }
+
+  private aktualisiereBestandeneEcts(): void {
+  let ects = 0;
+
+  for (const semester of this.personalSemesterListe) {
+    const module = this.personalGeplanteModuleMap[semester.nummer] ?? [];
+
+    for (const modul of module) {
+      if (modul.statusText === 'bestanden') {
+        ects += modul.ects;
+      }
+    }
+  }
+
+  this.bestandeneEcts.set(ects);
+}
 
   // POST /api/semesterplan - Neuen Semesterplan anlegen
   // automatische Vergabe des Semesters in chronologischer Reheinfolge - keine Request nötig
@@ -214,5 +232,6 @@ export class SemesterplanService {
     this.personalGeplanteModuleMap = {};
     this.savedSemesterListe = [];
     this.savedGeplanteModuleMap = {};
+    this.bestandeneEcts.set(0);
   }
 }
