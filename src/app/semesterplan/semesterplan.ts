@@ -308,7 +308,8 @@ export class Semesterplan implements OnInit {
 
     if (konflikte.length > 0) {
       this.zeigeFeedback(
-        `Semester ${letztesSemester.nummer} kann nicht gelöscht werden.\n\n` + konflikte.join('\n\n'),
+        `Semester ${letztesSemester.nummer} kann nicht gelöscht werden.\n\n` +
+          konflikte.join('\n\n'),
         'error',
       );
       return;
@@ -641,11 +642,49 @@ export class Semesterplan implements OnInit {
 
       // Modullöschung bei verletzten Abhängigkeiten ablehnen
       if (konflikte.length > 0) {
-        this.zeigeFeedback(`Modul kann nicht entfernt werden.\n\n ${konflikte.join('\n\n')}`, 'error');
+        this.zeigeFeedback(
+          `Modul kann nicht entfernt werden.\n\n ${konflikte.join('\n\n')}`,
+          'error',
+        );
         return;
       }
     }
+    // Abhängigkeiten im zuletzt gespeicherten Semesterplan prüfen
+    if (modul.belegungId !== undefined) {
+      const gespeicherterSemesterplan = this.semesterplanService.getGespeicherteModuleMap();
 
+      const gespeicherteModule = gespeicherterSemesterplan[this.selectedSemester] ?? [];
+
+      const gespeichertesModul = gespeicherteModule.find((m) => m.belegungId === modul.belegungId);
+
+      // Löschung einer gespeicherten bestandenen Belegung simulieren
+      if (gespeichertesModul?.statusText === 'bestanden') {
+        const simulierterGespeicherterSemesterplan = {
+          ...gespeicherterSemesterplan,
+          [this.selectedSemester]: gespeicherteModule.filter(
+            (m) => m.belegungId !== modul.belegungId,
+          ),
+        };
+
+        const gespeicherteKonflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+          gespeicherterSemesterplan,
+          simulierterGespeicherterSemesterplan,
+          (modulId) => this.getModulBezeichnung(modulId),
+        );
+
+        // Löschung bei gespeicherten Abhängigkeiten verhindern
+        if (gespeicherteKonflikte.length > 0) {
+          this.zeigeFeedback(
+            'Modul kann aufgrund gespeicherter Abhängigkeiten nicht entfernt werden.\n\n' +
+              gespeicherteKonflikte.join('\n\n') +
+              '\n\nEntferne zuerst die betroffenen Belegungen und speichere deine Änderungen.',
+            'error',
+          );
+          return;
+        }
+      }
+    }
+    
     // Modul erst nach erfolgreicher Prüfung entfernen
     this.personalGeplanteModuleMap[this.selectedSemester] = aktualisierteListe;
   }
