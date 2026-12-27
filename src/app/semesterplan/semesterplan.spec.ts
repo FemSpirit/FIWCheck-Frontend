@@ -20,5 +20,4 @@ describe('Semesterplan', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-})
+});
