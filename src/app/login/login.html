@@ -11,11 +11,13 @@
     <!-- Weiße Login-Karte -->
     <div class="card fiw-card">
       <!-- Rollen-Umschalter: Studentin / Professor_in -->
-      <div class="role-tabs">
-        <button type="button" class="role-tab" [class.active]="selectedRole === 'student'" (click)="setRole('student')">
+      <div class="role-tabs" role="group" aria-label="Rolle auswählen">
+        <button type="button" class="role-tab" [class.active]="selectedRole === 'student'" [attr.aria-pressed]="selectedRole === 'student'"
+        (click)="setRole('student')">
           Studentin
         </button>
         <button type="button" class="role-tab" [class.active]="selectedRole === 'professor'"
+        [attr.aria-pressed]="selectedRole === 'professor'"
           (click)="setRole('professor')">
           Professor_in
         </button>
@@ -40,10 +42,13 @@
         <!-- HTW-Mail Feld -->
         <div class="form-group fiw-form-group">
           <label for="email">HTW-Mail</label>
-          <input type="email" id="email" formControlName="email" class="form-control fiw-form-control"
-            [ngClass]="{ 'is-invalid': isSubmitted && f['email'].errors }"
-            [placeholder]="selectedRole === 'student' ? 'vorname.nachname@student.htw-berlin.de' : 'vorname.nachname@htw-berlin.de'" />
-          <div *ngIf="isSubmitted && f['email'].errors" class="error-message fiw-error-message">
+          <input type="email" id="email" formControlName="email" class="form-control fiw-form-control" required
+          autocomplete="username"
+          [attr.aria-invalid]="isSubmitted && !!f['email'].errors"
+          [attr.aria-describedby]="isSubmitted && f['email'].errors ? 'email-error' : null"
+          [ngClass]="{ 'is-invalid': isSubmitted && f['email'].errors }"
+          [placeholder]="selectedRole === 'student' ? 'vorname.nachname@student.htw-berlin.de' : 'vorname.nachname@htw-berlin.de'" />
+          <div *ngIf="isSubmitted && f['email'].errors"  id="email-error" class="error-message fiw-error-message" role="alert">
             <small *ngIf="f['email'].errors['required']">Bitte gib deine HTW E-Mail-Adresse ein.</small>
             <small *ngIf="f['email'].errors['email']">Bitte gib eine gültige E-Mail-Adresse ein.</small>
           </div>
@@ -57,7 +62,10 @@
       [type]="hide ? 'password' : 'text'"
       id="password"
       formControlName="password"
-      class="form-control has-icon fiw-form-control"
+      class="form-control has-icon fiw-form-control" required
+      [attr.autocomplete]="selectedRole === 'professor' && profMode === 'setup' ? 'new-password' : 'current-password'"
+      [attr.aria-invalid]="isSubmitted && !!f['password'].errors"
+      [attr.aria-describedby]="isSubmitted && f['password'].errors ? 'password-error' : null"
       [ngClass]="{ 'is-invalid': isSubmitted && f['password'].errors }"
       placeholder="••••••••"
     />
@@ -65,12 +73,12 @@
       type="button"
       class="icon-toggle-btn fiw-icon-toggle-btn"
       (click)="hide = !hide"
-      [attr.aria-label]="'Passwort anzeigen oder verbergen'"
+      [attr.aria-label]="'Passwort anzeigen'"
       [attr.aria-pressed]="!hide">
       <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
     </button>
   </div>
-  <div *ngIf="isSubmitted && f['password'].errors" class="error-message fiw-error-message">
+  <div *ngIf="isSubmitted && f['password'].errors" id="password-error" class="error-message fiw-error-message" role="alert">
     <small *ngIf="f['password'].errors['required']">Bitte gib dein Passwort ein.</small>
   </div>
 </div>
@@ -84,7 +92,10 @@
         [type]="hideConfirm ? 'password' : 'text'"
         id="confirmPassword"
         formControlName="confirmPassword"
-        class="form-control  fiw-form-control has-icon"
+        class="form-control  fiw-form-control has-icon" required
+        autocomplete="new-password"
+        [attr.aria-invalid]="isSubmitted && !!f['confirmPassword'].errors"
+        [attr.aria-describedby]="isSubmitted && f['confirmPassword'].errors ? 'confirm-password-error' : null"
         [ngClass]="{ 'is-invalid': isSubmitted && f['confirmPassword'].errors }"
       />
       <button
@@ -96,7 +107,7 @@
         <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
     </div>
-    <div *ngIf="isSubmitted && f['confirmPassword'].errors" class="error-message fiw-error-message">
+    <div *ngIf="isSubmitted && f['confirmPassword'].errors" id="confirm-password-error" class="error-message fiw-error-message" role="alert">
       <small *ngIf="f['confirmPassword'].errors['required']">Bitte wiederhole dein Passwort.</small>
     </div>
   </div>
