@@ -18,11 +18,14 @@
         <div class="form-group fiw-form-group">
           <label for="username">Benutzername (maximal 20 Zeichen)*</label>
           <div class="input-wrapper fiw-input-wrapper">
-            <input id="username" type="text" formControlName="username" class="form-control fiw-form-control has-icon"
+            <input id="username" type="text" formControlName="username" class="form-control fiw-form-control has-icon" required
+              [attr.aria-invalid]="registerForm.controls.username.invalid && (registerForm.controls.username.touched || registerForm.controls.username.hasError('serverError'))"
+              aria-describedby="username-error"
               [ngClass]="{ 'is-invalid': registerForm.get('username')?.touched && registerForm.get('username')?.invalid }"
               placeholder="Gib deinen Namen ein" />
             <mat-icon class="input-icon">person</mat-icon>
           </div>
+          <div id="username-error" aria-live="polite">
           <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('username')?.touched && registerForm.get('username')?.hasError('required')">
             Benutzername ist erforderlich.
@@ -35,16 +38,21 @@
             {{ registerForm.get('username')?.getError('serverError') }}
           </div>
         </div>
+      </div>
 
         <!-- E-Mail -->
         <div class="form-group fiw-form-group">
           <label for="email">E-Mail (Deine HTW-Berlin E-Mail)*</label>
           <div class="input-wrapper fiw-input-wrapper">
-            <input id="email" type="email" formControlName="email" class="form-control  fiw-form-control has-icon"
+            <input id="email" type="email" formControlName="email" class="form-control  fiw-form-control has-icon" required
+             autocomplete="email"
+             [attr.aria-invalid]="registerForm.controls.email.invalid && (registerForm.controls.email.touched || registerForm.controls.email.hasError('serverError'))"
+             aria-describedby="email-error"
               [ngClass]="{ 'is-invalid': registerForm.get('email')?.touched && registerForm.get('email')?.invalid }"
               [placeholder]="emailPlaceholder()" />
             <mat-icon class="input-icon">email</mat-icon>
           </div>
+          <div id="email-error" aria-live="polite">
           <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.hasError('required')">
             E-Mail ist erforderlich.
@@ -57,6 +65,7 @@
             {{ registerForm.get('email')?.getError('serverError') }}
           </div>
         </div>
+      </div>
 
         <!-- Passwort -->
         <div class="form-group fiw-form-group">
@@ -64,13 +73,18 @@
           <div class="input-wrapper fiw-input-wrapper">
             <input id="password" [type]="hide ? 'password' : 'text'" formControlName="password"
               class="form-control fiw-form-control has-icon"
+              required
+              autocomplete="new-password"
+              [attr.aria-invalid]="registerForm.controls.password.invalid && (registerForm.controls.password.touched || registerForm.controls.password.hasError('serverError'))"
+              aria-describedby="password-error"
               [ngClass]="{ 'is-invalid': registerForm.get('password')?.touched && registerForm.get('password')?.invalid }"
               (keyup)="differentPassword()"/>
-            <button type="button" class="icon-toggle-btn fiw-icon-toggle-btn" (click)="hide = !hide" [attr.aria-label]="'Hide password'"
-              [attr.aria-pressed]="hide">
-              <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <button type="button" class="icon-toggle-btn fiw-icon-toggle-btn" (click)="hide = !hide" [attr.aria-label]="'Passwort anzeigen'"
+              [attr.aria-pressed]="!hide">
+              <mat-icon aria-hidden="true">{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
           </div>
+          <div id="password-error" aria-live="polite">
           <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.hasError('required')">
             Passwort ist erforderlich.
@@ -83,6 +97,7 @@
             {{ registerForm.get('password')?.getError('serverError') }}
           </div>
         </div>
+      </div>
 
         <!-- Passwort wiederholen -->
         <div class="form-group fiw-form-group">
@@ -90,13 +105,18 @@
           <div class="input-wrapper fiw-input-wrapper">
             <input id="password2" [type]="hide2 ? 'password' : 'text'" formControlName="password2"
               class="form-control fiw-form-control has-icon"
+              required
+              autocomplete="new-password"
+             [attr.aria-invalid]="registerForm.controls.password2.touched && registerForm.controls.password2.invalid"
+              aria-describedby="password2-error"
               [ngClass]="{ 'is-invalid': registerForm.get('password2')?.touched && registerForm.get('password2')?.invalid }"
               (keyup)="differentPassword()" placeholder="••••••••" />
-            <button type="button" class="icon-toggle-btn fiw-icon-toggle-btn" (click)="hide2 = !hide2" [attr.aria-label]="'Hide password'"
-              [attr.aria-pressed]="hide2">
-              <mat-icon>{{ hide2 ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <button type="button" class="icon-toggle-btn fiw-icon-toggle-btn" (click)="hide2 = !hide2" [attr.aria-label]="'Wiederholtes Passwort anzeigen'"
+              [attr.aria-pressed]="!hide2">
+              <mat-icon aria-hidden="true">{{ hide2 ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
           </div>
+          <div id="password2-error" aria-live="polite">
           <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('password2')?.touched && registerForm.get('password2')?.hasError('required')">
             Bitte Passwort wiederholen.
@@ -106,20 +126,26 @@
             Die Passwörter stimmen nicht überein.
           </div>
         </div>
+      </div>
 
         <!-- Rolle -->
         <div class="form-group fiw-form-group">
           <label for="role">Rolle*</label>
           <select id="role" formControlName="role" class="form-control fiw-form-control select-control"
+           required
+          [attr.aria-invalid]="registerForm.controls.role.touched && registerForm.controls.role.invalid"
+          aria-describedby="role-error"
             [ngClass]="{ 'is-invalid': registerForm.get('role')?.touched && registerForm.get('role')?.invalid }">
             <option value="" disabled selected>Bitte Rolle auswählen</option>
             <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
           </select>
+          <div id="role-error" aria-live="polite">
           <div class="error-message fiw-error-message"
             *ngIf="registerForm.get('role')?.touched && registerForm.get('role')?.hasError('required')">
             Bitte wähle eine Rolle aus.
           </div>
         </div>
+      </div>
 
          <!-- Studieninformationen, nur für Studierende -->
         <ng-container *ngIf="isStudent()">
@@ -128,44 +154,58 @@
           <div class="form-group fiw-form-group">
             <label for="stupoId">StuPO*</label>
             <select id="stupoId" formControlName="stupoId" class="form-control fiw-form-control select-control"
+            aria-required="true"
+            [attr.aria-invalid]="registerForm.controls.stupoId.touched && registerForm.controls.stupoId.invalid"
+             aria-describedby="stupo-error"
               [ngClass]="{ 'is-invalid': registerForm.get('stupoId')?.touched && registerForm.get('stupoId')?.invalid }">
               <option [ngValue]="null" disabled>Bitte StuPO auswählen</option>
               <option *ngFor="let stupo of stupoOptionen" [ngValue]="stupo.id">{{ stupo.label }}</option>
             </select>
+            <div id="stupo-error" aria-live="polite">
             <div class="error-message fiw-error-message"
               *ngIf="registerForm.get('stupoId')?.touched && registerForm.get('stupoId')?.hasError('required')">
               Bitte wähle eine StuPO aus.
             </div>
           </div>
+        </div>
 
           <!-- Startsemester -->
           <div class="form-group fiw-form-group">
             <label for="startsemester">Startsemester*</label>
             <select id="startsemester" formControlName="startsemester" class="form-control fiw-form-control select-control"
+            aria-required="true"
+            [attr.aria-invalid]="registerForm.controls.startsemester.touched && registerForm.controls.startsemester.invalid"
+             aria-describedby="startsemester-error"
               [ngClass]="{ 'is-invalid': registerForm.get('startsemester')?.touched && registerForm.get('startsemester')?.invalid }">
               <option [ngValue]="null" disabled>Bitte Startsemester auswählen</option>
               <option *ngFor="let semester of semesterOptionen" [ngValue]="semester">{{ semester }}</option>
             </select>
+            <div id="startsemester-error" aria-live="polite">
             <div class="error-message fiw-error-message"
               *ngIf="registerForm.get('startsemester')?.touched && registerForm.get('startsemester')?.hasError('required')">
               Bitte wähle ein Startsemester aus.
             </div>
           </div>
+        </div>
 
           <!-- Studienform -->
           <div class="form-group fiw-form-group">
             <label for="vollzeit">Studienform*</label>
             <select id="vollzeit" formControlName="vollzeit" class="form-control fiw-form-control select-control"
+            aria-required="true"
+           [attr.aria-invalid]="registerForm.controls.vollzeit.touched && registerForm.controls.vollzeit.invalid"
+            aria-describedby="vollzeit-error"
               [ngClass]="{ 'is-invalid': registerForm.get('vollzeit')?.touched && registerForm.get('vollzeit')?.invalid }">
               <option [ngValue]="null" disabled>Bitte Studienform auswählen</option>
               <option *ngFor="let form of vollzeitOptionen" [ngValue]="form.value">{{ form.label }}</option>
             </select>
+            <div id="vollzeit-error" aria-live="polite">
             <div class="error-message fiw-error-message"
               *ngIf="registerForm.get('vollzeit')?.touched && registerForm.get('vollzeit')?.hasError('required')">
               Bitte wähle eine Studienform aus.
             </div>
           </div>
-
+        </div>
         </ng-container>
 
         <!-- Absende-Button -->
