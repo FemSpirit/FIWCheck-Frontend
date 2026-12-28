@@ -1,9 +1,10 @@
 import { Component, signal, inject, HostListener, OnInit, OnDestroy } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { NavigationEnd, Router,RouterOutlet } from '@angular/router';
+import { Subscription, filter, map }  from 'rxjs';
 import { SidebarComponent } from './sidebar/sidebar';
 import { AuthService } from './shared/auth.service';
 import { SidebarRechtsComponent } from './sidebar-rechts/sidebar-rechts';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   imports: [RouterOutlet, SidebarComponent, SidebarRechtsComponent],
@@ -15,8 +16,19 @@ import { SidebarRechtsComponent } from './sidebar-rechts/sidebar-rechts';
 export class App implements OnInit, OnDestroy {
   protected readonly title = signal('FIWCheck-Frontend');
   protected readonly authService = inject(AuthService);
+  private router = inject(Router);
+
   protected readonly rightSidebarOpen = signal(false);
   protected readonly isAuthenticatedRole = signal<boolean>(this.hasRole());
+
+  // true, solange eine Adresse unter /admin offen ist
+  protected readonly isAdminBereich = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.router.url.startsWith('/admin')),
+    ),
+    { initialValue: false },
+  );
 
   private subs = new Subscription();
 
