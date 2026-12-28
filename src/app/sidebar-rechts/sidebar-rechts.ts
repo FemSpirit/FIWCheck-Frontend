@@ -10,6 +10,9 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '../shared/auth.service';
+import { NotenService } from '../services/noten.service';
+import { SemesterplanService } from '../services/semesterplan.service';
+import { switchMap, tap } from 'rxjs';
 
 @Component({
   selector: 'app-sidebar-rechts',
@@ -24,6 +27,9 @@ import { AuthService } from '../shared/auth.service';
 export class SidebarRechtsComponent implements OnInit {
   // Zugriff auf die Rolle der angemeldeten Person
   private authService = inject(AuthService);
+  // Notendurchnitt 
+  private notenService = inject(NotenService);
+  private semesterplanService = inject(SemesterplanService);
 
   isCollapsed = signal(false);
 
@@ -36,15 +42,15 @@ export class SidebarRechtsComponent implements OnInit {
   private profilName = toSignal(this.authService.profilName$, { initialValue: '' });
   name = computed(() => this.profilName());
   avatarUrl = 'assets/images/katzefiwilogo.png';
-  lpBestanden = signal(55);
+  lpBestanden = this.semesterplanService.bestandeneEcts;
   lpGesamt = 180;
-  notenschnitt = signal<number | null>(2.03);
+  notenschnitt = this.notenService.notenschnitt;
   moduleDiesesSemester = signal(6);
 
   ngOnInit(): void {
     this.authService.ladeProfilName();
   }
-
+  
   // Fortschritt in Prozent für den Balken
   fortschritt = computed(() =>
     Math.min(100, Math.round((this.lpBestanden() / this.lpGesamt) * 100)),
