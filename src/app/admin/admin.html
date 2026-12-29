@@ -1,0 +1,44 @@
+<div class="admin-layout">
+ 
+
+  <section class="admin-inhalt">
+    <h1>Benutzerverwaltung</h1>
+    <p>Hier verwaltest du Konten und legst Professor_innen an.</p>
+
+    <div class="tabellen-rahmen">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">E-Mail</th>
+            <th scope="col">Rolle</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (konto of benutzer(); track konto.userId) {
+            <tr>
+              <td>{{ konto.vorname }} {{ konto.nachname }}</td>
+              <td>{{ konto.email }}</td>
+              <td>{{ konto.role === 'lecturer' ? 'Professor_in' : 'Student_in' }}</td>
+              <td>
+                <span class="status" [class.inaktiv]="!konto.active">
+                  {{ konto.active ? 'Aktiv' : 'Deaktiviert' }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">Noch keine Benutzerkonten vorhanden.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="hinweis">
+      Neue Professor_innen-Konten erhalten automatisch die Rolle „Professor_in“.
+      Deaktivierte Konten können sich nicht mehr anmelden.
+    </p>
+  </section>
+</div>
