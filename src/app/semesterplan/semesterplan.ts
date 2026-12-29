@@ -6,8 +6,9 @@ import { BelegungService, BelegungRequest } from '../services/belegung.service';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { A11yModule } from '@angular/cdk/a11y';
+import type { ModulVoraussetzung, StupoVoraussetzung } from '../modul.service';
+import { VoraussetzungService, VoraussetzungErgebnis } from '../services/voraussetzung.service';
 import { NotenService } from '../services/noten.service';
-
 
 export interface Modul {
   modulId: number;
@@ -23,6 +24,8 @@ export interface Modul {
   note?: number;
   versuchsnummer?: number | null;
   gesamtnotenrelevant?: boolean;
+  voraussetzungen: ModulVoraussetzung[];
+  stupoVoraussetzungen: StupoVoraussetzung | null;
 }
 
 export interface SemesterInfo {
@@ -44,9 +47,11 @@ export type BelegungsStatus = 'offen' | 'vorgemerkt' | 'belegt' | 'bestanden' | 
 export class Semesterplan implements OnInit {
   private semesterplanService = inject(SemesterplanService);
   private belegungService = inject(BelegungService);
+  private voraussetzungService = inject(VoraussetzungService);
   private cdr = inject(ChangeDetectorRef);
   private notenService = inject(NotenService);
-  activeTab: 'personal' | 'vorschlag' | 'noten' = 'personal'; //
+
+  activeTab: 'personal' | 'vorschlag' | 'noten' = 'personal';
   selectedSemester: number | null = null;
 
   private aktualisiereSidebarNote(): void {
@@ -87,8 +92,8 @@ export class Semesterplan implements OnInit {
 
   constructor(
     private router: Router,
-    private route: ActivatedRoute
-  ) { }
+    private route: ActivatedRoute,
+  ) {}
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
@@ -292,9 +297,61 @@ export class Semesterplan implements OnInit {
 
     this.loeschModalOffen = false;
     this.meldungSchliessen();
-    this.istAmSpeichern = true;
 
     const letztesSemester = this.personalSemesterListe[this.personalSemesterListe.length - 1];
+
+    // 1. Semesterlöschung im aktuellen lokalen Semesterplan simulieren
+    const simulierterSemesterplan = {
+      ...this.personalGeplanteModuleMap,
+    };
+
+    delete simulierterSemesterplan[letztesSemester.nummer];
+
+    // Abhängigkeiten im aktuellen Semesterplan prüfen
+    const konflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+      this.personalGeplanteModuleMap,
+      simulierterSemesterplan,
+      (modulId) => this.getModulBezeichnung(modulId),
+    );
+
+    if (konflikte.length > 0) {
+      this.zeigeFeedback(
+        `Semester ${letztesSemester.nummer} kann nicht gelöscht werden.\n\n` +
+          konflikte.join('\n\n'),
+        'error',
+      );
+      return;
+    }
+
+    // 2. Abhängigkeiten im gespeicherten Semesterplan prüfen
+    if (letztesSemester.semesterplanId !== undefined) {
+      const gespeicherterSemesterplan = this.semesterplanService.getGespeicherteModuleMap();
+
+      const simulierterGespeicherterSemesterplan = {
+        ...gespeicherterSemesterplan,
+      };
+
+      delete simulierterGespeicherterSemesterplan[letztesSemester.nummer];
+
+      const gespeicherteKonflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+        gespeicherterSemesterplan,
+        simulierterGespeicherterSemesterplan,
+        (modulId) => this.getModulBezeichnung(modulId),
+      );
+
+      if (gespeicherteKonflikte.length > 0) {
+        this.zeigeFeedback(
+          `Semester ${letztesSemester.nummer} kann aufgrund gespeicherter ` +
+            `Abhängigkeiten nicht gelöscht werden.\n\n` +
+            gespeicherteKonflikte.join('\n\n') +
+            '\n\n Entferne zuerst die betroffenen Abhängigkeiten und speichere deine Änderungen.',
+          'error',
+        );
+        return;
+      }
+    }
+    // Löschvorgang erst nach erfolgreicher Prüfung starten
+    this.istAmSpeichern = true;
 
     try {
       // Bereits gespeicherten Semesterplan direkt im Backend löschen
@@ -355,6 +412,35 @@ export class Semesterplan implements OnInit {
   }
 
   /**
+   * Prüft die Voraussetzungen eines Moduls anhand
+   * des aktuellen persönlichen Semesterplans.
+   * Ungespeicherte Änderungen werden berücksichtigt.
+   */
+  getVoraussetzungErgebnis(modul: Modul, semesterNummer: number): VoraussetzungErgebnis {
+    return this.voraussetzungService.pruefeVoraussetzungen(
+      modul,
+      semesterNummer,
+      this.personalGeplanteModuleMap,
+    );
+  }
+
+  modulHatNV(modul: Modul): boolean {
+    return modul.voraussetzungen.some((v) => v.voraussetzungstyp === 'NV');
+  }
+
+  modulHatEV(modul: Modul): boolean {
+    return modul.voraussetzungen.some((v) => v.voraussetzungstyp === 'EV');
+  }
+
+  getModulBezeichnung(modulId: number): string {
+    const modul = this.alleModuleBasis.find((m) => m.modulId === modulId);
+
+    return modul
+      ? `${modul.modulnummer.toUpperCase()} – ${modul.modulBezeichnung}`
+      : `Modul-ID ${modulId}`;
+  }
+
+  /**
    * Berechnet die ECTS-Summe für ein Semester.
    * Im Vorschlag-Tab werden alle empfohlenen Module gezählt,
    * in der persönlichen Planung nur Module mit dem Status `'bestanden'`.
@@ -390,6 +476,7 @@ export class Semesterplan implements OnInit {
   /**
    * Fügt ein verfügbares Modul zum aktuell ausgewählten Semester hinzu.
    * Neu hinzugefügte Module erhalten initial den Status `'vorgemerkt'`.
+   *  Notwendige Modul- und StuPO-Voraussetzungen müssen erfüllt sein.
    *
    * @param modul Das Modul, das eingeplant werden soll.
    */
@@ -402,7 +489,15 @@ export class Semesterplan implements OnInit {
       return;
     }
 
+    // Hinzufügen bei fehlenden notwendigen Voraussetzungen verhindern
+    const ergebnis = this.getVoraussetzungErgebnis(modul, this.selectedSemester);
+
+    if (!ergebnis.belegbar) {
+      return;
+    }
+
     this.meldungSchliessen();
+
     if (!this.personalGeplanteModuleMap[this.selectedSemester]) {
       this.personalGeplanteModuleMap[this.selectedSemester] = [];
     }
@@ -434,6 +529,47 @@ export class Semesterplan implements OnInit {
       return;
     }
     this.meldungSchliessen();
+
+    // Neuen Belegungsstatus ermitteln.
+    const neuerStatus =
+      note === undefined ? 'belegt' : note > 4.0 ? 'nicht_bestanden' : 'bestanden';
+
+    // Abhängigkeiten prüfen, wenn ein bestandener Status verloren geht.
+    if (modul.statusText === 'bestanden' && neuerStatus !== 'bestanden') {
+      const simulierterSemesterplan: {
+        [semester: number]: Modul[];
+      } = {};
+
+      // Änderung simulieren, ohne den aktuellen Semesterplan zu verändern.
+      for (const [semester, module] of Object.entries(this.personalGeplanteModuleMap)) {
+        simulierterSemesterplan[Number(semester)] = module.map((m) =>
+          m === modul
+            ? {
+                ...m,
+                note: undefined,
+                statusText: neuerStatus,
+              }
+            : { ...m },
+        );
+      }
+
+      // Auswirkungen auf bestehende Belegungen prüfen.
+      const konflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+        this.personalGeplanteModuleMap,
+        simulierterSemesterplan,
+        (modulId) => this.getModulBezeichnung(modulId),
+      );
+
+      // Änderung bei verletzten Abhängigkeiten ablehnen.
+      if (konflikte.length > 0) {
+        this.zeigeFeedback(`Notenänderung nicht möglich.\n\n ${konflikte.join('\n\n')}`, 'error');
+
+        this.offenesNotenModul = null;
+        return;
+      }
+    }
+
+    // Noten- und Statuslogik.
     if (note === undefined) {
       modul.note = undefined;
       modul.statusText = 'belegt';
@@ -496,10 +632,72 @@ export class Semesterplan implements OnInit {
     }
 
     this.meldungSchliessen();
+
     const aktuelleListe = this.personalGeplanteModuleMap[this.selectedSemester] || [];
-    this.personalGeplanteModuleMap[this.selectedSemester] = aktuelleListe.filter(
-      (m) => m.modulnummer !== modul.modulnummer,
-    );
+
+    // Modullöschung zunächst simulieren
+    const aktualisierteListe = aktuelleListe.filter((m) => m.modulnummer !== modul.modulnummer);
+
+    // Abhängigkeiten prüfen, wenn ein bestandenes Modul entfernt wird
+    if (modul.statusText === 'bestanden') {
+      const simulierterSemesterplan = {
+        ...this.personalGeplanteModuleMap,
+        [this.selectedSemester]: aktualisierteListe,
+      };
+
+      const konflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+        this.personalGeplanteModuleMap,
+        simulierterSemesterplan,
+        (modulId) => this.getModulBezeichnung(modulId),
+      );
+
+      // Modullöschung bei verletzten Abhängigkeiten ablehnen
+      if (konflikte.length > 0) {
+        this.zeigeFeedback(
+          `Modul kann nicht entfernt werden.\n\n ${konflikte.join('\n\n')}`,
+          'error',
+        );
+        return;
+      }
+    }
+    // Abhängigkeiten im zuletzt gespeicherten Semesterplan prüfen
+    if (modul.belegungId !== undefined) {
+      const gespeicherterSemesterplan = this.semesterplanService.getGespeicherteModuleMap();
+
+      const gespeicherteModule = gespeicherterSemesterplan[this.selectedSemester] ?? [];
+
+      const gespeichertesModul = gespeicherteModule.find((m) => m.belegungId === modul.belegungId);
+
+      // Löschung einer gespeicherten bestandenen Belegung simulieren
+      if (gespeichertesModul?.statusText === 'bestanden') {
+        const simulierterGespeicherterSemesterplan = {
+          ...gespeicherterSemesterplan,
+          [this.selectedSemester]: gespeicherteModule.filter(
+            (m) => m.belegungId !== modul.belegungId,
+          ),
+        };
+
+        const gespeicherteKonflikte = this.voraussetzungService.pruefeAbhaengigkeiten(
+          gespeicherterSemesterplan,
+          simulierterGespeicherterSemesterplan,
+          (modulId) => this.getModulBezeichnung(modulId),
+        );
+
+        // Löschung bei gespeicherten Abhängigkeiten verhindern
+        if (gespeicherteKonflikte.length > 0) {
+          this.zeigeFeedback(
+            'Modul kann aufgrund gespeicherter Abhängigkeiten nicht entfernt werden.\n\n' +
+              gespeicherteKonflikte.join('\n\n') +
+              '\n\nEntferne zuerst die betroffenen Belegungen und speichere deine Änderungen.',
+            'error',
+          );
+          return;
+        }
+      }
+    }
+    
+    // Modul erst nach erfolgreicher Prüfung entfernen
+    this.personalGeplanteModuleMap[this.selectedSemester] = aktualisierteListe;
 
     this.aktualisiereSidebarNote();
 
@@ -848,5 +1046,5 @@ export class Semesterplan implements OnInit {
   berechneAktuelleNote(): number | null {
     return this.notenService.notenschnitt();
   }
-
+  
 }

@@ -23,6 +23,7 @@ import { lecturerGuard } from './lecturer-guard';
 import { KeinZugriff } from './kein-zugriff/kein-zugriff';
 import { guestGuard } from './guest-guard';
 import { GeschStartseite } from './gesch-startseite/gesch-startseite';
+import { Admin } from './admin/admin';
 
 export const routes: Routes = [
     // 1. Nur für Gäste (leitet Eingeloggte automatisch zu /gesch-startseite)
@@ -35,6 +36,7 @@ export const routes: Routes = [
   { path: 'sidebar-rechts', component: SidebarRechtsComponent },
   { path: 'registrierungsformular', component: Registrierung },
   { path: 'login', component: Login },
+  { path: 'admin', component: Admin},
   { path: 'kein-zugriff', component: KeinZugriff },
   { path: 'stupo', component: Stupo },
   { path: 'moduluebersicht', component: Moduluebersicht },
