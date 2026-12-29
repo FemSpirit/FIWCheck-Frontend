@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { GeschStartseite } from './gesch-startseite';
 
 describe('GeschStartseite', () => {
@@ -8,6 +9,7 @@ describe('GeschStartseite', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [GeschStartseite],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GeschStartseite);

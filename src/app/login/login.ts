@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -24,7 +24,9 @@ export class Login implements OnInit {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private elementRef: ElementRef<HTMLElement>,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -68,10 +70,15 @@ export class Login implements OnInit {
     this.errorMessage = '';
 
     if (this.loginForm.invalid) {
-      return;
-    }
+      this.cdr.detectChanges();
+    
+    const firstInvalidField = this.elementRef.nativeElement.querySelector
+    <HTMLElement>('input[aria-invalid="true"]');
 
-    const { email, password, confirmPassword } = this.loginForm.value;
+    firstInvalidField?.focus();
+    return;
+  }
+  const { email, password, confirmPassword } = this.loginForm.value;
 
     // Prüfung bei Professor_in Erst-Registrierung ("Registrieren und Anmelden")
     if (this.selectedRole === 'professor' && this.profMode === 'setup') {

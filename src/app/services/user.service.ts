@@ -30,10 +30,10 @@ export interface Studieninformationen {
   providedIn: 'root'
 })
 export class UserService {
-  // Passend zu @RequestMapping("/user") in UserController.java
+  // Passend zu @RequestMapping("/api/user") in UserController.java
   private baseUrl = environment.apiUrl;
-  private userURL = `${this.baseUrl}/user`;
-  private profileURL = `${this.baseUrl}/studentprofil`;
+  private userURL = `${this.baseUrl}/api/user`;
+  private profileURL = `${this.baseUrl}/api/studentprofil`;
 
   constructor(private http: HttpClient) {}
   private getAuthHeaders(): HttpHeaders {
@@ -44,23 +44,23 @@ export class UserService {
     });
   }
 
-  // Ruft @GetMapping("/{id}") im Backend auf -> GET http://localhost:8080/user/{id}
+  // Ruft das Profil des eingeloggten Users ab -> GET /api/studentprofil
   getProfil(): Observable<StudentProfil> {
     return this.http.get<StudentProfil>(this.profileURL,  { headers: this.getAuthHeaders() } );
   }
 
- // PATCH /user/{id} -> Name ändern
+ // PATCH /api/user/{id} -> Name ändern
 updateName(userId: number, name: string): Observable<any> {
   return this.http.patch<any>(`${this.userURL}/${userId}`,{ username: name },{ headers: this.getAuthHeaders() } );
 }
 
-  // PUT /studentprofil/studieninformationen -> Studiendaten speichern
+  // PUT /api/studentprofil/studieninformationen -> Studiendaten speichern
   updateStudieninformationen(daten: Studieninformationen): Observable<StudentProfil> {
     return this.http.put<StudentProfil>(`${this.profileURL}/studieninformationen`, daten);
   }
 
 
-  // DELETE /user/{id} -> Konto löschen 
+  // DELETE /api/user/{id} -> Konto löschen
   deleteAccount(userId: number): Observable<void> {
     return this.http.delete<void>(`${this.userURL}/${userId}`, { headers: this.getAuthHeaders() });
   }

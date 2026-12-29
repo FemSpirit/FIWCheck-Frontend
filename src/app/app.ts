@@ -5,6 +5,8 @@ import { SidebarComponent } from './sidebar/sidebar';
 import { AuthService } from './shared/auth.service';
 import { SidebarRechtsComponent } from './sidebar-rechts/sidebar-rechts';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { NotenService } from './services/noten.service';
+
 
 @Component({
   imports: [RouterOutlet, SidebarComponent, SidebarRechtsComponent],
@@ -20,6 +22,7 @@ export class App implements OnInit, OnDestroy {
 
   protected readonly rightSidebarOpen = signal(false);
   protected readonly isAuthenticatedRole = signal<boolean>(this.hasRole());
+  private notenService = inject(NotenService);
 
   // true, solange eine Adresse unter /admin offen ist
   protected readonly isAdminBereich = toSignal(
@@ -34,11 +37,21 @@ export class App implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isAuthenticatedRole.set(this.hasRole());
+
+    this.ladeNotenschnittWennAngemeldet();
+
     this.subs.add(
-      this.authService.loggedInChange.subscribe(() => this.isAuthenticatedRole.set(this.hasRole())),
+      this.authService.loggedInChange.subscribe(() => {
+        this.isAuthenticatedRole.set(this.hasRole());
+        this.ladeNotenschnittWennAngemeldet();
+      }),
     );
+
     this.subs.add(
-      this.authService.userChange.subscribe(() => this.isAuthenticatedRole.set(this.hasRole())),
+      this.authService.userChange.subscribe(() => {
+        this.isAuthenticatedRole.set(this.hasRole());
+        this.ladeNotenschnittWennAngemeldet();
+      }),
     );
   }
 
@@ -64,5 +77,19 @@ export class App implements OnInit, OnDestroy {
     if (this.rightSidebarOpen()) {
       this.closeRightSidebar();
     }
+  }
+
+  private ladeNotenschnittWennAngemeldet(): void {
+    if (this.authService.getRole() !== 'student') {
+      this.notenService.setNotenschnitt(null);
+      return;
+    }
+
+    this.notenService.ladeNotenschnitt().subscribe({
+      error: (error) => {
+        console.error('Fehler beim Laden des Notenschnitts:', error);
+        this.notenService.setNotenschnitt(null);
+      },
+    });
   }
 }

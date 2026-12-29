@@ -46,7 +46,7 @@ describe('Registrierung', () => {
   function sendeAnfrage(): TestRequest {
     fuelleFormular('lecturer');
     component.onSubmit();
-    return httpMock.expectOne((r) => r.url.endsWith('/user/register'));
+    return httpMock.expectOne((r) => r.url.endsWith('/api/user/register'));
   }
 
   it('should create', () => {
@@ -133,7 +133,7 @@ describe('Registrierung', () => {
 
     component.onSubmit();
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/user/register'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/user/register'));
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       username: 'test_nutzer',
@@ -154,7 +154,7 @@ describe('Registrierung', () => {
 
     component.onSubmit();
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/user/register'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/user/register'));
     expect(req.request.body).toEqual({
       username: 'test_nutzer',
       password: 'testpasswort1',
@@ -170,7 +170,7 @@ describe('Registrierung', () => {
   it('sendet nichts, wenn das Formular ungültig ist', () => {
     component.onSubmit();
 
-    httpMock.expectNone((r) => r.url.endsWith('/user/register'));
+    httpMock.expectNone((r) => r.url.endsWith('/api/user/register'));
   });
 
   it('zeigt bei Erfolg den Erfolgs-Dialog', () => {
