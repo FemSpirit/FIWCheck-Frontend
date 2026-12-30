@@ -68,19 +68,21 @@
                   {{ konto.active ? 'Aktiv' : 'Deaktiviert' }}
                 </span>
               </td>
-              <td class="col-actions">
-                <button type="button" class="btn-action" (click)="onEdit(konto)">
-                  Bearbeiten
-                </button>
-                <button
-                  type="button"
-                  class="btn-action"
-                  [class.btn-danger]="konto.active"
-                  (click)="onToggleStatus(konto)"
-                >
-                  {{ konto.active ? 'Deaktivieren' : 'Aktivieren' }}
-                </button>
-              </td>
+            <td class="col-actions">
+  @if (konto.role === 'lecturer') {
+    <button type="button" class="btn-action" (click)="onEdit(konto)">
+      Bearbeiten
+    </button>
+    <button
+      type="button"
+      class="btn-action"
+      [class.btn-danger]="konto.active"
+      (click)="onToggleStatus(konto)"
+    >
+      {{ konto.active ? 'Deaktivieren' : 'Aktivieren' }}
+    </button>
+  }
+</td>
             </tr>
           } @empty {
             <tr>
