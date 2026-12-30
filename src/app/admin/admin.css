@@ -1,0 +1,177 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8fbd4;
+}
+
+.admin-inhalt {
+  flex: 1;
+  min-width: 0;
+  padding: 2.5rem 3rem;
+}
+
+.admin-title {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1c1f14;
+}
+
+.admin-subtitle {
+  margin: 0 0 1.75rem;
+  font-size: 0.95rem;
+  color: #4f5443;
+}
+
+/* Filter-Tabs */
+.tabs-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid #d5dbb8;
+  background-color: #ffffff;
+  color: #1c1f14;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab-btn.active {
+  background-color: #a6c455;
+  border-color: #97b546;
+  color: #1c1f14;
+}
+
+/* Button: Professor_in anlegen */
+.btn-create {
+  padding: 0.75rem 1.25rem;
+  min-width: 240px;
+  margin-bottom: 1.5rem;
+  border: none;
+  border-radius: 8px;
+  background-color: #cde38c;
+  color: #1c1f14;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-create:hover {
+  background-color: #bed678;
+}
+
+/* Tabelle */
+.tabellen-rahmen {
+  overflow-x: auto;
+  border-radius: 14px;
+  background-color: #ffffff;
+  border: 1px solid #e7ebd0;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-table th {
+  padding: 1rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #4f5443;
+  border-bottom: 1px solid #ecefe0;
+}
+
+.admin-table td {
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+  color: #2f3326;
+  border-bottom: 1px solid #f0f2e6;
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.col-name {
+  font-weight: 500;
+}
+
+/* Badges */
+.role-badge {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background-color: #bdd0f2;
+  color: #1c2d4f;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status.aktiv {
+  background-color: #d6ea9f;
+  color: #2c3b0e;
+}
+
+.status.inaktiv {
+  background-color: #e6e7e2;
+  color: #3d3f38;
+}
+
+/* Aktionen */
+.col-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-action {
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #c5cbab;
+  background-color: #ffffff;
+  color: #1c1f14;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-action:hover {
+  background-color: #f4f7e4;
+}
+
+.btn-action.btn-danger {
+  color: #9e311d;
+  border-color: #c5cbab;
+}
+
+.btn-action.btn-danger:hover {
+  background-color: #fdf2f0;
+}
+
+.hinweis {
+  margin-top: 1rem;
+  font-size: 0.82rem;
+  color: #3a3e30;
+}
+

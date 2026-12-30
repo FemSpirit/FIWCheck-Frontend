@@ -1,0 +1,98 @@
+<main class="admin-layout">
+  <section class="admin-inhalt">
+    <h1 class="admin-title">Benutzerverwaltung</h1>
+    <p class="admin-subtitle">Hier verwaltest du Konten und legst Professor_innen an.</p>
+
+    <!-- Filter-Tabs -->
+    <div class="tabs-row" role="tablist" aria-label="Benutzerrollen filtern">
+      <button
+        type="button"
+        role="tab"
+        class="tab-btn"
+        [class.active]="activeTab() === 'student'"
+        [attr.aria-selected]="activeTab() === 'student'"
+        (click)="setTab('student')"
+      >
+        Studentinnen ({{ studentCount() }})
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        class="tab-btn"
+        [class.active]="activeTab() === 'lecturer'"
+        [attr.aria-selected]="activeTab() === 'lecturer'"
+        (click)="setTab('lecturer')"
+      >
+        Professor_innen ({{ professorCount() }})
+      </button>
+    </div>
+
+    <!-- Action-Button -->
+    @if (activeTab() === 'lecturer') {
+      <button type="button" class="btn-create" (click)="openCreateOverlay()">
+        Professor_in anlegen
+      </button>
+    }
+
+    <!-- Tabelle mit 5. Spalte: Aktionen -->
+    <div class="tabellen-rahmen">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">E-Mail</th>
+            <th scope="col">Rolle</th>
+            <th scope="col">Status</th>
+            <th scope="col">Aktionen</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (konto of gefilterteBenutzer(); track konto.userId) {
+            <tr>
+              <td class="col-name">
+                @if (konto.role === 'lecturer') {
+                  Prof. Dr. {{ konto.vorname }} {{ konto.nachname }}
+                } @else {
+                  {{ konto.vorname }} {{ konto.nachname }}
+                }
+              </td>
+              <td>{{ konto.email }}</td>
+              <td>
+                <span class="role-badge">
+                  {{ konto.role === 'lecturer' ? 'Professor_in' : 'Student_in' }}
+                </span>
+              </td>
+              <td>
+                <span class="status" [class.aktiv]="konto.active" [class.inaktiv]="!konto.active">
+                  {{ konto.active ? 'Aktiv' : 'Deaktiviert' }}
+                </span>
+              </td>
+              <td class="col-actions">
+                <button type="button" class="btn-action" (click)="onEdit(konto)">
+                  Bearbeiten
+                </button>
+                <button
+                  type="button"
+                  class="btn-action"
+                  [class.btn-danger]="konto.active"
+                  (click)="onToggleStatus(konto)"
+                >
+                  {{ konto.active ? 'Deaktivieren' : 'Aktivieren' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">Noch keine Benutzerkonten in dieser Kategorie vorhanden.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="hinweis">
+      Neue Professor_innen-Konten erhalten automatisch die Rolle „Professor_in“. Deaktivierte Konten können sich nicht mehr anmelden.
+    </p>
+  </section>
+</main>
