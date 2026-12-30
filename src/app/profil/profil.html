@@ -1,17 +1,27 @@
 <div class="profil-page">
-  <div class="profil-header">
-    <div class="header-text">
-      <span class="breadcrumb">FIWCHECK / DEIN STUDIUM</span>
-      <h1>Profil</h1>
-      <p class="subtitle">Hier pflegst du deine persönlichen Studienangaben.</p>
-    </div>
+  <header class="profil-header">
 
-    <!-- Bereich für das runde Profilbild (192x192px) -->
     <div class="avatar-section">
-      <img src="assets/images/katzefiwilogo.png" alt="Profilbild" class="avatar-img" />
-      <button type="button" class="avatar-edit-btn">Profilbild bearbeiten</button>
+      <img
+        src="assets/images/katzefiwilogo.png"
+        alt="Profilbild"
+        class="avatar-img"
+      />
     </div>
-  </div>
+  
+    <div class="header-text">
+      <h1>Mein Profil</h1>
+
+      <p class="subtitle">
+        Hier pflegst du deine persönlichen Studienangaben.
+      </p>
+  
+      <button type="button" class="avatar-edit-btn">
+        <span class="material-icons" aria-hidden="true">edit</span>
+        Profilbild bearbeiten
+      </button>
+    </div>
+  </header>
 
   <div class="angaben-card">
     <h2>Deine Angaben</h2>
@@ -19,6 +29,11 @@
 <!-- (ngSubmit)="onSaveClick()": Ruft beim Absenden des Formulars (Klick auf Speichern) die Methode in profil.ts auf -->
     <form (ngSubmit)="onSaveClick()" class="angaben-form">
 
+      <section class="profile-form-section" aria-labelledby="personal-title">
+        <h3 id="personal-title" class="profile-section-title">
+          <span class="material-icons" aria-hidden="true">person</span>
+          Persönliche Angaben
+        </h3>
 
       <!-- FELD 1: Name (aus der User-Tabelle im ER-Modell, bearbeitbar) -->
       <div class="form-group">
@@ -46,12 +61,24 @@
           type="text"
           [value]="profil.email ? profil.email + ' · gesperrt' : ''"
           placeholder="Wird aus deinem Account geladen · gesperrt"
-          disabled
+          readonly
+          aria-describedby="email-hint"
           class="input-field locked"
         />
+        <small id="email-hint" class="hint-text">
+          Deine HTW-Mail-Adresse kann nicht geändert werden.
+        </small>
       </div>
 
-     
+    </section>
+
+    <section class="profile-form-section" aria-labelledby="studien-title">
+      <h3 id="studien-title" class="profile-section-title">
+        <span class="material-icons" aria-hidden="true">school</span>
+        Studieninformationen
+      </h3>
+    
+      <div class="study-fields">
 
       <!-- FELD 4: StuPO (Beziehung: Student "studiert nach" Stupo) -->
       <div class="form-group">
@@ -64,6 +91,7 @@
           name="stupo_id"
           [disabled]="profil.studiendatenLocked"
           [class.locked]="profil.studiendatenLocked"
+          aria-describedby="stupo-hint"
           class="input-field"
         >
           <!-- Platzhalter-Option, solange noch nichts ausgewählt wurde -->
@@ -71,7 +99,7 @@
           <!-- *ngFor: Erstellt für jeden Eintrag in "stupoOptionen" (aus profil.ts) automatisch eine Auswahlmöglichkeit -->
           <option *ngFor="let s of stupoOptionen" [value]="s">{{ s }}</option>
         </select>
-        <small class="hint-text">Die StuPO kann nach der einmaligen Festlegung nicht geändert werden.</small>
+        <small id="stupo-hint" class="hint-text">Die StuPO kann nach der einmaligen Festlegung nicht geändert werden.</small>
       </div>
 
       <!-- FELD 5: Studienmodell (Attribut "vollzeit" an Student: true = Vollzeit, false = Teilzeit) -->      
@@ -102,27 +130,38 @@
           name="studium_beginn"
           [disabled]="profil.studiendatenLocked"
           [class.locked]="profil.studiendatenLocked"
+          aria-describedby="startsemester-hint"
           class="input-field"
         >
           <option value="" disabled>Bitte Startsemester auswählen</option>
           <option *ngFor="let sem of semesterOptionen" [value]="sem">{{ sem }}</option>
         </select>
+
+        <small id="startsemester-hint" class="hint-text">
+          Das Startsemester kann nach der einmaligen Festlegung nicht geändert werden.
+        </small>
       </div>
 
 
-
+    </div>
       <!-- FELD 8: Checkbox für Studienberatung -->      <label class="checkbox-box">
         <input type="checkbox" [(ngModel)]="profil.studienberatung" name="studienberatung" />
         <span>Ich würde gerne eine Studienberatung in Anspruch nehmen</span>
       </label>
-
+      </section>
+      <div role="alert">
       <div *ngIf="errorMessage" class="error-banner">
-        {{ errorMessage }}
+        <span class="material-icons" aria-hidden="true">error_outline</span>
+       <span> {{ errorMessage }}</span>
+      </div>
       </div>
       
+      <div role="status">
       <div *ngIf="saveSuccessMessage" class="success-banner">
-        {{ saveSuccessMessage }}
+        <span class="material-icons" aria-hidden="true">check_circle</span>
+        <span>{{ saveSuccessMessage }}</span>
       </div>
+     </div>
       <div class="button-row">
   <button type="button" class="btn-secondary" (click)="onCancelChanges()">Änderungen verwerfen</button>
   <button type="submit" class="save-btn">Speichern</button>
@@ -136,27 +175,41 @@
       <strong>Passwort</strong><br>
       <small class="hint-text">Eingerichtet</small>
     </div>
-    <button type="button" class="btn-secondary" (click)="showPasswordForm = !showPasswordForm">
+    <button type="button" class="btn-secondary" (click)="showPasswordForm = !showPasswordForm"
+     [attr.aria-expanded]="showPasswordForm"
+      aria-controls="password-change-panel">
       {{ showPasswordForm ? 'Verbergen' : 'Passwort ändern' }}
     </button>
   </div>
 
-  <div *ngIf="passwordSuccessMessage" class="success-banner">{{ passwordSuccessMessage }}</div>
-
+  <div role="status">
+  <div *ngIf="passwordSuccessMessage" class="success-banner">
+    <span class="material-icons" aria-hidden="true">check_circle</span>
+    <span>{{ passwordSuccessMessage }}</span> 
+  </div>
+  </div>
+  <div id="password-change-panel">
   <form *ngIf="showPasswordForm" (ngSubmit)="onPasswordChange()" class="angaben-form pw-form">
   <div class="form-group">
     <label for="alt">Altes Passwort</label>
-    <input id="alt" [type]="showPw ? 'text' : 'password'" [(ngModel)]="altesPasswort" name="alt" class="input-field" />
+    <input id="alt" [type]="showPw ? 'text' : 'password'" [(ngModel)]="altesPasswort" name="alt" class="input-field" 
+      autocomplete="current-password"/>
   </div>
 
   <div class="form-group">
     <label for="neu">Neues Passwort</label>
-    <input id="neu" [type]="showPw ? 'text' : 'password'" [(ngModel)]="neuesPasswort" name="neu" class="input-field" />
+    <input id="neu" [type]="showPw ? 'text' : 'password'" [(ngModel)]="neuesPasswort" name="neu" 
+     autocomplete="new-password"
+     aria-describedby="new-password-hint"
+    class="input-field" />
+    <small id="new-password-hint" class="hint-text">
+      Mindestens 8 Zeichen.
+    </small>
   </div>
 
   <div class="form-group">
     <label for="neu2">Neues Passwort bestätigen</label>
-    <input id="neu2" [type]="showPw ? 'text' : 'password'" [(ngModel)]="neuesPasswortBestaetigen" name="neu2" class="input-field" />
+    <input id="neu2" [type]="showPw ? 'text' : 'password'" [(ngModel)]="neuesPasswortBestaetigen" name="neu2"  autocomplete="new-password" class="input-field" />
     <small class="hint-text">Mindestens 8 Zeichen.</small>
   </div>
 
@@ -165,35 +218,20 @@
     Passwörter anzeigen
   </label>
 
-  <div *ngIf="passwordErrorMessage" class="error-banner">{{ passwordErrorMessage }}</div>
-
+  <div role="alert">
+  <div *ngIf="passwordErrorMessage" class="error-banner">
+    <span class="material-icons" aria-hidden="true">error_outline</span>
+   <span>{{ passwordErrorMessage }}</span>
+  </div>
+  </div>
   <button type="submit" class="save-btn">Passwort aktualisieren</button>
 </form>
 </div>
-
-
-
-<!-- Bestätigungsmodal -->
-<div class="modal-backdrop" *ngIf="showConfirmModal">
-  <div class="modal-card">
-    <h3>Studiendaten verbindlich speichern?</h3>
-    <p>
-      Bitte beachte: Deine Auswahl für <strong>StuPO ({{ profil.stupo }})</strong> und
-      <strong>Startsemester ({{ profil.studiumBeginn }})</strong> wird einmalig festgelegt und kann
-      danach nicht mehr bearbeitet werden.
-    </p>
-    <div class="modal-actions">
-      <!-- Schließt das Modal ohne zu speichern -->
-      <button type="button" class="btn-secondary" (click)="cancelModal()">Abbrechen</button>
-      <!-- Bestätigt die Auswahl, sperrt StuPO/Startsemester und speichert -->
-      <button type="button" class="btn-primary" (click)="confirmFirstSave()">Verbindlich speichern</button>
-    </div>
-  </div>
-
-     </div> <!-- Ende pw-box -->
+</div>
 
     <div class="delete-account-box">
       <button type="button" class="btn-delete" (click)="onDeleteAccount()">
+        <span class="material-icons" aria-hidden="true">delete_outline</span>
         Benutzerkonto löschen
       </button>
     </div>
@@ -201,20 +239,32 @@
   </div> <!-- Ende angaben-card -->
 
   <!-- Bestätigungsmodal (nur einmal!) -->
-  <div class="modal-backdrop" *ngIf="showConfirmModal">
-    <div class="modal-card">
-      <h3>Studiendaten verbindlich speichern?</h3>
-      <p>
+  <div class="modal-backdrop" *ngIf="showConfirmModal"
+    (keydown.escape)="cancelModal()">
+
+    <div class="modal-card"
+     role="dialog"
+       aria-modal="true"
+       aria-labelledby="confirm-modal-title"
+       aria-describedby="confirm-modal-description"
+       cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true">
+
+      <h3 id="confirm-modal-title" >
+        Studiendaten verbindlich speichern?</h3>
+      <p id="confirm-modal-description">
         Bitte beachte: Deine Auswahl für <strong>StuPO ({{ profil.stupo }})</strong> und
         <strong>Startsemester ({{ profil.studiumBeginn }})</strong> wird einmalig festgelegt und kann
         danach nicht mehr bearbeitet werden.
       </p>
       <div class="modal-actions">
-        <button type="button" class="btn-secondary" (click)="cancelModal()">Abbrechen</button>
+        <button type="button" class="btn-secondary"  cdkFocusInitial (click)="cancelModal()">Abbrechen</button>
         <button type="button" class="btn-primary" (click)="confirmFirstSave()">Verbindlich speichern</button>
       </div>
     </div>
   </div>
+</div>
+
 
 
 
