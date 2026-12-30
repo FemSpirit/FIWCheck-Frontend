@@ -4,8 +4,8 @@ import { Subscription, filter, map }  from 'rxjs';
 import { SidebarComponent } from './sidebar/sidebar';
 import { AuthService } from './shared/auth.service';
 import { SidebarRechtsComponent } from './sidebar-rechts/sidebar-rechts';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { NotenService } from './services/noten.service';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 
 @Component({
