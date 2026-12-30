@@ -6,3 +6,5 @@ export interface Benutzerkonto {
   role: 'student' | 'lecturer';
   active: boolean;
 }
+
+export type ProfessorenDaten = Pick<Benutzerkonto, 'vorname' | 'nachname' | 'email'  >;

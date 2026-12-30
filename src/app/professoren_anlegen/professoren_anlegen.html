@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>Professor_in anlegen</h2>
+
+<form [formGroup]="form" (ngSubmit)="speichern()" novalidate>
+  <mat-dialog-content>
+    <div class="fiw-form-group">
+      <label for="vorname">Vorname</label>
+      <input id="vorname" class="fiw-form-control" formControlName="vorname" />
+      @if (form.controls.vorname.touched && form.controls.vorname.invalid) {
+        <div class="fiw-error-message" role="alert">Bitte gib einen Vornamen an (max. 100 Zeichen).</div>
+      }
+    </div>
+
+    <div class="fiw-form-group">
+      <label for="nachname">Nachname</label>
+      <input id="nachname" class="fiw-form-control" formControlName="nachname" />
+      @if (form.controls.nachname.touched && form.controls.nachname.invalid) {
+        <div class="fiw-error-message" role="alert">Bitte gib einen Nachnamen an (max. 100 Zeichen).</div>
+      }
+    </div>
+
+    <div class="fiw-form-group">
+      <label for="email">HTW-E-Mail</label>
+      <input id="email" type="email" class="fiw-form-control" formControlName="email"
+        placeholder="vorname.nachname@htw-berlin.de" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <div class="fiw-error-message" role="alert">
+          Bitte gib eine Adresse mit &#64;htw-berlin.de an (max. 50 Zeichen).
+        </div>
+      }
+    </div>
+
+    <div class="fiw-form-group">
+      <label for="rolle">Rolle</label>
+      <input id="rolle" class="fiw-form-control" value="Professor_in" readonly />
+      <small>Wird automatisch vergeben und kann hier nicht geändert werden.</small>
+    </div>
+
+    <p class="info">Die Person erhält eine E-Mail, um ihr Passwort selbst festzulegen.</p>
+
+    @if (fehler()) {
+      <div class="fiw-error-message" role="alert">{{ fehler() }}</div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" class="fiw-btn-secondary" mat-dialog-close>Abbrechen</button>
+    <button type="submit" class="fiw-btn-primary">Konto anlegen</button>
+  </mat-dialog-actions>
+</form>
