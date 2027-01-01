@@ -107,10 +107,15 @@ ladeProfilName(): void {
        {return null;}
   
       if (decoded.role !== 'student' &&
-          decoded.role !== 'lecturer') {return null;}
-  
+          decoded.role !== 'lecturer' &&
+          decoded.role !== 'admin') {
+        return null;
+      }
+
       return decoded;
-    } catch { return null;}
+    } catch {
+      return null;
+    }
   }
 // Verarbeitet die erfolgreiche Anmeldung anhand der Backend Antwort
   sureLogin(
@@ -156,6 +161,10 @@ ladeProfilName(): void {
     if (this.getRole() === 'lecturer') {
       return '/statistikprof';
     }
+    if (this.getRole() === 'admin') {
+    return '/admin';
+  }
+
     return '/login';
   }
 
@@ -201,6 +210,11 @@ ladeProfilName(): void {
   isLecturer(): boolean {
     return this.getRole() === 'lecturer';
   }
+
+  isAdmin(): boolean {
+  return this.getRole() === 'admin';
+}
+
   private getAuthHeaders(): HttpHeaders {
     const token = localStorage.getItem('token');
     return new HttpHeaders({
