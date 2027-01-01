@@ -5,12 +5,12 @@ import { UserService, StudentProfil } from '../services/user.service';
 import { MatIcon } from '@angular/material/icon';
 import { AuthService } from '../shared/auth.service';
 import { Router } from '@angular/router';
-
+import { A11yModule } from '@angular/cdk/a11y';
 
 @Component({
   selector: 'app-profil',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, A11yModule],
   templateUrl: './profil.html',
   styleUrl: './profil.css'
 })

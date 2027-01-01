@@ -1,4 +1,6 @@
+
 import { Component,computed, inject, signal } from '@angular/core';
+
 import { AdminUserService } from '../services/admin-user.service';
 import { Benutzerkonto } from '../shared/benutzerkonto';
 
@@ -10,6 +12,7 @@ import { Benutzerkonto } from '../shared/benutzerkonto';
 })
 export class Admin {
   private readonly adminUserService = inject(AdminUserService);
+
 
   protected readonly benutzer = signal<Benutzerkonto[]>([]);
   protected readonly activeTab = signal<'student' | 'lecturer'>('lecturer');
@@ -26,9 +29,11 @@ export class Admin {
     this.benutzer().filter((b) => b.role === this.activeTab()),
   );
 
+
   constructor() {
     this.adminUserService.getBenutzer().subscribe((liste) => this.benutzer.set(liste));
   }
+
 
   protected setTab(tab: 'student' | 'lecturer'): void {
     this.activeTab.set(tab);
@@ -46,4 +51,5 @@ export class Admin {
   protected onToggleStatus(konto: Benutzerkonto): void {
     console.log('Status ändern:', konto);
   }
+
 }
