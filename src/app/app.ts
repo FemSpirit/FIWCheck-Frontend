@@ -8,6 +8,7 @@ import { NotenService } from './services/noten.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 
+
 @Component({
   imports: [RouterOutlet, SidebarComponent, SidebarRechtsComponent],
   standalone: true,
