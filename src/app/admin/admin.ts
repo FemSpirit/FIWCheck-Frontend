@@ -65,22 +65,4 @@ export class Admin {
     this.adminUserService.getBenutzer().subscribe((liste) => this.benutzer.set(liste));
   }
 
-
-  protected setTab(tab: 'student' | 'lecturer'): void {
-    this.activeTab.set(tab);
-  }
-
-
-  protected openCreateOverlay(): void {
-    console.log('Overlay zum Anlegen öffnen');
-  }
-
-  protected onEdit(konto: Benutzerkonto): void {
-    console.log('Bearbeiten:', konto);
-  }
-
-  protected onToggleStatus(konto: Benutzerkonto): void {
-    console.log('Status ändern:', konto);
-  }
-
 }

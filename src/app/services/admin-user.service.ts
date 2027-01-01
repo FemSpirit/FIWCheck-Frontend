@@ -6,7 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 @Injectable({ providedIn: 'root' })
 export class AdminUserService {
   // Mock-Daten, werden später durch HttpClient-Aufrufe ersetzt
-  private readonly benutzer: Benutzerkonto[] = [
+  private  benutzer: Benutzerkonto[] = [
     { userId: 1, vorname: 'Anja', nachname: 'Reuter', email: 'a.reuter@htw-berlin.de', role: 'lecturer', active: true },
     { userId: 2, vorname: 'Birgit', nachname: 'Lindner', email: 'b.lindner@htw-berlin.de', role: 'lecturer', active: true },
     { userId: 3, vorname: 'Thomas', nachname: 'Weber', email: 't.weber@htw-berlin.de', role: 'lecturer', active: false },
@@ -15,7 +15,7 @@ export class AdminUserService {
   ];
 
   getBenutzer(): Observable<Benutzerkonto[]> {
-    return of(this.benutzer);
+    return of([ ...this.benutzer ]);
   }
   professorAnlegen(daten: ProfessorenDaten): Observable<void> {
     const sauber = this.bereinigen(daten);
@@ -24,7 +24,7 @@ export class AdminUserService {
     }
     const userId = Math.max(0, ...this.benutzer.map((k) => k.userId)) + 1;
     // active: false wie im Backend (noch kein Passwort gesetzt)
-    this.benutzer.push({ ...sauber, userId, role: 'lecturer', active: false });
+   this.benutzer = [...this.benutzer, { ...sauber, userId, role: 'lecturer', active: false }];
     return of(undefined);
   }
 
