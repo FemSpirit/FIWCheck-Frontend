@@ -94,6 +94,14 @@ export class SidebarComponent {
     { label: 'Modulübersicht', icon: 'article', route: '/moduluebersicht' },
   ];
 
+
+  //Sidebar für Admins
+  adminNavItems: NavItem[] = [
+    { label: 'Benutzerverwaltung', icon: 'manage_accounts', route: '/admin' },
+  ];
+
+
+
   bottomNavItems: NavItem[] = [
     { label: 'Tipps', icon: 'info', route: '/tipps' },
     { label: 'Einstellungen', icon: 'settings', route: '/einstellungen' },
@@ -114,7 +122,8 @@ export class SidebarComponent {
    * @returns `true`, wenn eingeloggt und kein `lecturer`, sonst `false`.
    */
   isStudent(): boolean {
-    return this.isLoggedIn() && this.authService.getRole() !== 'lecturer';
+    const role = this.authService.getRole()?.toLowerCase();
+    return this.isLoggedIn() && role !== 'lecturer' && role !== 'admin' && role !== null;
   }
 
   /**
@@ -155,7 +164,11 @@ export class SidebarComponent {
           : item,
       );
     }
-    if (this.authService.getRole() === 'lecturer') {
+    const role = this.authService.getRole()?.toLowerCase();
+     if (role === 'admin') {
+      return this.adminNavItems;
+  }
+    if (role === 'lecturer') {
       return [...this.professorNavItems, ...this.bottomNavItems];
     }
     return this.mainNavItems.filter((item) => this.mobileBottomRoutes.includes(item.route));
@@ -184,7 +197,14 @@ export class SidebarComponent {
    *
    * @returns Navigationspunkte für Lehrende (`lecturer`) oder Studierende.
    */
-  getNavItems(): NavItem[] {
-    return this.authService.getRole() === 'lecturer' ? this.professorNavItems : this.mainNavItems;
+ getNavItems(): NavItem[] {
+  const role = this.authService.getRole()?.toLowerCase();
+  if (role === 'admin') {
+    return this.adminNavItems;
   }
+  if (role === 'lecturer') {
+    return this.professorNavItems;
+  }
+  return this.mainNavItems;
+}
 }
