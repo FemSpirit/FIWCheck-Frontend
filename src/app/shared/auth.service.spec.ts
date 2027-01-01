@@ -56,4 +56,11 @@ describe('AuthService Rollenprüfung', () => {
     localStorage.setItem('token', 'kein-gueltiges-token');
     expect(service.isLecturer()).toBe(false);
   });
+
+  it('erkennt einen angemeldeten Admin', () => {
+    localStorage.setItem('token', erstelleToken('admin', inEinerStunde));
+    expect(service.isAdmin()).toBe(true);
+    expect(service.isLecturer()).toBe(false);
+    expect(service.isStudent()).toBe(false);
+  });
 });
