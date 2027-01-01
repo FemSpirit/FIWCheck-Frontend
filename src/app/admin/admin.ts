@@ -44,18 +44,22 @@ export class Admin {
     this.activeTab.set(tab);
   }
 
-  protected openCreateOverlay(): void {
-    this.dialog
-      .open(ProfessorenAnlegen, { width: '440px', maxWidth: '95vw' })
-      .afterClosed()
-      .subscribe((gespeichert) => {
-        if (gespeichert) this.ladeBenutzer();
-      });
-  }
+ protected openCreateOverlay(): void {
+  this.oeffneFormular();
+}
 
-  protected onEdit(konto: Benutzerkonto): void {
-    console.log('Bearbeiten:', konto);
-  }
+protected onEdit(konto: Benutzerkonto): void {
+  this.oeffneFormular(konto);
+}
+
+private oeffneFormular(konto?: Benutzerkonto): void {
+  this.dialog
+    .open(ProfessorenAnlegen, { data: konto, width: '440px', maxWidth: '95vw' })
+    .afterClosed()
+    .subscribe((gespeichert) => {
+      if (gespeichert) this.ladeBenutzer();
+    });
+}
 
   protected onToggleStatus(konto: Benutzerkonto): void {
   this.adminUserService

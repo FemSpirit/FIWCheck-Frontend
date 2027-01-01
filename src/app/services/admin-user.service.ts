@@ -33,9 +33,19 @@ export class AdminUserService {
 
   }
 
-   setAktiv(userId: number, active: boolean): Observable<void> {
-    this.benutzer = this.benutzer.map((k) => (k.userId === userId ? { ...k, active } : k));
 
+  professorBearbeiten(userId: number, daten: ProfessorenDaten): Observable<void> {
+  const sauber = this.bereinigen(daten);
+  if (this.emailVergeben(sauber.email, userId)) {
+    return this.konflikt();
+  }
+  
+  this.benutzer = this.benutzer.map((k) => (k.userId === userId ? { ...k, ...sauber } : k));
+  return of(undefined);
+}
+
+ setAktiv(userId: number, active: boolean): Observable<void> {
+    this.benutzer = this.benutzer.map((k) => (k.userId === userId ? { ...k, active } : k));
     return of(undefined);
   }
 
@@ -47,9 +57,9 @@ export class AdminUserService {
     };
   }
 
-  private emailVergeben(email: string): boolean {
-    return this.benutzer.some((k) => k.email === email);
-  }
+private emailVergeben(email: string, eigeneId?: number): boolean {
+  return this.benutzer.some((k) => k.email === email && k.userId !== eigeneId);
+} 
 
   private konflikt(): Observable<never> {
     return throwError(() => new HttpErrorResponse({ status: 409 }));

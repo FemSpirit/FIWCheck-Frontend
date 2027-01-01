@@ -142,11 +142,12 @@
   color: #3d3f38;
 }
 
-/* Aktionen */
 .col-actions {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
+  white-space: nowrap;
+}
+
+.col-actions .btn-action + .btn-action {
+  margin-left: 0.5rem;
 }
 
 .btn-action {
@@ -159,6 +160,11 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+
+/* feste Breiten, damit beim Umschalten nichts springt */
+.btn-toggle {
+  width: 8rem;
 }
 
 .btn-action:hover {
@@ -179,4 +185,27 @@
   font-size: 0.82rem;
   color: #3a3e30;
 }
+.btn-action.btn-success {
+  color: #95b14a
+ 
+}
 
+.btn-action.btn-success:hover {
+  background-color: #dce6be;
+}
+.admin-table { table-layout: fixed; min-width: 1050px; }
+.admin-table th,
+.admin-table td { padding-left: 0.75rem; padding-right: 0.75rem; }
+.admin-table th:nth-child(1) { width: 170px; }
+.admin-table th:nth-child(3),
+.admin-table th:nth-child(4) { width: 130px; }
+.admin-table th:nth-child(5) { width: 290px; }
+.admin-table td { overflow-wrap: anywhere; }
+.tabellen-rahmen { min-height: 16rem; }
+
+.col-actions { display: table-cell; white-space: nowrap; }
+.col-actions .btn-action + .btn-action { margin-left: 0.5rem; }
+.btn-toggle { width: 8rem; }
+.versteckt { visibility: hidden; }
+.status { min-width: 6.5rem; text-align: center; }
+.btn-action.btn-success { color: #2c3b0e; border-color: #97b546; background-color: #d6ea9f; }
