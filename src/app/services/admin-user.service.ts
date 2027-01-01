@@ -33,9 +33,15 @@ export class AdminUserService {
   if (this.emailVergeben(sauber.email, userId)) {
     return this.konflikt();
   }
+  
   this.benutzer = this.benutzer.map((k) => (k.userId === userId ? { ...k, ...sauber } : k));
   return of(undefined);
 }
+
+ setAktiv(userId: number, active: boolean): Observable<void> {
+    this.benutzer = this.benutzer.map((k) => (k.userId === userId ? { ...k, active } : k));
+    return of(undefined);
+  }
 
   private bereinigen(daten: ProfessorenDaten): ProfessorenDaten {
     return {
