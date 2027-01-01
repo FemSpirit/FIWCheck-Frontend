@@ -33,11 +33,6 @@ export class AdminUserService {
 
   }
 
-   setAktiv(userId: number, active: boolean): Observable<void> {
-    this.benutzer = this.benutzer.map((k) => (k.userId === userId ? { ...k, active } : k));
-
-    return of(undefined);
-  }
 
   professorBearbeiten(userId: number, daten: ProfessorenDaten): Observable<void> {
   const sauber = this.bereinigen(daten);
