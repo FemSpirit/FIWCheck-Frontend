@@ -1,1 +1,34 @@
-<p>kalender works!</p>
+<div class="kalender-seite">
+  <h1>Kalender</h1>
+  <p class="einleitung">Hier findest du deine anstehenden Termine.</p>
+
+  <div class="kalender-karte">
+    <div class="kalender-kopf">
+      <div class="kalender-navigation">
+        <button type="button" class="pfeil-knopf" (click)="vorherigerMonat()" aria-label="Vorheriger Monat">
+          <span class="material-icons">arrow_back</span>
+        </button>
+        <button type="button" class="pfeil-knopf" (click)="naechsterMonat()" aria-label="Nächster Monat">
+          <span class="material-icons">arrow_forward</span>
+        </button>
+        <h2>{{ monatsnamen[monat] }} {{ jahr }}</h2>
+      </div>
+
+      <button type="button" class="heute-knopf" (click)="zuHeute()">Heute</button>
+    </div>
+
+    <div class="wochentage-zeile">
+      @for (kuerzel of wochentage; track kuerzel) {
+        <div class="wochentag">{{ kuerzel }}</div>
+      }
+    </div>
+
+    <div class="tage-raster">
+      @for (tag of tage; track tag.datum.getTime()) {
+        <div class="tag" [class.ausgegraut]="!tag.imAktuellenMonat" [class.heute]="tag.istHeute">
+          {{ tag.tagDesMonats }}
+        </div>
+      }
+    </div>
+  </div>
+</div>

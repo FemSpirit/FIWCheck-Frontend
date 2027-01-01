@@ -1,0 +1,121 @@
+/* Die ganze Seite */
+.kalender-seite {
+  padding: 24px;
+  color: #23301c;
+}
+
+.kalender-seite h1 {
+  margin: 0 0 4px 0;
+  font-size: 32px;
+}
+
+.einleitung {
+  margin: 0 0 20px 0;
+  color: #5b6b52;
+}
+
+/* Die weiße Karte um den Kalender */
+.kalender-karte {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  max-width: 1000px;
+  box-shadow: 0 2px 8px rgba(35, 48, 28, 0.1);
+}
+
+/* Kopfzeile: links Pfeile und Titel, rechts der Knopf Heute */
+.kalender-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.kalender-navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kalender-navigation h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* Die beiden Pfeil-Knöpfe */
+.pfeil-knopf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d9e2c3;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #23301c;
+  cursor: pointer;
+}
+
+.pfeil-knopf:hover {
+  background: #f1f5df;
+}
+
+/* Der Knopf Heute */
+.heute-knopf {
+  padding: 8px 18px;
+  border: 1px solid #d9e2c3;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #23301c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.heute-knopf:hover {
+  background: #f1f5df;
+}
+
+/* Die Kopfzeile mit Mo bis So: sieben gleich breite Spalten */
+.wochentage-zeile {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.wochentag {
+  padding: 6px 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Das Raster mit den 42 Tagen: ebenfalls sieben gleich breite Spalten */
+.tage-raster {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.tag {
+  min-height: 80px;
+  padding: 8px;
+  border: 1px solid #e3ebd0;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Tage des Vor- und Folgemonats */
+.tag.ausgegraut {
+  border-color: transparent;
+  background: #f1f5df;
+  color: #9aa58c;
+}
+
+/* Der heutige Tag */
+.tag.heute {
+  border: 2px solid #23301c;
+  background: #f4f9de;
+}
