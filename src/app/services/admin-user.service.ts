@@ -28,6 +28,15 @@ export class AdminUserService {
     return of(undefined);
   }
 
+  professorBearbeiten(userId: number, daten: ProfessorenDaten): Observable<void> {
+  const sauber = this.bereinigen(daten);
+  if (this.emailVergeben(sauber.email, userId)) {
+    return this.konflikt();
+  }
+  this.benutzer = this.benutzer.map((k) => (k.userId === userId ? { ...k, ...sauber } : k));
+  return of(undefined);
+}
+
   private bereinigen(daten: ProfessorenDaten): ProfessorenDaten {
     return {
       vorname: daten.vorname.trim(),
@@ -36,9 +45,9 @@ export class AdminUserService {
     };
   }
 
-  private emailVergeben(email: string): boolean {
-    return this.benutzer.some((k) => k.email === email);
-  }
+private emailVergeben(email: string, eigeneId?: number): boolean {
+  return this.benutzer.some((k) => k.email === email && k.userId !== eigeneId);
+} 
 
   private konflikt(): Observable<never> {
     return throwError(() => new HttpErrorResponse({ status: 409 }));
