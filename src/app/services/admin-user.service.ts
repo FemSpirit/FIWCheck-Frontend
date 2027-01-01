@@ -1,19 +1,46 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { Benutzerkonto } from '../shared/benutzerkonto';
+import { Observable, of, throwError } from 'rxjs';
+import { Benutzerkonto, ProfessorenDaten } from '../shared/benutzerkonto';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable({ providedIn: 'root' })
 export class AdminUserService {
   // Mock-Daten, werden später durch HttpClient-Aufrufe ersetzt
-  private readonly benutzer: Benutzerkonto[] = [
+  private  benutzer: Benutzerkonto[] = [
     { userId: 1, vorname: 'Anja', nachname: 'Reuter', email: 'a.reuter@htw-berlin.de', role: 'lecturer', active: true },
     { userId: 2, vorname: 'Birgit', nachname: 'Lindner', email: 'b.lindner@htw-berlin.de', role: 'lecturer', active: true },
     { userId: 3, vorname: 'Thomas', nachname: 'Weber', email: 't.weber@htw-berlin.de', role: 'lecturer', active: false },
-    { userId: 4, vorname: 'Mia', nachname: 'Beispiel', email: 'mia.beispiel@student.htw-berlin.de', role: 'student', active: true },
+    { userId: 4, vorname: 'Mia', nachname: 'Baum', email: 'mia.baum@student.htw-berlin.de', role: 'student', active: true },
     { userId: 5, vorname: 'Lea', nachname: 'Muster', email: 'lea.muster@student.htw-berlin.de', role: 'student', active: true },
   ];
 
   getBenutzer(): Observable<Benutzerkonto[]> {
-    return of(this.benutzer);
+    return of([ ...this.benutzer ]);
+  }
+  professorAnlegen(daten: ProfessorenDaten): Observable<void> {
+    const sauber = this.bereinigen(daten);
+    if (this.emailVergeben(sauber.email)) {
+      return this.konflikt();
+    }
+    const userId = Math.max(0, ...this.benutzer.map((k) => k.userId)) + 1;
+    // active: false wie im Backend (noch kein Passwort gesetzt)
+   this.benutzer = [...this.benutzer, { ...sauber, userId, role: 'lecturer', active: false }];
+    return of(undefined);
+  }
+
+  private bereinigen(daten: ProfessorenDaten): ProfessorenDaten {
+    return {
+      vorname: daten.vorname.trim(),
+      nachname: daten.nachname.trim(),
+      email: daten.email.trim().toLowerCase(),
+    };
+  }
+
+  private emailVergeben(email: string): boolean {
+    return this.benutzer.some((k) => k.email === email);
+  }
+
+  private konflikt(): Observable<never> {
+    return throwError(() => new HttpErrorResponse({ status: 409 }));
   }
 }

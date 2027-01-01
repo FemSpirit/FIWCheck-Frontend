@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { Admin } from './admin';
 
 describe('Admin', () => {
-
  function erstellen() {
     const fixture = TestBed.createComponent(Admin);
     fixture.detectChanges();

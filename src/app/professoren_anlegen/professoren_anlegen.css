@@ -1,0 +1,72 @@
+.fiw-dialog {
+  padding: 32px 36px;
+}
+
+.fiw-dialog-title {
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+}
+
+.fiw-dialog-subtitle {
+  margin: 0 0 28px;
+  color: #3f4533;
+}
+
+.fiw-dialog-content {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fiw-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.fiw-form-control {
+  border: 1.5px solid #b6c978;
+  border-radius: 12px;
+}
+
+.fiw-form-control[readonly] {
+  background-color: #f1f5d3;
+}
+
+.info {
+  margin: 0;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background-color: #f8fbd4;
+}
+
+.fiw-dialog-actions {
+  margin: 0 !important;
+  padding: 40px 0 0 !important;
+  gap: 12px;
+}
+
+.fiw-btn-secondary {
+  border: 1.5px solid #b6c978;
+}
+/* Schwarzer Fokus-Rand entfernen */
+.fiw-form-control:focus,
+.fiw-form-control:focus-visible {
+  outline: none;
+  border-color: #8da93d;
+  box-shadow: 0 0 0 3px rgba(158, 193, 71, 0.25);
+}
+
+/* Runde Ecken für die Eingabefelder */
+.fiw-form-control {
+  border: 1.5px solid #b6c978;
+  border-radius: 12px;
+}
+
+/* Runde Ecken für das gesamte Dialog-Fenster */
+::ng-deep .mat-mdc-dialog-surface {
+  border-radius: 20px !important;
+  overflow: hidden;
+}

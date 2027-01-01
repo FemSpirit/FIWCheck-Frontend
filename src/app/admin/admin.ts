@@ -1,8 +1,12 @@
 
 import { Component,computed, inject, signal } from '@angular/core';
 
+
+
 import { AdminUserService } from '../services/admin-user.service';
 import { Benutzerkonto } from '../shared/benutzerkonto';
+import { MatDialog } from '@angular/material/dialog';
+import { ProfessorenAnlegen } from '../professoren_anlegen/professoren_anlegen';
 
 @Component({
   selector: 'app-admin',
@@ -12,6 +16,8 @@ import { Benutzerkonto } from '../shared/benutzerkonto';
 })
 export class Admin {
   private readonly adminUserService = inject(AdminUserService);
+   private readonly dialog = inject(MatDialog);
+
 
 
   protected readonly benutzer = signal<Benutzerkonto[]>([]);
@@ -31,17 +37,20 @@ export class Admin {
 
 
   constructor() {
-    this.adminUserService.getBenutzer().subscribe((liste) => this.benutzer.set(liste));
+    this.ladeBenutzer();
   }
-
 
   protected setTab(tab: 'student' | 'lecturer'): void {
     this.activeTab.set(tab);
   }
 
-
   protected openCreateOverlay(): void {
-    console.log('Overlay zum Anlegen öffnen');
+    this.dialog
+      .open(ProfessorenAnlegen, { width: '440px', maxWidth: '95vw' })
+      .afterClosed()
+      .subscribe((gespeichert) => {
+        if (gespeichert) this.ladeBenutzer();
+      });
   }
 
   protected onEdit(konto: Benutzerkonto): void {
@@ -50,6 +59,10 @@ export class Admin {
 
   protected onToggleStatus(konto: Benutzerkonto): void {
     console.log('Status ändern:', konto);
+  }
+
+   private ladeBenutzer(): void {
+    this.adminUserService.getBenutzer().subscribe((liste) => this.benutzer.set(liste));
   }
 
 }
