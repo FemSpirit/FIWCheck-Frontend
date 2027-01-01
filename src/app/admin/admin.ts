@@ -58,8 +58,10 @@ export class Admin {
   }
 
   protected onToggleStatus(konto: Benutzerkonto): void {
-    console.log('Status ändern:', konto);
-  }
+  this.adminUserService
+    .setAktiv(konto.userId, !konto.active)
+    .subscribe(() => this.ladeBenutzer());
+}
 
    private ladeBenutzer(): void {
     this.adminUserService.getBenutzer().subscribe((liste) => this.benutzer.set(liste));
