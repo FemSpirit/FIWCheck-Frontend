@@ -1,4 +1,8 @@
+
 import { Component,computed, inject, signal } from '@angular/core';
+
+
+
 import { AdminUserService } from '../services/admin-user.service';
 import { Benutzerkonto } from '../shared/benutzerkonto';
 import { MatDialog } from '@angular/material/dialog';
@@ -14,6 +18,8 @@ export class Admin {
   private readonly adminUserService = inject(AdminUserService);
    private readonly dialog = inject(MatDialog);
 
+
+
   protected readonly benutzer = signal<Benutzerkonto[]>([]);
   protected readonly activeTab = signal<'student' | 'lecturer'>('lecturer');
 
@@ -28,6 +34,7 @@ export class Admin {
   protected readonly gefilterteBenutzer = computed(() =>
     this.benutzer().filter((b) => b.role === this.activeTab()),
   );
+
 
   constructor() {
     this.ladeBenutzer();
@@ -59,4 +66,5 @@ export class Admin {
    private ladeBenutzer(): void {
     this.adminUserService.getBenutzer().subscribe((liste) => this.benutzer.set(liste));
   }
+
 }

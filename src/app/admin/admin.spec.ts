@@ -24,9 +24,11 @@ describe('Admin', () => {
     expect(zeilen()).toBe(2);
      });
 
+
      it('deaktiviert ein Konto', () => {
   const { element, klick } = erstellen();
   klick('Deaktivieren');
   expect(element.querySelector('tbody tr')!.textContent).toContain('Aktivieren');
 });
+
 });
